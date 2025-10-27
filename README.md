@@ -7,19 +7,33 @@ SUSTech-2025Fall-CS109团队合作的中国象棋小游戏
 该项目使用Maven管理依赖，Git本地版本控制，GitHub在线协作，jpackage打包为Windows或Mac安装包
 
 The-Game-Of-River-Frontier/
+
 ├── .gitignore             ← 告诉 Git 哪些文件不纳入版本控制
+
 ├── pom.xml                ← Maven 核心配置文件
+
 ├── src/                   ← 项目主文件夹
+
 │   ├── main/              ← 正式文件
+
 │   │   ├── java/          ← 正式代码
+
 │   │   └── resources/     ← 资源：配置文件、图片、视频、音效等
+
 │   └── test/              ← 测试文件
+
 │       └── java/          ← 测试代码
+
 └── .github/               ← GitHub平台集成相关文件
+
     └── workflows/         ← GitHub Actions自动化
+    
         └── build.yml      ← 项目自动构建的指导文件
+        
     └── ISSUE_TEMPLATE/    ← ISSUE文件夹
+    
         └── bug_report.md  ← 提交问题
+        
         └── feature_request.md  ← 增添功能
 
 `.idea/` 是 IntelliJ IDEA 的 IDE 配置目录，不应该提交。它包含本地路径、窗口布局、个人设置等，会引起冲突
