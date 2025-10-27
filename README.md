@@ -8,21 +8,21 @@ SUSTech-2025Fall-CS109团队合作的中国象棋小游戏
 
 The-Game-Of-River-Frontier/
 
-├── .gitignore             ← 告诉 Git 哪些文件不纳入版本控制
+└── .gitignore             ← 告诉 Git 哪些文件不纳入版本控制
 
-├── pom.xml                ← Maven 核心配置文件
+└── pom.xml                ← Maven 核心配置文件
 
-├── src/                   ← 项目主文件夹
+└── src/                   ← 项目主文件夹
 
-│   ├── main/              ← 正式文件
+    └── main/              ← 正式文件
 
-│   │   ├── java/          ← 正式代码
+        └── java/          ← 正式代码
 
-│   │   └── resources/     ← 资源：配置文件、图片、视频、音效等
+        └── resources/     ← 资源：配置文件、图片、视频、音效等
 
-│   └── test/              ← 测试文件
+    └── test/              ← 测试文件
 
-│       └── java/          ← 测试代码
+        └── java/          ← 测试代码
 
 └── .github/               ← GitHub平台集成相关文件
 
@@ -32,9 +32,9 @@ The-Game-Of-River-Frontier/
         
     └── ISSUE_TEMPLATE/    ← ISSUE文件夹
     
-        └── bug_report.md  ← 提交问题
+        └── bug_report.md  ← 问题报告
         
-        └── feature_request.md  ← 增添功能
+        └── feature_request.md  ← 功能请求
 
 `.idea/` 是 IntelliJ IDEA 的 IDE 配置目录，不应该提交。它包含本地路径、窗口布局、个人设置等，会引起冲突
 
@@ -52,5 +52,13 @@ The-Game-Of-River-Frontier/
 `main`包含`java`**源代码**和`resources`**资源文件**，比如配置文件、图片、视频、音效
 
 ###四、`.github`
-`.github`是
+`.github`是GitHub官方推荐的特殊目录，用于存放GitHub平台配置文件，能让GitHub自动识别并运行其中的配置
+
+1.`.github/workflows/`**Github Actions**自动化，能在每次点击`git push`时，都自动在云端编译和测试Maven项目，确保代码能顺利在GitHub编译和测试
+
+2.`.github/ISSUE_TEMPLATE/`**Issue模板**，能在点击`New Issue`时，自动显示模板选项，让填写更规范
+
+---
+
+##目标功能
 
