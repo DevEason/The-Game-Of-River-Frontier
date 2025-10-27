@@ -38,6 +38,8 @@ The-Game-Of-River-Frontier/
 
 `.idea/` 是 IntelliJ IDEA 的 IDE 配置目录，不应该提交。它包含本地路径、窗口布局、个人设置等，会引起冲突
 
+`target/` 是编译生成的临时文件，也不应该提交
+
 ---
 
 ### 1.1 `.gitignore` 
