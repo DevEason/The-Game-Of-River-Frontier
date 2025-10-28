@@ -4,7 +4,7 @@ SUSTech-2025Fall-CS109团队合作的中国象棋小游戏
 ---
 
 # 1.仓库结构
-该项目使用`Maven`管理依赖，`JavaSwing`库搭建图形界面，`Git`本地版本控制，`GitHub`在线协作，`jpackage`打包为Windows或Mac安装包
+该项目使用`Maven`管理依赖，`JavaSwing`库搭建图形界面，`Git`本地版本控制，`GitHub`在线协作，`jpackage`打包为Windows或Mac安装包【或者直接使用`Docker`】
 
 The-Game-Of-River-Frontier/
 
@@ -28,9 +28,9 @@ The-Game-Of-River-Frontier/
     
     └── .github/               ← GitHub平台集成相关文件
     
-        └── workflows/         ← GitHub Actions自动化
+        └── workflows/         ← GitHub Actions工作流功能
         
-            └── build.yml      ← 项目自动构建的指导文件
+            └── build.yml      ← 工作流指令
             
         └── ISSUE_TEMPLATE/    ← ISSUE文件夹
         
@@ -67,7 +67,9 @@ The-Game-Of-River-Frontier/
 ## 1.5 `.github/`
 `.github/`是GitHub官方推荐的特殊目录，用于存放GitHub平台配置文件，能让GitHub自动识别并运行其中的配置
 
-- `.github/workflows/`**Github Actions**自动化，能在每次点击`git push`时，都自动在云端编译和测试Maven项目，确保代码能顺利在GitHub编译和测试
+- `.github/workflows/`**Github Actions**自动化，能在每次`git push`时，都自动在云端编译和测试Maven项目，确保代码能顺利在GitHub编译和测试
+
+    - `build.yml`指导GitHub Actions自动化工作流新增代码应添加到什么分支，应当在服务器中部署怎样的运行环境（该项目设置的是Ubuntu最新版），以及`JDK的版本`（25）、`构建器`（Maven）
 
 - `.github/ISSUE_TEMPLATE/`**Issue模板**，能在点击`New Issue`时，自动显示模板选项，让填写更规范
 
