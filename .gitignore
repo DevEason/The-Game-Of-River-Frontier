@@ -12,7 +12,7 @@ target/
 *.iws
 *.iml
 *.ipr
-docs/
+docs/Reference.md
 
 ### Eclipse ###
 .apt_generated
