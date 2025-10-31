@@ -1,7 +1,37 @@
 # The-Game-Of-River-Frontier
 SUSTech-2025Fall-CS109团队合作的中国象棋小游戏
 
+作者：林宇燊，丘瑞东
 ---
+
+# 0.命名规范 【important】
+## 0.1 类
+- 类名首字母大写，如`ChessPiece.java`
+
+## 0.2 方法、对象与变量
+- 方法名、对象名、普通变量名都是首字母小写，如`getPiecePosition()` `piecePosition`
+- 全局静态变量全部大写，用下划线分隔单词，如`INITIAL_DIMENTION`
+
+## 0.3 专有名词
+- 帅/将 redGeneral / blackGeneral
+- 仕/士 redAdvisor / blackAdvisor
+- 相/象 redElephant / blackElephant
+- 马 redHorse / blackHorse
+- 车 redChariot / blackChariot
+- 砲/炮 redCannon / blackCannon
+- 兵/卒 redSoldier / blackSoldier
+
+- 棋子 chessPiece
+- 棋盘 chessBoard
+- 将军 check
+- 将军将死了 checkMate
+- 帅/将的九宫格 palace
+- 楚河汉界 river
+
+- 中央大厅 CentralHall
+- 对战 Game
+- 历史对战 BattleHistory
+- 设置 Setting
 
 # 1.仓库结构
 该项目使用`Maven`管理依赖，`JavaSwing`库搭建图形界面，`Git`本地版本控制，`GitHub`在线协作，`jpackage`打包为Windows或Mac安装包【或者直接使用`Docker`】
@@ -101,7 +131,7 @@ The-Game-Of-River-Frontier/
 
 ---
 # 3.游戏功能
-- 基础核心功能即为`单机对战`
+- 基础核心功能为`单机对战`、`登录/游客模式`
 
 - 扩展功能为`局域网联机`、`AI人机对战`、`AI胜率分析`、`AI和棋判定`、`复盘分析`
 
@@ -273,7 +303,8 @@ JavaSwing相比于JavaFX的复杂和AWT的老旧，更适合轻量化游戏，�
 - `Controller`层：【中层处理】负责协调`Model`层和`View`层之间的交互，处理用户输入事件，根据游戏规则更新`Model`层的数据，并通知`View`层进行相应的刷新。
 
 
-## 4.2 各层结构
+## 4.2 各层结构 
+【❗下面仅为最初的临时想法，实际开发以src/main/java的每个软件包内的说明文档为准】
 ### 4.2.1 Model模块
 - 棋子相关类（Piece、Role、Part等）
 

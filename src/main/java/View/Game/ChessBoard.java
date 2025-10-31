@@ -1,4 +1,4 @@
 package View.Game;
 
-public class ChessPane {
+public class ChessBoard {
 }
