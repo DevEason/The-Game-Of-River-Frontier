@@ -15,10 +15,22 @@
     </properties>
 
     <dependencies>
+            <!--以下两项均为Swing的第三方UI库-->
             <dependency>
                 <groupId>com.formdev</groupId>
                 <artifactId>flatlaf</artifactId>
                 <version>1.6.5</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.vincenzopalazzo</groupId>
+                <artifactId>material-ui-swing</artifactId>
+                <version>1.1.2</version>
+            </dependency>
+            <!--以下一项为MigLayout，Swing的第三方布局管理器，能更灵活、自由地进行动态布局-->
+            <dependency>
+                <groupId>com.miglayout</groupId>
+                <artifactId>miglayout-swing</artifactId>
+                <version>11.3</version>
             </dependency>
     </dependencies>
 
