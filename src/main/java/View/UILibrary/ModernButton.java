@@ -12,8 +12,8 @@ import java.util.Arrays;
 public class ModernButton extends JButton {
     // 状态颜色
     private final Color NORMAL_BG = new Color(240, 240, 240);
-    private final Color HOVER_BG = new Color(220, 230, 255);
-    private final Color PRESSED_BG = new Color(180, 200, 255);
+    private final Color HOVER_BG = new Color(175, 197, 255);
+    private final Color PRESSED_BG = new Color(103, 141, 246);
     private final Color SELECTED_BG = new Color(66, 133, 244);
     private final Color RIPPLE_COLOR = new Color(255, 255, 255, 100);
     private final Color SHADOW_COLOR = new Color(0, 0, 0, 50);
@@ -302,7 +302,6 @@ class ModernButtonDemo {
             btn1.setSelected(true);
 
             //批量添加并设置单选
-
             ArrayList<ModernButton> btnList = new ArrayList<>(Arrays.asList(btn1,btn2,btn3,btn4,btn5,btn6,btn7));
 
             //设定其中一个按钮被点击后，其他按钮都取消点击
