@@ -8,7 +8,7 @@ import java.awt.geom.Ellipse2D;
 
 public class ModernButton extends JButton {
     // 状态颜色
-    private final Color NORMAL_BG = new Color(240, 240, 240);
+    private final Color NORMAL_BG = new Color(243, 247, 252);
     private final Color HOVER_BG = new Color(181, 200, 246);
     private final Color PRESSED_BG = new Color(103, 141, 246);
     private final Color SELECTED_BG = new Color(66, 133, 244);
@@ -99,7 +99,7 @@ public class ModernButton extends JButton {
 
         // 初始化波纹动画计时器
         rippleTimer = new Timer(16, e -> {
-            rippleRadius += 2.5f;
+            rippleRadius += 3.5f;
             if (rippleRadius > getWidth() * 1.5f) {
                 rippleActive = false;
                 rippleTimer.stop();
@@ -153,7 +153,21 @@ public class ModernButton extends JButton {
         g2d.setColor(bgColor);
         g2d.fillRect(0, 0, width, height);
 
-        // 3. 绘制波纹效果
+        // 新增：3. 绘制玻璃边框
+        // 创建一个比背景色更亮、半透明的颜色作为边框色
+        Color borderColor = new Color(
+                Math.min(255, bgColor.getRed() + 35),
+                Math.min(255, bgColor.getGreen() + 35),
+                Math.min(255, bgColor.getBlue() + 35),
+                200 // 设置透明度以使其看起来更柔和
+        );
+        g2d.setColor(borderColor);
+        g2d.setStroke(new BasicStroke(2.5f)); // 设置边框粗细
+        // 在按钮内部绘制边框，稍微内缩一点以获得更好的视觉效果
+        g2d.draw(new RoundRectangle2D.Float(1, 1, width - 2, height - 2, arc, arc));
+
+
+        // 4. 绘制波纹效果
         if (rippleActive) {
             g2d.setComposite(AlphaComposite.SrcOver.derive(0.5f));
             g2d.setColor(RIPPLE_COLOR);
@@ -162,17 +176,14 @@ public class ModernButton extends JButton {
 
         g2d.dispose();
 
-        // 4. 动态设置前景颜色
-        // 根据选中状态，将文字和图标颜色在深色和白色之间切换
-        // super.paintComponent 将使用这个颜色来绘制
+        // 5. 动态设置前景颜色
         if (isSelected) {
             setForeground(Color.WHITE);
         } else {
             setForeground(new Color(50, 50, 50));
         }
 
-        // 5. 最后调用父类方法绘制图标和文字
-        // 这会将它们绘制在我们自定义的背景之上
+        // 6. 最后调用父类方法绘制图标和文字
         super.paintComponent(g);
     }
 
