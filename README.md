@@ -99,7 +99,7 @@ The-Game-Of-River-Frontier/
 
 - `.github/workflows/`**Github Actions**自动化，能在每次`git push`时，都自动在云端编译和测试Maven项目，确保代码能顺利在GitHub编译和测试
 
-    - `build.yml`指导GitHub Actions自动化工作流新增代码应添加到什么分支，应当在服务器中部署怎样的运行环境（该项目设置的是Ubuntu最新版），以及`JDK的版本`（25）、`构建器`（Maven）
+    - `build.yml`指导GitHub Actions自动化工作流新增代码应添加到什么分支，应当在服务器中部署怎样的运行环境（该项目设置的是Ubuntu最新版），以及`JDK的版本`（25）、`构建器`（Maven）;同时实现了测试和上传报告的功能
 
 - `.github/ISSUE_TEMPLATE/`**Issue模板**，能在点击`New Issue`时，自动显示模板选项，让填写更规范
 
