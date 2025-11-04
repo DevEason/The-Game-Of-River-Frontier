@@ -37,6 +37,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v3
         with:
-          name: test-reports-${{ matrix.os }}-java-${{ matrix.java-version }}
+          name: test-reports
           path: target/surefire-reports/**
           retention days: 30
