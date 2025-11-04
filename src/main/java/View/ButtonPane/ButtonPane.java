@@ -1,5 +1,6 @@
 package View.ButtonPane;
 
+import View.UILibrary.GlowButton;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
