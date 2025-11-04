@@ -1,23 +1,24 @@
 package View.ButtonPane;
 
-import View.UILibrary.QGlowButton;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
+import java.io.IOException;
 
 public class ButtonPane extends JPanel {
-    public ButtonPane(){
-        QGlowButton centralHall = new QGlowButton("中央大厅\uD83C\uDFE0");
-        QGlowButton game = new QGlowButton("对战\uD83E\uDD1C\uD83E\uDD1B");
-        QGlowButton battleHistory = new QGlowButton("历史战绩\uD83D\uDCC5");
-        QGlowButton Setting = new QGlowButton("设置⚙️");
+    public ButtonPane() throws IOException {
+
+        GlowButton centralHall = new GlowButton("/image/centralHall.png","中央大厅");
+        GlowButton game = new GlowButton("/image/boxingRight.png","对战");
+        GlowButton battleHistory = new GlowButton("/image/battleHistory.png","历史战绩");
+        GlowButton Setting = new GlowButton("/image/setting.png","设置");
 
         setLayout(new MigLayout("","[grow]","[25%][25%][25%][25%]"));
 
-        add(centralHall, "cell 0 0, alignx left, grow");
-        add(game, "cell 0 1, alignx left, grow");
-        add(battleHistory, "cell 0 2, alignx left, grow");
-        add(Setting, "cell 0 3, alignx left, grow");
+        add(centralHall, "cell 0 0, grow");
+        add(game, "cell 0 1, grow");
+        add(battleHistory, "cell 0 2, grow");
+        add(Setting, "cell 0 3, grow");
 
         ButtonGroup buttonGroup = new ButtonGroup();
         buttonGroup.add(centralHall);

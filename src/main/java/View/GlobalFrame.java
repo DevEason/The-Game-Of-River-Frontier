@@ -6,14 +6,15 @@ import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
 import java.awt.*;
+import java.io.IOException;
 
 /**GlobalFrame为顶级容器，包含ButtonPane和MainPane两个子容器*/
 public class GlobalFrame extends JFrame {
-    public GlobalFrame() {
+    public GlobalFrame() throws IOException {
         init();
     }
 
-    private void init(){
+    private void init() throws IOException {
         try {
             UIManager.setLookAndFeel(new FlatDarkLaf());
         } catch (UnsupportedLookAndFeelException e) {

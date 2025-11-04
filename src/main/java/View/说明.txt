@@ -11,7 +11,7 @@ Setting设置（"⚙️设置"）
 
 以上四项都竖直排列于窗口左侧，并且都要有图标和文字，右键隐藏文字只显示图标，再右键则恢复文字，列宽随文字有无而调整，风格与Intellij IDEA相似
 
-使用emoji的好处是不需要手动设计图标，也不需要嵌入图片组件，大大降低UI开发难度
+使用emoji的好处是不需要手动设计图标，直接下载图片使用即可
 emoji官方资源：https://www.emojiall.com/zh-hans/categories
 
 JavaSwing入门教程：https://blog.csdn.net/XuanZuoNuo/article/details/10336149?fromshare=blogdetail&sharetype=blogdetail&sharerId=10336149&sharerefer=PC&sharesource=O007___&sharefrom=from_link
