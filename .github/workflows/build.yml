@@ -22,21 +22,4 @@ jobs:
           cache: maven
 
       - name: Build with Maven
-      - name: Build and run tests
         run: mvn -B package --file pom.xml
-
-      - name: Upload build artifact
-        if: success()
-        uses: actions/upload-artifact@v3
-        with:
-          name: build-artifact
-          path: target/*.jar
-          retention-days: 30
-
-      - name: Upload test reports
-        if: always()
-        uses: actions/upload-artifact@v3
-        with:
-          name: test-reports
-          path: target/surefire-reports/**
-          retention days: 30
