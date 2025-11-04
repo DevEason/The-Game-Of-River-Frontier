@@ -31,7 +31,7 @@ public class ModernButton extends JButton {
     private Timer rippleTimer;
 
     // 动态字体
-    private Font baseFont = new Font("Microsoft YaHei", Font.PLAIN, 12);
+    private Font baseFont = new Font("Microsoft YaHei", Font.PLAIN, 16);
 
     // 阴影效果
     private final int SHADOW_SIZE = 4;
