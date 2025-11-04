@@ -5,14 +5,11 @@ import java.awt.*;
 import java.awt.event.*;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.geom.Ellipse2D;
-import java.awt.image.BufferedImage;
-import java.util.ArrayList;
-import java.util.Arrays;
 
 public class ModernButton extends JButton {
     // 状态颜色
     private final Color NORMAL_BG = new Color(240, 240, 240);
-    private final Color HOVER_BG = new Color(175, 197, 255);
+    private final Color HOVER_BG = new Color(181, 200, 246);
     private final Color PRESSED_BG = new Color(103, 141, 246);
     private final Color SELECTED_BG = new Color(66, 133, 244);
     private final Color RIPPLE_COLOR = new Color(255, 255, 255, 100);
@@ -34,16 +31,19 @@ public class ModernButton extends JButton {
     private Timer rippleTimer;
 
     // 动态字体
-    private float minFontSize = 8f;
-    private float maxFontSize = 14f;
     private Font baseFont = new Font("Microsoft YaHei", Font.PLAIN, 12);
 
     // 阴影效果
     private final int SHADOW_SIZE = 4;
     private final int SHADOW_OFFSET = 2;
 
-    public ModernButton(String text, Icon icon) {
-        super(text, icon);
+    public ModernButton(String text, String emojiLocation) {
+        super(text);
+
+        ImageIcon imageIcon = new ImageIcon(getClass().getResource(emojiLocation));
+        Image scaledImage = imageIcon.getImage().getScaledInstance(50,50, Image.SCALE_SMOOTH);
+        setIcon(new ImageIcon(scaledImage));
+
         initButton();
     }
 
@@ -52,8 +52,8 @@ public class ModernButton extends JButton {
         setFocusPainted(false);
         setBorderPainted(false);
         setOpaque(false);
-        setVerticalAlignment(SwingConstants.TOP);
-        setHorizontalAlignment(SwingConstants.CENTER);
+        setVerticalTextPosition(SwingConstants.BOTTOM);
+        setHorizontalTextPosition(SwingConstants.CENTER);
         setMargin(new Insets(12, 8, 12, 8));
         setFont(baseFont);
 
@@ -126,102 +126,54 @@ public class ModernButton extends JButton {
         Graphics2D g2d = (Graphics2D) g.create();
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
 
         int width = getWidth();
         int height = getHeight();
-        int arc = 12; // 圆角半径
+        int arc = 12;
 
-        // 1. 绘制阴影
+        // 1. 绘制阴影 (仅在未选中时)
         if (!isSelected) {
             g2d.setColor(SHADOW_COLOR);
-            g2d.fill(new RoundRectangle2D.Float(
-                    SHADOW_OFFSET, SHADOW_OFFSET,
-                    width - SHADOW_OFFSET * 2, height - SHADOW_OFFSET * 2,
-                    arc, arc
-            ));
+            g2d.fill(new RoundRectangle2D.Float(SHADOW_OFFSET, SHADOW_OFFSET, width - SHADOW_OFFSET * 2, height - SHADOW_OFFSET * 2, arc, arc));
         }
 
-        // 创建一个剪裁区域，使后续绘制都在圆角矩形内
+        // 创建剪裁区域
         Shape clip = new RoundRectangle2D.Float(0, 0, width, height, arc, arc);
         g2d.setClip(clip);
 
         // 2. 绘制背景
-        // 使用插值函数计算当前应显示的背景颜色
         Color bgColor = interpolateColor(NORMAL_BG, HOVER_BG, SELECTED_BG, hoverAlpha, selectionAlpha);
-
-        // 如果鼠标被按下，则将当前计算出的颜色与按下颜色进行混合
         if (isPressed) {
-            // 为了实现按下效果，我们直接将当前颜色向 PRESSED_BG 靠近
-            // 这里使用一个固定的比例（例如 50%）来混合，以产生立即的视觉反馈
+            // 按下时，立即混合按下颜色
             int R = (bgColor.getRed() + PRESSED_BG.getRed()) / 2;
             int G = (bgColor.getGreen() + PRESSED_BG.getGreen()) / 2;
             int B = (bgColor.getBlue() + PRESSED_BG.getBlue()) / 2;
             bgColor = new Color(R, G, B);
         }
-
         g2d.setColor(bgColor);
         g2d.fillRect(0, 0, width, height);
-
 
         // 3. 绘制波纹效果
         if (rippleActive) {
             g2d.setComposite(AlphaComposite.SrcOver.derive(0.5f));
             g2d.setColor(RIPPLE_COLOR);
-            g2d.fill(new Ellipse2D.Float(
-                    ripplePoint.x - rippleRadius,
-                    ripplePoint.y - rippleRadius,
-                    rippleRadius * 2,
-                    rippleRadius * 2
-            ));
-            g2d.setComposite(AlphaComposite.SrcOver);
-        }
-
-        // 绘制完背景效果后，重置剪裁区域，以便绘制文字和图标
-        g2d.setClip(null);
-
-        // 4. 动态字体调整
-        float fontSize = calculateFontSize(width);
-        Font font = baseFont.deriveFont(fontSize);
-        g2d.setFont(font);
-        FontMetrics fm = g2d.getFontMetrics();
-
-        // 5. 绘制图标
-        Icon icon = getIcon();
-        if (icon != null) {
-            int iconSize = Math.min(24, height / 2); // 限制最大图标尺寸
-            Image iconImage = scaleIcon(icon, iconSize, iconSize);
-
-            int iconY = (height - iconSize) / 3;
-            g2d.drawImage(iconImage, (width - iconSize) / 2, iconY, iconSize, iconSize, this);
-        }
-
-        // 6. 绘制文字
-        String text = getText();
-        if (text != null && !text.isEmpty()) {
-            g2d.setColor(isSelected ? Color.WHITE : new Color(50, 50, 50));
-            int textY = (height + fm.getAscent() + fm.getDescent()) / 2 + 5;
-            g2d.drawString(text, (width - fm.stringWidth(text)) / 2, textY);
+            g2d.fill(new Ellipse2D.Float(ripplePoint.x - rippleRadius, ripplePoint.y - rippleRadius, rippleRadius * 2, rippleRadius * 2));
         }
 
         g2d.dispose();
-    }
 
-    // 动态计算字体大小
-    private float calculateFontSize(int width) {
-        float ratio = width / 100f;
-        float size = ratio * 1.2f + 10f;
-        return Math.min(Math.max(size, minFontSize), maxFontSize);
-    }
+        // 4. 动态设置前景颜色
+        // 根据选中状态，将文字和图标颜色在深色和白色之间切换
+        // super.paintComponent 将使用这个颜色来绘制
+        if (isSelected) {
+            setForeground(Color.WHITE);
+        } else {
+            setForeground(new Color(50, 50, 50));
+        }
 
-    // 缩放图标（保持矢量效果）
-    private Image scaleIcon(Icon icon, int width, int height) {
-        BufferedImage img = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g2 = img.createGraphics();
-        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-        icon.paintIcon(null, g2, 0, 0);
-        g2.dispose();
-        return img;
+        // 5. 最后调用父类方法绘制图标和文字
+        // 这会将它们绘制在我们自定义的背景之上
+        super.paintComponent(g);
     }
 
     // 外部调用：设置选中状态
@@ -230,7 +182,6 @@ public class ModernButton extends JButton {
         this.isSelected = selected;
         selectionTimer.start(); // 启动选中动画
     }
-
 
     // 启动悬停动画
     private void startHoverAnimation(boolean hoverIn) {
@@ -261,87 +212,5 @@ public class ModernButton extends JButton {
                 Math.min(255, Math.max(0, (int) g2)),
                 Math.min(255, Math.max(0, (int) b2))
         );
-    }
-
-}
-
-class ModernButtonDemo {
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame("Modern Button Demo");
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.setSize(800, 600);
-            frame.setLayout(new BorderLayout());
-            frame.getContentPane().setBackground(Color.WHITE);
-
-            // 创建侧边栏
-            JPanel sidebar = new JPanel();
-            sidebar.setLayout(new GridLayout(7, 1, 5, 5));
-            sidebar.setBorder(BorderFactory.createEmptyBorder(15, 10, 15, 10));
-            sidebar.setBackground(Color.WHITE);
-            sidebar.setPreferredSize(new Dimension(120, 0));
-
-            // 创建自定义图标
-            Icon gameIcon = createIcon(Color.RED);
-            Icon appIcon = createIcon(Color.BLUE);
-            Icon searchIcon = createIcon(Color.GRAY);
-            Icon booksIcon = createIcon(Color.GREEN);
-            Icon kidsIcon = createIcon(Color.ORANGE);
-            Icon libraryIcon = createIcon(Color.MAGENTA);
-            Icon settingsIcon = createIcon(Color.DARK_GRAY);
-
-            // 添加按钮
-            ModernButton btn1 = new ModernButton("游戏", gameIcon);
-            ModernButton btn2 = new ModernButton("应用", appIcon);
-            ModernButton btn3 = new ModernButton("搜索", searchIcon);
-            ModernButton btn4 = new ModernButton("图书", booksIcon);
-            ModernButton btn5 = new ModernButton("儿童", kidsIcon);
-            ModernButton btn6 = new ModernButton("图书馆", libraryIcon);
-            ModernButton btn7 = new ModernButton("设置", settingsIcon);
-
-            btn1.setSelected(true);
-
-            //批量添加并设置单选
-            ArrayList<ModernButton> btnList = new ArrayList<>(Arrays.asList(btn1,btn2,btn3,btn4,btn5,btn6,btn7));
-
-            //设定其中一个按钮被点击后，其他按钮都取消点击
-            for (ModernButton btn : btnList) {
-                sidebar.add(btn);
-                btn.addActionListener(e -> {
-                    for(ModernButton other : btnList){
-                        other.setSelected(false);
-                    }
-                    btn.setSelected(true);
-                });
-            }
-
-            frame.add(sidebar, BorderLayout.WEST);
-            frame.add(new JLabel("现代化优美按钮展示", SwingConstants.LEFT), BorderLayout.CENTER);
-            frame.setVisible(true);
-        });
-    }
-
-    // 创建简单矢量图标
-    private static Icon createIcon(Color color) {
-        return new Icon() {
-            @Override
-            public void paintIcon(Component c, Graphics g, int x, int y) {
-                Graphics2D g2d = (Graphics2D) g.create();
-                g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2d.setColor(color);
-                g2d.fillOval(2, 2, 20, 20);
-                g2d.dispose();
-            }
-
-            @Override
-            public int getIconWidth() {
-                return 24;
-            }
-
-            @Override
-            public int getIconHeight() {
-                return 24;
-            }
-        };
     }
 }

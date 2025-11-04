@@ -11,17 +11,17 @@ import java.util.Arrays;
 public class ButtonPane extends JPanel {
     public ButtonPane() throws IOException {
 
-        ModernButton centralHall = new ModernButton("中央大厅",new ImageIcon("/image/centralHall.png"));
-        ModernButton game = new ModernButton("对战",new ImageIcon("/image/boxingRight.png"));
-        ModernButton battleHistory = new ModernButton("历史战绩",new ImageIcon("/image/battleHistory.png"));
-        ModernButton settings = new ModernButton("设置",new ImageIcon("/image/setting.png"));
+        ModernButton centralHall = new ModernButton("中央大厅","/image/centralHall.png");
+        ModernButton game = new ModernButton("对战","/image/boxingRight.png");
+        ModernButton battleHistory = new ModernButton("历史战绩","/image/battleHistory.png");
+        ModernButton settings = new ModernButton("设置","/image/setting.png");
 
-        setLayout(new MigLayout("insets 5 10 5 10","[150]","[60]10[60]10[60]10[60]"));
+        setLayout(new MigLayout("insets 5 10 5 10","[50]","[60]10[60]10[60]10[60]"));
 
-        add(centralHall, "cell 0 0, grow, aligny center");
-        add(game, "cell 0 1, grow, aligny center");
-        add(battleHistory, "cell 0 2, grow, aligny center");
-        add(settings, "cell 0 3, grow, aligny center");
+        add(centralHall, "cell 0 0, grow, left");
+        add(game, "cell 0 1, grow, left");
+        add(battleHistory, "cell 0 2, grow, left");
+        add(settings, "cell 0 3, grow, left");
 
         //设定其中一个按钮被点击后，其他按钮都取消点击
         centralHall.setSelected(true);

@@ -1,5 +1,7 @@
 package View.UILibrary;
 
+import net.miginfocom.swing.MigLayout;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
@@ -50,7 +52,7 @@ public class QGlowButton extends JButton {
             }
         });
 
-        // ✅ 新增：监听鼠标在按钮内移动
+        // 监听鼠标在按钮内移动
         addMouseMotionListener(new MouseMotionAdapter() {
             @Override
             public void mouseMoved(MouseEvent e) {
@@ -65,7 +67,7 @@ public class QGlowButton extends JButton {
         animationTimer = new Timer(16, e -> {
             boolean needsRepaint = false;
 
-            // === 悬停光晕动画 ===
+            // 悬停光晕动画
             if (hoverPoint != null) {
                 if (hoverGlowAlpha < 1f) {
                     hoverGlowAlpha = Math.min(1f, hoverGlowAlpha + 0.08f);
@@ -78,7 +80,7 @@ public class QGlowButton extends JButton {
                 }
             }
 
-            // === 点击Q弹动画 ===
+            // 点击Q弹动画
             if (clickStartTime > 0) {
                 long elapsed = System.currentTimeMillis() - clickStartTime;
                 if (elapsed < DURATION_CLICK) {
@@ -98,19 +100,16 @@ public class QGlowButton extends JButton {
         animationTimer.start();
     }
 
+    // 在 QGlowButton.java 中
     // 弹簧Q弹函数：模拟压缩 → 回弹 → 超调 → 稳定
     private float computeBounceScale(float t) {
-        // 简化版：使用正弦衰减模拟弹性
-        if (t < 0.3f) {
-            // 压缩阶段 (0.0 → 0.3)
-            return 0.95f + 0.05f * (t / 0.3f);
-        } else {
-            // 回弹+超调阶段 (0.3 → 1.0)
-            float decay = (float) Math.exp(-4 * (t - 0.3f));
-            float bounce = (float) Math.cos(8 * (t - 0.3f));
-            return 1f + 0.03f * decay * bounce;
-        }
+        // 使用一个单一的衰减正弦函数来模拟整个Q弹过程
+        // t=0时, scale=1; t>0时, scale会先减小到约0.95, 然后超调到约1.03, 最后稳定在1.0
+        double angle = t * Math.PI * 2.5; // 调整周期
+        double decay = Math.exp(-t * 3.0); // 调整衰减速度
+        return (float) (1.0 - 0.05 * Math.sin(angle) * decay);
     }
+
 
     @Override
     protected void paintComponent(Graphics g) {
@@ -136,7 +135,7 @@ public class QGlowButton extends JButton {
         g2d.setColor(new Color(70, 130, 255));
         g2d.fill(buttonShape);
 
-        // 3. 绘制光晕（✅ 裁剪到按钮形状内）
+        // 3. 绘制光晕（裁剪到按钮形状内）
         if (hoverPoint != null && hoverGlowAlpha > 0) {
             // 保存原始 clip
             Shape originalClip = g2d.getClip();
@@ -181,4 +180,14 @@ public class QGlowButton extends JButton {
         super.removeNotify();
         animationTimer.stop(); // 防止内存泄漏
     }
+
+//    static void main() {
+//        JFrame frame = new JFrame("QGlowButton");
+//        frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+//        frame.setBounds(600,400,600,400);
+//        frame.setLayout(new MigLayout("", "[20%]","[grow]"));
+//        frame.add(new QGlowButton("QGlowButton"),"cell 0 0 , aligny center, growx, hmax 200");
+//        frame.getContentPane().setBackground(new Color(187, 217, 244));
+//        frame.setVisible(true);
+//    }
 }
