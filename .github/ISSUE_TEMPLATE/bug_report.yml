@@ -1,0 +1,61 @@
+---
+name: Bug Report
+about: 创建一个错误报告来帮助我们改进
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: 描述这个Bug
+      description: 请清晰并简洁地描述这个bug是什么。
+      placeholder: |
+        例如: 当我点击 X 时发生 Y
+    validations:
+      required: true
+
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 如何复现
+      description: 请列出复现步骤。
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望的行为
+    validations:
+      required: false
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: 运行环境（操作系统）
+      options:
+        - label: Windows 10
+          value: windows-10
+        - label: Windows 11
+          value: windows-11
+        - label: macOS
+          value: macos
+        - label: Linux
+          value: linux
+        - label: 其他
+          value: other
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: 额外信息
+      description:
+        附加上下文、日志或截图链接。
+      placeholder:
+        如果有日志或截图请附上链接
+    validations:
+      required: false
