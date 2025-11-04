@@ -12,7 +12,7 @@ public class Entry {
             try {
                 new GlobalFrame();
             } catch (IOException e) {
-                throw new RuntimeException(e);
+                System.out.println("ERROR: Fail to set up GlobalFrame.");;
             }
         });
 
