@@ -1,5 +1,6 @@
 package View.ButtonPane;
 
+import View.UILibrary.QGlowButton;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
@@ -11,7 +12,7 @@ public class ButtonPane extends JPanel {
         GlowButton centralHall = new GlowButton("/image/centralHall.png","中央大厅");
         GlowButton game = new GlowButton("/image/boxingRight.png","对战");
         GlowButton battleHistory = new GlowButton("/image/battleHistory.png","历史战绩");
-        GlowButton Setting = new GlowButton("/image/setting.png","设置");
+        QGlowButton Setting = new QGlowButton("设置");//"/image/setting.png",
 
         setLayout(new MigLayout("","[grow]","[25%][25%][25%][25%]"));
 
