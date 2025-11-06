@@ -153,7 +153,7 @@ public class ModernButton extends JButton {
         g2d.setColor(bgColor);
         g2d.fillRect(0, 0, width, height);
 
-        // 新增：3. 绘制玻璃边框
+        // 3. 绘制玻璃边框
         // 创建一个比背景色更亮、半透明的颜色作为边框色
         Color borderColor = new Color(
                 Math.min(255, bgColor.getRed() + 35),
@@ -165,7 +165,6 @@ public class ModernButton extends JButton {
         g2d.setStroke(new BasicStroke(2.5f)); // 设置边框粗细
         // 在按钮内部绘制边框，稍微内缩一点以获得更好的视觉效果
         g2d.draw(new RoundRectangle2D.Float(1, 1, width - 2, height - 2, arc, arc));
-
 
         // 4. 绘制波纹效果
         if (rippleActive) {
