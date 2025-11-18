@@ -14,6 +14,8 @@ public class SoldierPiece extends AbstractPiece {
         int currentRow = getRow();
         int currentCol = getCol();
 
+        if(model.getPieceAt(targetRow,targetCol)!=null)return false;
+
         if (currentRow == targetRow && currentCol == targetCol) {
             return false;
         }

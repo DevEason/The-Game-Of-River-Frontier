@@ -20,6 +20,7 @@ public class XiangqiApplication {
             ChessBoardModel model = new ChessBoardModel();
             ChessBoardPanel boardPanel = new ChessBoardPanel(model);
 
+
             JButton button = new JButton("登录");
 
             frame.add(button);
