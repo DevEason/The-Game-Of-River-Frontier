@@ -8,7 +8,7 @@ import java.io.IOException;
 public class Initialize {
     public static void init(){
         launchGlobalFrame();
-        setDefaultCard("历史战绩");
+        setDefaultCard("中央大厅");
     }
 
     private static void launchGlobalFrame(){
