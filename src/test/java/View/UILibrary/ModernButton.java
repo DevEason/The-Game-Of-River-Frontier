@@ -31,11 +31,7 @@ public class ModernButton extends JButton {
     private Timer rippleTimer;
 
     // 动态字体
-    private Font baseFont = new Font("Microsoft YaHei", Font.PLAIN, 16);
-
-    // 阴影效果
-    private final int SHADOW_SIZE = 4;
-    private final int SHADOW_OFFSET = 2;
+    private final Font baseFont = new Font("Microsoft YaHei", Font.PLAIN, 16);
 
     public ModernButton(String text, String emojiLocation) {
         super(text);
@@ -134,6 +130,7 @@ public class ModernButton extends JButton {
         // 1. 绘制阴影 (仅在未选中时)
         if (!isSelected) {
             g2d.setColor(SHADOW_COLOR);
+            int SHADOW_OFFSET = 2;
             g2d.fill(new RoundRectangle2D.Float(SHADOW_OFFSET, SHADOW_OFFSET, width - SHADOW_OFFSET * 2, height - SHADOW_OFFSET * 2, arc, arc));
         }
 

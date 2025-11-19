@@ -1,4 +1,8 @@
 package com.chess.Data.GameData.EachGame;
 
-public class GameEntity {
+import com.chess.Data.GameData.EachGame.Players.Players;
+import com.chess.Data.GameData.EachGame.Time.GameTime;
+
+public record GameEntity(GameTime gameTime, Players players){
+
 }

@@ -12,7 +12,7 @@ public class GameList {
         gameList.add(gameEntity);
     }
 
-    public void deleteGameList(GameEntity gameEntity){
+    public void removeGameList(GameEntity gameEntity){
         gameList.remove(gameEntity);
     }
 

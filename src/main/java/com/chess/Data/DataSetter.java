@@ -5,7 +5,9 @@ package com.chess.Data;
  * 提供统一的棋局数据设置方法
  */
 public class DataSetter {
-    public static void set
+    public static void setGameEntity(){
+
+    }
     public static void setGameSetting(){
 
     }

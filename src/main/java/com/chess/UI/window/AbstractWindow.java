@@ -38,7 +38,7 @@ public abstract class AbstractWindow <R extends AbstractService> extends JFrame 
      * @param resizeable 是否可以修改大小
      */
     protected AbstractWindow(String title, Dimension defaultSize, boolean resizeable, Class<R> clazz){
-        //首先设定窗口的标题、默认大小、是否可修改大小等
+        //首先设定窗口的标题、默认大小、是否可修改大小
         this.setTitle(title);
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();   //注意，设定大小不能超过屏幕尺寸
         this.setSize((int) Math.min(screenSize.getWidth(), defaultSize.getWidth()),
@@ -93,7 +93,7 @@ public abstract class AbstractWindow <R extends AbstractService> extends JFrame 
     }
 
     /**
-     * 打开当前窗口，直接展示当前窗口，通过改变可见性
+     * 打开当前窗口: 直接展示当前窗口
      */
     public final void openWindow(){
         super.setVisible(true);
@@ -163,7 +163,7 @@ public abstract class AbstractWindow <R extends AbstractService> extends JFrame 
      * @param constraints 组件约束
      * @param consumer 组件配置在这里写
      */
-    protected final <T extends Component> void addComponent(String name, T component, Object constraints, Consumer<T> consumer){
+    protected final <T extends Component> void addComponent(String name, T component, String constraints, Consumer<T> consumer){
         if(consumer != null)
             consumer.accept(component);
         this.componentMap.put(name, component);
@@ -177,11 +177,11 @@ public abstract class AbstractWindow <R extends AbstractService> extends JFrame 
      * @param component 待添加的组件
      * @param consumer 组件配置在这里写
      */
-    protected <T extends Component> void addComponent(Container target, String name, T component, Consumer<T> consumer){
+    protected <T extends Component> void addComponent(Container target, String name, T component, String constrains, Consumer<T> consumer){
         if(consumer != null)
             consumer.accept(component);
         this.componentMap.put(name, component);
-        target.add(component);
+        target.add(component,constrains);
     }
 
     /**
