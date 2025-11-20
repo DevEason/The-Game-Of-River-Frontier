@@ -38,8 +38,9 @@ public abstract class AbstractWindow <R extends AbstractService> extends JFrame 
      * @param resizeable 是否可以修改大小
      */
     protected AbstractWindow(String title, Dimension defaultSize, boolean resizeable, Class<R> clazz){
-        //首先设定窗口的标题、默认大小、是否可修改大小
+        //首先设定窗口的标题、图标、默认大小、是否可修改大小
         this.setTitle(title);
+        this.setIconImage(Toolkit.getDefaultToolkit().getImage(getClass().getResource("/image/AppIcon.png")));
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();   //注意，设定大小不能超过屏幕尺寸
         this.setSize((int) Math.min(screenSize.getWidth(), defaultSize.getWidth()),
                 (int) Math.min(screenSize.getHeight(), defaultSize.getHeight()));
@@ -55,9 +56,9 @@ public abstract class AbstractWindow <R extends AbstractService> extends JFrame 
         this.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
-                if(onClose()) {   //调用抽象方法，是否需要关闭窗口由子类的具体实现进行判断
-                    AbstractWindow.this.closeWindow();
-                }
+            if(onClose()) {   //调用抽象方法，是否需要关闭窗口由子类的具体实现进行判断
+                AbstractWindow.this.closeWindow();
+            }
             }
         });
 
@@ -90,6 +91,10 @@ public abstract class AbstractWindow <R extends AbstractService> extends JFrame 
      */
     public final void closeWindow(){
         this.closeAction.doAction(this);
+    }
+
+    public final void hideWindow(){
+        super.setVisible(false);
     }
 
     /**
@@ -175,6 +180,7 @@ public abstract class AbstractWindow <R extends AbstractService> extends JFrame 
      * @param target 指定容器
      * @param name 组件的名称
      * @param component 待添加的组件
+     * @param constrains 组件约束
      * @param consumer 组件配置在这里写
      */
     protected <T extends Component> void addComponent(Container target, String name, T component, String constrains, Consumer<T> consumer){

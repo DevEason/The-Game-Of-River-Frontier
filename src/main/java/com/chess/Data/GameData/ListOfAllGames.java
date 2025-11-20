@@ -1,11 +1,11 @@
-package com.chess.Data.GameData.AllGames;
+package com.chess.Data.GameData;
 
 import com.chess.Data.GameData.EachGame.GameEntity;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class GameList {
+public class ListOfAllGames {
     private static final List<GameEntity> gameList = new ArrayList<>();
 
     public void addGameList(GameEntity gameEntity){

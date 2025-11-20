@@ -6,9 +6,11 @@ import com.formdev.flatlaf.FlatDarkLaf;
 
 import javax.swing.*;
 
+import static com.chess.UI.window.EntryWindow.getEntryWindow;
+
 public class Main {
     static void main() throws Exception {
         DataMover.loadData();
-        new EntryWindow().openWindow();
+        getEntryWindow().openWindow();
     }
 }
