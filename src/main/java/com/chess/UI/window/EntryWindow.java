@@ -1,7 +1,7 @@
 package com.chess.UI.window;
 
 import com.chess.Data.DataMover;
-import com.chess.Data.GameData.EachGame.SingleGameSetting.GameMode;
+import com.chess.Game.SingleGameConfig.GameMode;
 import com.chess.UI.component.BetterButton;
 import com.chess.UI.component.EntryContentPane;
 import com.chess.UI.enums.CloseAction;
@@ -59,11 +59,11 @@ public class EntryWindow extends AbstractWindow<EntryService>{
                 "cell 0 2, span 2 1, grow", button ->
             button.addActionListener(_ -> service.startGame(GameMode.playOnWebsite))
         );
-        //添加登录按钮
-        addComponent(this,"entryWindow.button.login",
-                new BetterButton("登录","/image/centralHall.png", 120),
+        //添加账户按钮
+        addComponent(this,"entryWindow.button.account",
+                new BetterButton("账户","/image/centralHall.png", 120),
                 "cell 0 3, grow",button ->
-            button.addActionListener(_ -> service.login())
+            button.addActionListener(_ -> service.setAccount(this))
         );
         //添加历史战绩按钮
         addComponent(this,"entryWindow.button.history",

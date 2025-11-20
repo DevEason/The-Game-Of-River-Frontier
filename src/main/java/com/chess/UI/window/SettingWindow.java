@@ -4,6 +4,8 @@ import com.chess.UI.service.SettingService;
 
 import java.awt.*;
 
+import static com.chess.UI.window.EntryWindow.getEntryWindow;
+
 public class SettingWindow extends AbstractWindow<SettingService> {
     /**
      * 所有继承自此类实现的窗口，都需要添加以下几个参数，用于快速设定窗口必要属性
@@ -13,13 +15,14 @@ public class SettingWindow extends AbstractWindow<SettingService> {
      * @param resizeable  是否可以修改大小
      * @param clazz
      */
-    protected SettingWindow(String title, Dimension defaultSize, boolean resizeable, Class clazz) {
-        super(title, defaultSize, resizeable, clazz);
+    public SettingWindow() {
+        super("设置", new Dimension(1000,800), false, SettingService.class);
     }
 
     @Override
     protected boolean onClose() {
-        return false;
+        getEntryWindow().openWindow();
+        return true;
     }
 
     @Override

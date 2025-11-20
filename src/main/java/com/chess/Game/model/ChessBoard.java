@@ -1,4 +1,8 @@
 package com.chess.Game.model;
+
+/**
+ * @author Eason
+ */
 //棋盘二维数组
 //
 // Boss位置属性；
