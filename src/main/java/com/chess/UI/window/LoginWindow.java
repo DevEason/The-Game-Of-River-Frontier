@@ -1,4 +1,53 @@
 package com.chess.UI.window;
 
-public class LoginWindow extends AbstractWindow{
+import com.chess.UI.component.BetterButton;
+import com.chess.UI.component.LoginContentPane;
+import com.chess.UI.dialog.LoginOrRegisterDialog;
+import com.chess.UI.service.LoginService;
+import net.miginfocom.swing.MigLayout;
+
+import java.awt.*;
+
+import static com.chess.UI.window.EntryWindowForVisitor.getEntryWindowForVisitor;
+
+public class LoginWindow extends AbstractWindow<LoginService> {
+    static LoginWindow loginWindow = new LoginWindow();
+    private LoginWindow() {
+        super("中国象棋账号",new Dimension(400,600),false, LoginService.class);
+        initWindowContent();
+    }
+
+    public static LoginWindow getLoginWindow(){
+        return loginWindow;
+    }
+
+    @Override
+    protected boolean onClose() {
+        return true;
+    }
+
+    @Override
+    protected void initWindowContent() {
+        setContentPane(new LoginContentPane());
+        setLayout(new MigLayout("insets 0","20%[60%]20%","15%[10%]5%[10%]5%[10%]"));
+        addComponent(this,"loginWindow.button.login",
+                new BetterButton("登录"),"cell 0 1, grow",button ->
+                button.addActionListener(_ -> {
+                    new LoginOrRegisterDialog(this,"登录").openDialog();
+                })
+        );
+        addComponent(this,"loginWindow.button.register",
+                new BetterButton("注册"),"cell 0 2, grow",button ->
+                button.addActionListener(_ -> {
+                    new LoginOrRegisterDialog(this,"注册").openDialog();
+                })
+        );
+        addComponent(this,"loginWindow.button.visitor",
+                new BetterButton("游客模式"),"cell 0 3, grow",button ->
+                button.addActionListener(_ -> {
+                    getEntryWindowForVisitor().openWindow();
+                    this.closeWindow();
+                })
+        );
+    }
 }

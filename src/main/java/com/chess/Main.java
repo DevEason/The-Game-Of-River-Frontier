@@ -2,9 +2,12 @@ package com.chess;
 
 import com.chess.Data.DataMover;
 
-public class Main {
-    static void main() {
-        DataMover.loadData();
+import static com.chess.UI.window.LoginWindow.getLoginWindow;
 
+
+public class Main {
+    static void main() throws Exception {
+        DataMover.loadData();
+        getLoginWindow().openWindow();
     }
 }
