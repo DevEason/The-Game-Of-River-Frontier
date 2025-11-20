@@ -3,7 +3,6 @@ package com.chess.UI.window;
 import com.chess.Data.DataMover;
 import com.chess.UI.component.GameContentPane;
 import com.chess.UI.service.GameService;
-import org.ietf.jgss.GSSManager;
 
 import javax.swing.*;
 import java.awt.*;

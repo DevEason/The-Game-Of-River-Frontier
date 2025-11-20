@@ -1,4 +1,4 @@
 package com.chess.Game.model;
 
-public class Parts {
+public class Value {
 }
