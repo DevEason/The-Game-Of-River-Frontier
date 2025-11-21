@@ -1,32 +1,38 @@
 package com.chess.UI.window;
 
+import com.chess.UI.component.button.BetterButton;
 import com.chess.UI.service.HistoryService;
+import net.miginfocom.swing.MigLayout;
 
 import java.awt.*;
 
 import static com.chess.UI.window.EntryWindow.getEntryWindow;
 
 public class HistoryWindow extends AbstractWindow<HistoryService> {
-    /**
-     * 所有继承自此类实现的窗口，都需要添加以下几个参数，用于快速设定窗口必要属性
-     *
-     * @param title       窗口标题
-     * @param defaultSize 默认大小
-     * @param resizeable  是否可以修改大小
-     * @param clazz
-     */
-    public HistoryWindow() {
-        super("历史战绩", new Dimension(1000,800), false, HistoryService.class);
+    static HistoryWindow historyWindow = new HistoryWindow();
+
+    public static HistoryWindow getHistoryWindow(){
+        return historyWindow;
     }
 
-    @Override
-    protected boolean onClose() {
-        getEntryWindow().openWindow();
-        return true;
+    private HistoryWindow() {
+        super("历史战绩", new Dimension(1000,800), false, HistoryService.class);
+        setCloseAction(_ -> {
+            this.dispose();
+            getEntryWindow().openWindow();
+        });
+        initWindowContent();
     }
 
     @Override
     protected void initWindowContent() {
-
+        setLayout(new MigLayout("insets 0", "40%[20%]40%", "40%[20%]40%"));
+        addComponent(this, "historyWindow.button.testSeeHistory",
+            new BetterButton("测试查看历史"), "cell 0 0, grow",
+            button -> button.addActionListener(_ -> {
+                this.hideWindow();
+                new GameWindow("测试查看历史",true,this).openWindow();;
+            })
+        );
     }
 }

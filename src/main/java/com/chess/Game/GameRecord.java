@@ -11,13 +11,13 @@ import java.util.List;
 /**
  * @author LWAN
  */
-public class GameRecord {
-    Result result;
-    Boolean GameOver;
-    List<Move> ListOfMove;
-    LocalDateTime startTime;
-    Skin skin;
-    GameMode gameMode;
-    GameConfig gameConfig;
-
+public record GameRecord(
+    Result result,
+    Boolean GameOver,
+    List<Move> ListOfMove,
+    LocalDateTime startTime,
+    Skin skin,
+    GameMode gameMode,
+    GameConfig gameConfig
+){
 }

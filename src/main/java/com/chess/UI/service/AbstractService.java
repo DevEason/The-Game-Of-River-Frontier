@@ -1,8 +1,10 @@
 package com.chess.UI.service;
 
+import com.chess.UI.component.panel.AbstractPanel;
 import com.chess.UI.window.AbstractWindow;
 
 import java.awt.*;
+import java.util.Map;
 import java.util.function.Function;
 
 /**
@@ -14,7 +16,11 @@ import java.util.function.Function;
 public abstract class AbstractService {
 
     private AbstractWindow<? extends AbstractService> window;
+    private AbstractPanel<? extends AbstractService> panel;
     private Function<String, Component> componentGetter;
+    private static Map<String,Component> componentMap;
+
+    public Boolean isVisitor;
 
     /**
      * 方便AbstractWindows进行服务配置，快速指定当前Service所属的窗口。
@@ -23,6 +29,19 @@ public abstract class AbstractService {
     public final void setWindow(AbstractWindow<? extends AbstractService> window, Function<String, Component> componentGetter) {
         this.window = window;
         this.componentGetter = componentGetter;
+    }
+
+    /**
+     * 方便AbstractPanel进行服务配置，快速指定当前Service所属的组件。
+     * @param panel 当前业务层所属窗口
+     */
+    public final void setPanel(AbstractPanel<? extends AbstractService> panel, Function<String, Component> componentGetter) {
+        this.panel = panel;
+        this.componentGetter = componentGetter;
+    }
+
+    public final void setComponentMap(Map<String,Component> componentMap){
+        this.componentMap = componentMap;
     }
 
     /**
@@ -36,10 +55,32 @@ public abstract class AbstractService {
     }
 
     /**
+     * 通过组件对象，快速得到对应组件名称
+     * @param component 组件对象
+     * @return 组件名称
+     */
+    public String getComponentName(Component component){
+        for (Map.Entry<String, Component> entry : componentMap.entrySet()) {
+            if (entry.getValue() == component) {
+                return entry.getKey();
+            }
+        }
+        return null;
+    }
+
+    /**
      * 获取当前业务实现的所属窗口
      * @return 窗口
      */
     protected final AbstractWindow<? extends AbstractService> getWindow(){
         return this.window;
+    }
+
+    /**
+     * 获取当前业务实现的所属面板
+     * @return 面板
+     */
+    protected final AbstractPanel<? extends AbstractService> getPanel(){
+        return this.panel;
     }
 }

@@ -1,8 +1,7 @@
-package com.chess.UI.component;
+package com.chess.UI.component.contentPane;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.font.FontRenderContext;
 import java.awt.font.GlyphVector;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Rectangle2D;

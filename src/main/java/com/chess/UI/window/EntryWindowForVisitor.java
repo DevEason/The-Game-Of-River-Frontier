@@ -1,10 +1,11 @@
 package com.chess.UI.window;
 
-import com.chess.Data.DataMover;
+import com.chess.DataMover;
 import com.chess.Game.SingleGameConfig.GameMode;
-import com.chess.UI.component.BetterButton;
-import com.chess.UI.component.EntryContentPane;
-import com.chess.UI.enums.CloseAction;
+import com.chess.UI.component.button.BetterButton;
+import com.chess.UI.component.contentPane.EntryContentPane;
+import com.chess.UI.dialog.AccountDialog;
+import com.chess.UI.dialog.SettingDialog;
 import com.chess.UI.service.EntryService;
 import net.miginfocom.swing.MigLayout;
 
@@ -15,22 +16,17 @@ public class EntryWindowForVisitor extends AbstractWindow<EntryService>{
 
     private EntryWindowForVisitor(){
         super("中国象棋欢迎你~", new Dimension(1000,800), false, EntryService.class);
-        //设定窗口关闭行为为直接退出程序
-        this.setDefaultCloseAction(CloseAction.EXIT);
+        //设定窗口关闭行为: 保存数据并退出程序
+        this.setCloseAction(_ -> {
+            DataMover.saveData();
+            System.exit(0);
+        });
         //初始化窗口组件
         this.initWindowContent();
     }
 
     public static EntryWindowForVisitor getEntryWindowForVisitor(){
         return entryWindowForVisitor;
-    }
-
-    @Override
-    protected boolean onClose() {
-        //退出程序时，配置文件记得保存一下
-        System.out.println("正在保存棋局数据...");
-        DataMover.saveData();
-        return true;  //欢迎窗口点击直接关闭就可以了
     }
 
     @Override
@@ -42,34 +38,40 @@ public class EntryWindowForVisitor extends AbstractWindow<EntryService>{
                 "20%[28%]4%[28%]20%",
                 "30%[8%]3%[8%]3%[8%]3%[8%]"));
         //添加自娱自乐按钮
-        addComponent(this,"entryWindow.button.playWithMyself",
-                new BetterButton("自娱自乐", "/image/boxingRight.png", "/image/boxingLeft.png"),
+        addComponent(this,"entryWindowForVisitor.button.playWithMyself",
+                new BetterButton("自娱自乐", "/image/boxingRight.png", "/image/boxingLeft.png",null,null),
                 "cell 0 0, span 2 1, grow", button ->
-            button.addActionListener(_ -> service.startGame(GameMode.playWithMyself))
+            button.addActionListener(_ -> {
+               this.hideWindow();
+               new GameWindow(GameMode.playWithMyself.toString(),false,this).openWindow();
+            })
         );
         //添加AI陪练按钮
-        addComponent(this,"entryWindow.button.playWithAI",
+        addComponent(this,"entryWindowForVisitor.button.playWithAI",
                 new BetterButton("AI陪练", "/image/robot.png"),
                 "cell 0 1, span 2 1, grow",button ->
-            button.addActionListener(_ -> service.startGame(GameMode.playWithAI))
+            button.addActionListener(_ -> {
+                this.hideWindow();
+                new GameWindow(GameMode.playWithAI.toString(),false,this).openWindow();
+            })
         );
         //添加账户按钮
-        addComponent(this,"entryWindow.button.account",
+        addComponent(this,"entryWindowForVisitor.button.account",
                 new BetterButton("账户","/image/centralHall.png"),
                 "cell 0 2, span2 1, grow",button ->
-            button.addActionListener(_ -> service.setAccount(this))
+            button.addActionListener(_ -> new AccountDialog(this).openDialog())
         );
         //添加设置按钮
-        addComponent(this,"entryWindow.button.setting",
+        addComponent(this,"entryWindowForVisitor.button.setting",
                 new BetterButton("设置","/image/setting.png", 120),
                 "cell 0 3, grow",button ->
-            button.addActionListener(_ -> service.openSetting())
+            button.addActionListener(_ -> new SettingDialog(this).openDialog())
         );
         //添加退出按钮
-        addComponent(this,"entryWindow.button.quit",
+        addComponent(this,"entryWindowForVisitor.button.quit",
                 new BetterButton("退出","/image/leave.png", 120),
                 "cell 1 3, grow",button ->
-            button.addActionListener(_ -> {if(onClose()) closeWindow();})
+                    button.addActionListener(_ -> closeAction.accept(this))
         );
 
     }

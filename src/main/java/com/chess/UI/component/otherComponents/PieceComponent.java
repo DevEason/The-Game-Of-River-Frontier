@@ -1,4 +1,4 @@
-package com.chess.UI.component;
+package com.chess.UI.component.otherComponents;
 
 import javax.swing.*;
 import java.awt.*;

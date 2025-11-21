@@ -1,6 +1,5 @@
 package com.chess.UI.window;
 
-import com.chess.UI.enums.CloseAction;
 import com.chess.UI.service.AbstractService;
 
 import javax.swing.*;
@@ -24,7 +23,7 @@ import java.util.function.Consumer;
  */
 public abstract class AbstractWindow <R extends AbstractService> extends JFrame {
     //窗口的默认关闭行为
-    private CloseAction closeAction = CloseAction.DISPOSE;
+    protected Consumer<AbstractWindow<?>> closeAction = Window::dispose;
     //窗口的业务层实现
     protected R service;
     //当前窗口中所有的组件表，方便业务层快速获取对应组件
@@ -56,9 +55,7 @@ public abstract class AbstractWindow <R extends AbstractService> extends JFrame 
         this.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
-            if(onClose()) {   //调用抽象方法，是否需要关闭窗口由子类的具体实现进行判断
-                AbstractWindow.this.closeWindow();
-            }
+                closeAction.accept(AbstractWindow.this);
             }
         });
 
@@ -89,8 +86,8 @@ public abstract class AbstractWindow <R extends AbstractService> extends JFrame 
     /**
      * 关闭当前窗口
      */
-    public final void closeWindow(){
-        this.closeAction.doAction(this);
+    protected void setCloseAction(Consumer<AbstractWindow<?>> closeAction){
+        this.closeAction = closeAction;
     }
 
     public final void hideWindow(){
@@ -113,25 +110,10 @@ public abstract class AbstractWindow <R extends AbstractService> extends JFrame 
     }
 
     /**
-     * 抽象方法，由子类进行实现，返回true或是false决定是否关闭窗口
-     * @return 是否关闭窗口
-     */
-    protected abstract boolean onClose();
-
-    /**
      * 窗口初始化方法，也就是窗口内部该有什么组件，该怎么放，所有的组件初始化操作都在这里实现
      * 一般放在构造方法中调用，而具体的调用时机由子类决定
      */
     protected abstract void initWindowContent();
-
-    /**
-     * 设定窗口的关闭动作，默认是调用dispose()方法，也可以设定为System.exit()
-     */
-    protected final void setDefaultCloseAction(CloseAction action){
-        if(action == null)
-            throw new IllegalArgumentException("窗口关闭动作不能为null!");
-        this.closeAction = action;
-    }
 
     /**
      * 根据组件名称获取对应组件，并自动转换为对应类型
@@ -201,6 +183,18 @@ public abstract class AbstractWindow <R extends AbstractService> extends JFrame 
     protected <T extends Component> void addComponent(Container target, String name, T component, Object constraints, Consumer<T> consumer){
         if(consumer != null)
             consumer.accept(component);
+        this.componentMap.put(name, component);
+        target.add(component, constraints);
+    }
+
+    /**
+     * 此方法是对指定的容器执行上述操作，支持组件约束，用法相同。
+     * @param target 指定容器
+     * @param name 组件的名称
+     * @param component 待添加的组件
+     * @param constraints 组件约束
+     */
+    protected <T extends Component> void addComponent(Container target, String name, T component, Object constraints){
         this.componentMap.put(name, component);
         target.add(component, constraints);
     }

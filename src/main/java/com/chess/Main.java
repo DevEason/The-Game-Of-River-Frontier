@@ -1,7 +1,5 @@
 package com.chess;
 
-import com.chess.Data.DataMover;
-
 import static com.chess.UI.window.LoginWindow.getLoginWindow;
 
 

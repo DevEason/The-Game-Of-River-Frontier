@@ -1,4 +1,4 @@
-package com.chess.Data;
+package com.chess;
 
 /**
  * {@code DataMover}顾名思义，就是在<u>java运行内存</u>和<u>本地存储</u>之间搬运Data软件包中的对象的搬运工

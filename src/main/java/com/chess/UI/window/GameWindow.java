@@ -1,48 +1,60 @@
 package com.chess.UI.window;
 
-import com.chess.Data.DataMover;
-import com.chess.UI.component.GameContentPane;
+import com.chess.DataMover;
+import com.chess.UI.component.panel.DisplayPanel;
+import com.chess.UI.component.contentPane.GameContentPane;
 import com.chess.UI.service.GameService;
+import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
 import java.awt.*;
 
-import static com.chess.UI.window.EntryWindow.getEntryWindow;
+import static com.chess.UI.window.HistoryWindow.getHistoryWindow;
 
 public class GameWindow extends AbstractWindow<GameService> {
-    /**
-     * 所有继承自此类实现的窗口，都需要添加以下几个参数，用于快速设定窗口必要属性
-     * @param title       窗口标题
-     */
-    public GameWindow(String title) {
+    public boolean seeHistory;
+    AbstractWindow<?> parent;
+
+    public GameWindow(String title, Boolean seeHistory, AbstractWindow<?> parent) {
         super(title, new Dimension(1200,837), false, GameService.class);
+        this.seeHistory = seeHistory;
+        this.parent = parent;
+        setLayout(null);
+        setCloseAction(_ -> {
+            this.hideWindow();
+            if(seeHistory){
+                getHistoryWindow().openWindow();
+            }else {
+                if (!service.isOver && !service.isStop) {
+                    int result = JOptionPane.showConfirmDialog(
+                        this,
+                        "游戏还在进行，确定要暂停并退出吗？",
+                        "退出确认",
+                        JOptionPane.YES_NO_OPTION
+                    );
+                    if (result == JOptionPane.YES_OPTION) {
+                        DataMover.saveData();
+                        parent.openWindow();
+                    }
+                }else {
+                    DataMover.saveData();
+                    parent.openWindow();
+                }
+            }
+        });
         initWindowContent();
     }
 
     @Override
-    protected boolean onClose() {
-        if (!service.isOver && !service.isStop) {
-            int result = JOptionPane.showConfirmDialog(
-                this,
-                "游戏还在进行，确定要暂停并退出吗？",
-                "退出确认",
-                JOptionPane.YES_NO_OPTION
-            );
-            if (result == JOptionPane.YES_OPTION) {
-                DataMover.saveData();
-                getEntryWindow().openWindow();
-                return true;
-            }
-            return false;
-        }
-        DataMover.saveData();
-        getEntryWindow().openWindow();
-        return true;
-    }
-
-    @Override
     protected void initWindowContent() {
+        getContentPane().removeAll();
         setContentPane(new GameContentPane());
-
+        setLayout(new MigLayout("insets 0","1000[200]","[200]"));
+        if(seeHistory){
+            addComponent(this,"gameWindow.panel.displayPanel",
+            new DisplayPanel(),"cell 0 0,grow");
+        }
+        revalidate();
+        repaint();
     }
 }
