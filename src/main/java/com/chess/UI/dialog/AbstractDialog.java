@@ -1,5 +1,6 @@
 package com.chess.UI.dialog;
 
+import com.chess.UI.service.AbstractService;
 import com.chess.UI.window.AbstractWindow;
 
 import javax.swing.*;
@@ -13,12 +14,16 @@ import java.util.function.Consumer;
 /**
  * 当前项目中所有对话框的顶层抽象类
  */
-public abstract class AbstractDialog extends JDialog {
+public abstract class AbstractDialog<R extends AbstractService> extends JDialog {
 
+    //默认关闭行为
+    protected Consumer<AbstractDialog<?>> closeAction = Window::dispose;
     //对话框中所有的组件表，方便业务层快速获取对应组件
     private final Map<String, Component> componentMap = new HashMap<>();
+    //对话框的业务层实现
+    protected R service;
 
-    public AbstractDialog(AbstractWindow parent, String title, Dimension size){
+    public AbstractDialog(AbstractWindow parent, String title, Dimension size, Class<R> clazz){
         super(parent, title, true);   //对话框默认情况下都采用这种模式
         this.setSize(size);                 //对话框的大小默认情况下无法进行修改
         this.setResizable(false);
@@ -31,13 +36,27 @@ public abstract class AbstractDialog extends JDialog {
                 AbstractDialog.this.closeDialog();
             }
         });
-        initDialogContent();   //初始化对话框组件
+        this.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                closeAction.accept(AbstractDialog.this);
+            }
+        });
+        //设定对话框的业务层，直接反射创建并完成配置
+        try {
+            this.service = clazz.getConstructor().newInstance();
+            this.service.setDialog(this, componentMap::get);
+        } catch (ReflectiveOperationException e) {
+            System.out.println(e.getMessage());
+        }
     }
 
     /**
-     * 整个对话框的初始化方法，由子类实现，默认在当前类的构造方法中完成调用
+     * 关闭当前窗口
      */
-    protected abstract void initDialogContent();
+    protected void setCloseAction(Consumer<AbstractDialog<?>> closeAction){
+        this.closeAction = closeAction;
+    }
 
     public void closeDialog() {
         this.dispose();
@@ -94,6 +113,17 @@ public abstract class AbstractDialog extends JDialog {
     protected <T extends Component> void addComponent(Container target, String name, T component, Object constrains){
         this.componentMap.put(name, component);
         target.add(component,constrains);
+    }
+
+    /**
+     * 根据组件名称获取对应组件，并自动转换为对应类型
+     * 使用的是Map工具的key和value一一对应的特性
+     * @param componentName 组件名称
+     * @return 组件
+     */
+    @SuppressWarnings("unchecked")
+    protected final <T extends Component> T getComponent(String componentName){
+        return (T) componentMap.get(componentName);
     }
 }
 

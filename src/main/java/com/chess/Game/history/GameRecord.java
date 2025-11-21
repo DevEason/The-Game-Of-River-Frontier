@@ -3,16 +3,14 @@ package com.chess.Game.history;
 import com.chess.Game.SingleGameConfig.AIDepth;
 import com.chess.Game.SingleGameConfig.GameMode;
 import com.chess.Game.SingleGameConfig.GameTimeOfTwoSides;
+import com.chess.Game.control.MovePiece;
 
 import java.time.LocalDateTime;
 import java.util.List;
 /**
  * 功能[当前棋局所有数据的统一记录]：
  * 记录当场棋局的所有琐碎信息，
- * 在棋局初始化的时候统一初始化这里的数据，
- * 在棋局进行的时候实时更新这里的数据，
- * 在退出棋局时存储到{@code GameManager}的{@code List<GameRecord>}里面
- * 在下次继续玩或者回放的时候读取这里的信息
+ * 创建棋局时会被new出来，存储到{@code Data}里的{@code List<GameRecord>}中
  * 内容：
  * 包括但不限于游戏启动时间、游戏模式、双方用时、是否结束、结局、AI搜索深度、每一步走子的行为清单
  * @author LWAN
@@ -25,14 +23,14 @@ public record GameRecord(
     Result result,
     AIDepth aiDepth,
 
-    List<MovePiece> listOfMove
+    List<Move> listOfMove
 ){
 }
 /*说明：record用于存储一组相关的数据
 可以像普通类一样创建其实例，每一次new一个记录类都是一个新的对象
 记录类通过构造方法来传递参数
 例如：
-GameRecord gameRecord = new GameRecord(
+data gameRecord = new data(
     LocalDateTime.now(),
     new GameTimeOfTwoSides(),
     false,

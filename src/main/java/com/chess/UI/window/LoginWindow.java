@@ -8,7 +8,7 @@ import net.miginfocom.swing.MigLayout;
 
 import java.awt.*;
 
-import static com.chess.UI.window.EntryWindow.getEntryWindow;
+import static com.chess.UI.window.EntryWindowForVisitor.getEntryWindowForVisitor;
 
 public class LoginWindow extends AbstractWindow<LoginService> {
     static LoginWindow loginWindow = new LoginWindow();
@@ -24,17 +24,19 @@ public class LoginWindow extends AbstractWindow<LoginService> {
 
     @Override
     protected void initWindowContent() {
-        setContentPane(new LoginContentPane());
+        setContentPane(new LoginContentPane("中国象棋欢迎你",40));
         setLayout(new MigLayout("insets 0","20%[60%]20%","15%[10%]5%[10%]5%[10%]"));
         addComponent(this,"loginWindow.button.login",
             new BetterButton("登录"),"cell 0 1, grow",button ->
             button.addActionListener(_ -> {
+                this.hideWindow();
                 new LoginOrRegisterDialog(this,"登录").openDialog();
             })
         );
         addComponent(this,"loginWindow.button.register",
             new BetterButton("注册"),"cell 0 2, grow",button ->
             button.addActionListener(_ -> {
+                this.hideWindow();
                 new LoginOrRegisterDialog(this,"注册").openDialog();
             })
         );
@@ -43,8 +45,8 @@ public class LoginWindow extends AbstractWindow<LoginService> {
             button.addActionListener(_ -> {
                 service.isVisitor = true;
                 this.hideWindow();
-                getEntryWindow().openWindow();
-                System.out.println("点击游客模式按钮，修改service.isVisitor为"+service.isVisitor);
+                getEntryWindowForVisitor().openWindow();
+                System.out.println("点击游客模式按钮，修改AbstractService.isVisitor为"+service.isVisitor);
             })
         );
     }

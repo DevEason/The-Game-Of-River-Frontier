@@ -1,5 +1,6 @@
 package com.chess.Game.model;
 /**
+ * 为AI提供权重数据
  * @author Eason
  */
 public enum Value {

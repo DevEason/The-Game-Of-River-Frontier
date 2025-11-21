@@ -1,6 +1,7 @@
 package com.chess.UI.service;
 
 import com.chess.UI.component.panel.AbstractPanel;
+import com.chess.UI.dialog.AbstractDialog;
 import com.chess.UI.window.AbstractWindow;
 
 import java.awt.*;
@@ -17,6 +18,7 @@ public abstract class AbstractService {
 
     private AbstractWindow<? extends AbstractService> window;
     private AbstractPanel<? extends AbstractService> panel;
+    private AbstractDialog<? extends AbstractService> dialog;
     private Function<String, Component> componentGetter;
     private static Map<String,Component> componentMap;
 
@@ -37,6 +39,15 @@ public abstract class AbstractService {
      */
     public final void setPanel(AbstractPanel<? extends AbstractService> panel, Function<String, Component> componentGetter) {
         this.panel = panel;
+        this.componentGetter = componentGetter;
+    }
+
+    /**
+     * 方便AbstractDialog进行服务配置，快速指定当前Service所属的组件。
+     * @param dialog 当前业务层所属对话框
+     */
+    public final void setDialog(AbstractDialog<? extends AbstractService> dialog, Function<String, Component> componentGetter) {
+        this.dialog = dialog;
         this.componentGetter = componentGetter;
     }
 

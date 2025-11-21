@@ -7,6 +7,13 @@ import java.awt.geom.AffineTransform;
 import java.awt.geom.Rectangle2D;
 
 public class LoginContentPane extends JPanel {
+    private final String text;
+    private final int sideLength;
+    public LoginContentPane(String text, int sideLength){
+        this.text = text;
+        this.sideLength = sideLength;
+    }
+
     @Override
     public void paintComponent(Graphics g){
         Graphics2D g2d = (Graphics2D) g;
@@ -21,35 +28,37 @@ public class LoginContentPane extends JPanel {
         //画方格
         g2d.setColor(Color.white);
         //画横线
-        for (int i = 1; i <= 15; i++) {
-            int y = getHeight()/15*i;
+        for (int i = 1; i <= getHeight()/sideLength; i++) {
+            int y = sideLength * i;
             g2d.drawLine(0,y,getWidth(),y);
         }
         //画竖线
-        for (int i = 1; i <= 10; i++) {
-            int x = getWidth()/10*i;
+        for (int i = 1; i <= getWidth()/sideLength; i++) {
+            int x = sideLength * i;
             g2d.drawLine(x,0,x,getHeight());
         }
 
-        //画“登录”字样（艺术字~）
-        Font font = new Font("黑体", Font.BOLD, 40);
-        GlyphVector gv = font.createGlyphVector(g2d.getFontRenderContext(), "中国象棋欢迎您");
-        Shape textShape = gv.getOutline();
+        if(text != null){
+            //画text字样
+            Font font = new Font("黑体", Font.BOLD, 40);
+            GlyphVector gv = font.createGlyphVector(g2d.getFontRenderContext(), text);
+            Shape textShape = gv.getOutline();
 
-        // 调整位置
-        Rectangle2D bounds = textShape.getBounds2D();
-        double x = (getWidth() - bounds.getWidth()) / 2 - bounds.getX();
-        AffineTransform at = AffineTransform.getTranslateInstance(x,80);
-        Shape centeredText = at.createTransformedShape(textShape);
+            // 调整位置
+            Rectangle2D bounds = textShape.getBounds2D();
+            double x = (getWidth() - bounds.getWidth()) / 2 - bounds.getX();
+            AffineTransform at = AffineTransform.getTranslateInstance(x, getHeight() * 0.2);
+            Shape centeredText = at.createTransformedShape(textShape);
 
-        // 先画描边再填充
-        // 描边
-        g2d.setStroke(new BasicStroke(4.5f));//粗细
-        g2d.setColor(new Color(97, 73, 36));
-        g2d.draw(centeredText);
+            // 先画描边再填充
+            // 描边
+            g2d.setStroke(new BasicStroke(4.5f));//粗细
+            g2d.setColor(new Color(97, 73, 36));
+            g2d.draw(centeredText);
 
-        // 内部填色
-        g2d.setColor(new Color(255, 230, 120));
-        g2d.fill(centeredText);
+            // 内部填色
+            g2d.setColor(new Color(255, 230, 120));
+            g2d.fill(centeredText);
+        }
     }
 }

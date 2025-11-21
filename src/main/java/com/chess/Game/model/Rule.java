@@ -1,7 +1,40 @@
 package com.chess.Game.model;
+
+import java.util.List;
+
 /**
+ * 只是接口，具体实现在{@code Role}
  * @author LWAN
  */
 public interface Rule {
+    /**
+     * 检查 part 方在 piece棋盘上 由 from 至 to 的走棋是否符合规则
+     * <p>
+     * 前提步骤
+     * 1. from != to
+     * 2. from, to坐标都在棋盘之内
+     * <p>
+     * 检查
+     * 1. 范围是否符合规则, 将, 士, 相是否在规定的区域内
+     * 2. 是否有阻碍, 阻象眼或蹩马腿等
+     * 3. 终点是否为空位或者是对方的棋子
+     * 4. 路径是否符合规则, 车, 炮 走直线, 马走日等
+     *
+     * @param pieces 棋盘
+     * @param part   当前走棋方
+     * @param from   初始位置
+     * @param to     走棋后位置
+     * @return 当前走棋是否符合规则
+     */
+    //boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to);
+
+    /**
+     * @param pieces 棋盘棋子情况
+     * @param part   当前棋手势力方
+     * @param place  当前棋子在棋盘坐标位置
+     * @return 当前棋子所有的走位集合
+     * 用于可走位置的高亮提示，以及为AlphaBeta提供搜索范围
+     */
+    //List<Place> findAllWay(Piece[][] pieces, Part part, Place place);
 
 }
