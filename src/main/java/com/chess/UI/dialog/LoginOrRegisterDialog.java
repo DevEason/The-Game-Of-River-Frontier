@@ -31,7 +31,7 @@ public class LoginOrRegisterDialog extends AbstractDialog<LoginService> {
     }
 
     private void initLoginContent() {
-        setLayout(new MigLayout("insets 0, debug",
+        setLayout(new MigLayout("insets 0",
                 "3%[33%]2%[24%]2%[33%]3%", "10%[20%]10%[20%]10%[20%]10%"));
         addComponent(this, "loginWindow.loginOrRegisterDialog.JLabel.enterUserName",
                 new JLabel("请输入用户名", SwingConstants.CENTER), "cell 0 0, grow, center",
