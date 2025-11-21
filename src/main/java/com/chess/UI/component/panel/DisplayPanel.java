@@ -55,8 +55,19 @@ public class DisplayPanel extends AbstractPanel<GameService> {
                 label.setText(String.valueOf(GameService.currentStep));
             });
         });
+    }
 
-
+    @Override
+    public void paintComponent(Graphics g){
+        super.paintComponent(g);
+        Graphics2D g2d = (Graphics2D) g;
+        //抗锯齿
+        g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        //画边框
+        g2d.setColor(new Color(213, 222, 255));
+        g2d.setStroke(new BasicStroke(3));
+        g2d.drawRoundRect(5,5,getWidth()-10,getHeight()-10,10,10);
     }
 
     //DisplayPanel内部组件通信

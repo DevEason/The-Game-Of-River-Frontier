@@ -3,18 +3,17 @@ package com.chess.Game.model;
  * @author LWAN
  */
 public enum Part {
-    RED,
-
-    BLACK;
+    Red,
+    Black;
 
     /**
      * 返回相反的势力
      */
     public static Part getOpposite(Part part) {
-        if (part == RED) {
-            return BLACK;
+        if (part == Red) {
+            return Black;
         } else {
-            return RED;
+            return Red;
         }
     }
 }

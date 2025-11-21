@@ -1,4 +1,4 @@
-package com.chess.Config;
+package com.chess.Account;
 /**
  * @author Eason
  */
