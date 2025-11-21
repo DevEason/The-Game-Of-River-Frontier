@@ -55,9 +55,9 @@ public class EntryWindowForVisitor extends AbstractWindow<EntryService>{
                 new GameWindow(GameMode.playWithAI.toString(),false,this).openWindow();
             })
         );
-        //添加账户按钮
+        //添加提示登录按钮
         addComponent(this,"entryWindowForVisitor.button.account",
-                new BetterButton("账户","/image/centralHall.png"),
+                new BetterButton("当前为游客模式，点击登录/注册","/image/centralHall.png", 100),
                 "cell 0 2, span2 1, grow",button ->
             button.addActionListener(_ -> new AccountDialog(this).openDialog())
         );
