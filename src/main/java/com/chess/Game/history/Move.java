@@ -1,4 +1,4 @@
-package com.chess.Game.controller;
+package com.chess.Game.history;
 /**
  * @author LWAN
  */

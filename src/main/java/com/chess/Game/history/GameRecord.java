@@ -1,10 +1,8 @@
-package com.chess.Game;
+package com.chess.Game.history;
 
 import com.chess.Game.SingleGameConfig.GameConfig;
 import com.chess.Game.SingleGameConfig.GameMode;
 import com.chess.Config.Skin;
-import com.chess.Game.controller.Move;
-import com.chess.Game.controller.Result;
 
 import java.time.LocalDateTime;
 import java.util.List;

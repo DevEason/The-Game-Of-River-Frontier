@@ -28,9 +28,9 @@ SUSTech-2025Fall-CS109团队合作的中国象棋小游戏
 - 帅/将的九宫格 palace
 - 楚河汉界 river
 
-- 中央大厅 CentralHall
+- 中央大厅 Entry
 - 对战 Game
-- 历史对战 BattleHistory
+- 历史对战 History
 - 设置 Setting
 
 # 1.仓库结构
@@ -131,7 +131,7 @@ The-Game-Of-River-Frontier/
 
 ---
 # 3.游戏功能
-- 基础核心功能为`单机对战`、`登录/游客模式`
+- 基础核心功能为`单机对战`、`登录(注册）/游客模式`
 
 - 扩展功能为`局域网联机`、`AI人机对战`、`AI胜率分析`、`AI和棋判定`、`复盘分析`
 
@@ -343,3 +343,147 @@ JavaSwing相比于JavaFX的复杂和AWT的老旧，更适合轻量化游戏，�
 AI算法类（`AlphaBeta`）：实现AI的走棋逻辑，通过搜索算法评估棋局并选择最佳的走法
 
 分析类（`Analysis`）：用于辅助AI算法进行棋局分析，计算棋子的分值、评估局势等
+
+# 最新架构：FRAMEWORK（3.0）！！！（以此为准）【持续更新中...】
+
+## 1.UI（表现层及其服务）
+
+### 1.1 component 组分
+
+#### 1.1.1 class BetterButton extends JButton
+美化原有的 JButtons
+#### 1.1.2 class CheckButton extends JToggleButton
+配置特殊按键——开关键
+#### 1.1.3 class EntryContentPane extends JPanel
+美化原有 EntryWindow 里的默认 Panel
+#### 1.1.4 class GameContentPane extends JPanel
+配置 GameWindow 内的游戏棋盘等基本组件
+#### 1.1.5 class LoginContentPane extends JPanel
+美化原有 LoginWindow 里的默认Panel
+#### 1.1.6 class PieceComponent extends JComponent
+配置或绘制棋子
+
+### 1.2 dialog 对话框
+
+#### 1.2.1 abstract class AbstractDialog extends JDialog
+配置 dialog 的共同属性和方法
+#### 1.2.2 class AccountDialog extends AbstractDialog
+配置账户对话框
+#### 1.2.3 class LoginOrRegisterDialog extends AbstractDialog
+配置登录和注册对话框
+
+### 1.3 enums 枚举
+
+#### 1.3.1 enum CloseAction
+预定义两种窗口关闭行为
+
+### 1.4 layout 组件布局
+
+#### 1.4.1 ListLayout
+配置 List 的内部组件布局——从上往下排列
+
+### 1.5 service 服务
+
+#### 1.5.1 abstract class AbstractService
+配置 Service 的共同属性和方法
+#### 1.5.2 class EnrtryService extends AbstractService
+配置游戏大厅的服务：切换到各种不同 Window 方法
+#### 1.5.3 class GameService extends AbstractService
+配置游戏界面的服务：实现用户操作与游戏业务逻辑的交互
+#### 1.5.4 class HistoryService extends AbstractService
+配置历史记录界面的服务：实现用户与历史记录数据的交互
+#### 1.5.5 class LoginService extends AbstractService
+配置登录界面的服务：实现用户与用户数据的交互以及进入中央大厅方法
+#### 1.5.6 class SettingService extends AbstractService
+配置设置界面的服务：实现用户与用户配置数据和个人游戏配置数据的交互
+#### 1.5.7 class WebsiteService extends AbstractService
+
+### 1.6 window 窗口
+
+#### 1.6.1 abstract class AbstractWindow <R extends AbstractService> extends JFrame
+配置 Window 的共同属性和方法
+#### 1.6.2 class EntryWindow extends AbstractWindow <EntryService>
+绘制已登录用户的游戏大厅界面并调用对应 Service 的方法
+#### 1.6.3 class EntryWindowForVisitor extends AbstractWindow <EntryService>
+绘制游客登录用户的游戏大厅界面并调用对应 Service 的方法
+#### 1.6.4 class GameWindow extneds AbstractWindow <GameService>
+绘制游戏主界面并调用对应 Service 的方法
+#### 1.6.5 class HistoryWindow extends AbstractWindow <HistoryService>
+绘制历史记录界面并调用对应 Service 的方法
+#### 1.6.6 class LoginWindow extends AbtractWindow <LoginService>
+绘制登录界面并调用对应 Service 的方法
+#### 1.6.7 class SettingWindow extends AbstractWindow <SettingService>
+绘制设置界面并调用对应的 Service 的方法
+#### 1.6.8 class WebsiteWindow extends AbstractWindow <WebsiteService>
+
+### 1.7 Main 函数
+
+## 2. Game (业务逻辑及游戏模型)
+
+### 2.1 model 模型
+
+#### 2.1.1 class ChessBoard implements Cloneable
+配置棋盘相关属性并创建32个棋子；
+配置游戏执行操作方法
+#### 2.1.2 class ChessPiece
+配置棋子的相关属性；
+配置棋子属性的 getter, setter 及其他工具方法
+#### 2.1.3 enum Part
+配置红黑双方以及相关方法
+#### 2.1.4 class Place
+配置棋盘上的相对坐标；
+配置对应的转换方法
+#### 2.1.5 enum Role
+配置7中棋子角色及其属性（规则）；
+配置对应的属性构造方法
+#### 2.1.6 class Rule
+配置所有 Rules 的共同属性和方法
+#### 2.1.7 class Value
+配置每个棋子的自身价值和位置价值；
+配置对应的工具方法
+
+### 2.2 SingleGameConfig 单局游戏配置
+
+#### 2.2.1 class GameConfig
+配置游戏配置基本属性
+配置对应的工具方法
+#### 2.2.2 enum GameMode
+配置3种游戏模式
+#### 2.2.3 enum CurrentState
+配置当前游戏状态
+#### 2.2.4 enumAIDepth
+配置AI搜索深度
+
+### 2.3 history 历史（包括存独挡和历史战绩）
+
+#### 2.3.1 class Move
+配置单次走子（移动）的基本属性；
+配置对应的工具方法
+#### 2.3.2 enum Result
+配置3种结局及其对应属性；
+配置对应的属性构造方法
+#### 2.3.3 class GameRecord
+配置游戏记录基本属性；
+配置对应的工具方法
+
+### 2.4 AI
+
+#### 2.4.1 class AlphaBeta
+
+## 3.Data 数据工具
+
+### 3.1 class DataMover
+
+配置文件搬运工具方法
+
+## 4.Config 全局配置
+
+### 4.1 class User
+配置用户基本属性；
+配置对应的各种工具方法
+### 4.2 enum Skin
+配置皮肤；
+配置对应的各种工具方法
+### 4.3 class Config
+配置全局配置基本属性；
+配置对应的各种工具方法
