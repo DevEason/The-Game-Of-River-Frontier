@@ -1,5 +1,6 @@
 package com.chess.Game.GameRecord;
 
+import com.chess.Game.Model.Part;
 import com.chess.Game.Model.Piece;
 import com.chess.Game.Model.Place;
 /**
@@ -11,5 +12,12 @@ import com.chess.Game.Model.Place;
  *<p> 3. 至于{@code MovePiece}则是走子的控制器，并不属于上面的数据体系
  * @author Eason
 */
-public record Move(Piece piece, Place from, Place to) {
+public class Move
+{
+    public  Piece piece;
+    public  Place from;
+    public  Place to;
+    public  Part part;
+
+
 }

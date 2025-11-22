@@ -12,10 +12,12 @@ import java.util.List;
  *<p> {@code List<GameRecord>}[所有棋局的记录]
  *<p> 3. {@code Data}由DataManager来实现保存和加载
  */
-public record Data(
+public class Data
+{
+
     //所有棋局记录
-    List<GameRecord> listOfGameRecord,
+    public List<GameRecord> listOfGameRecord;
     //账户&全局设置
-    AccountInfo accountInfo
-) {
+    public AccountInfo accountInf;
+
 }

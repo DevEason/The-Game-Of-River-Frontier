@@ -13,15 +13,15 @@ import java.util.List;
  * <p>包括但不限于游戏启动时间、游戏模式、双方用时、是否结束、结局、AI搜索深度、走子行为清单
  * @author LWAN
  */
-public record GameRecord(
-    LocalDateTime startTime,
-    GameTimeOfTwoSides gameTimeOfTwoSides,
-    GameMode gameMode,
-    CurrentState currentState,
-    int aiDepth,
+public class GameRecord
+{
+    public LocalDateTime startTime;
+    public GameTimeOfTwoSides gameTimeOfTwoSides;
+    public GameMode gameMode;
+    public CurrentState currentState;
+    public int aiDepth;
 
-    List<Move> listOfMove
-){
+    public List<Move> listOfMove;
 }
 /*说明：record用于存储一组相关的数据
 可以像普通类一样创建其实例，每一次new一个记录类都是一个新的对象

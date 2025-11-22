@@ -1,5 +1,6 @@
 package com.chess.Game.Model;
 
+import java.util.List;
 /**
  * 只是接口，具体实现在{@code Role}
  * @author LWAN
@@ -24,15 +25,59 @@ public interface Rule {
      * @param to     走棋后位置
      * @return 当前走棋是否符合规则
      */
-    //boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to);
+    boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to);
 
     /**
      * @param pieces 棋盘棋子情况
      * @param part   当前棋手势力方
      * @param place  当前棋子在棋盘坐标位置
-     * @return 当前棋子所有的走位集合
+     * @return 当前棋子所有的可走位置集合
      * 用于可走位置的高亮提示，以及为AlphaBeta提供搜索范围
      */
-    //List<Place> findAllWay(Piece[][] pieces, Part part, Place place);
+    List<Place> findAllValidPlace(Piece[][] pieces, Part part, Place place);
+
+    /**
+     * 对走子操作进行预先检查
+     * @param pieces 棋盘棋子情况
+     * @param part 当前棋手势力方
+     * @param from 当前棋子在棋盘坐标位置
+     * @param to 目的地位置
+     * @return 走子操作是否合法
+     */
+    default boolean basicPreCheck(Piece[][] pieces, Part part, Place from, Place to)
+    {
+        if (pieces[from.x][from.y] == null || pieces[from.x][from.y].part != part)
+        {
+            return false;
+        } else if (from.x == to.x && from.y == to.y)
+        {
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * 判断目的地位置的性质
+     * @param pieces 棋盘棋子情况
+     * @param part 当前棋手势力方
+     * @param from 当前棋子在棋盘坐标位置
+     * @param to 目的地位置
+     * @return 目的地位置的性质
+     */
+    default int getDestinationNature(Piece[][] pieces, Part part, Place from, Place to)
+    {
+        if (pieces[to.x][to.y] == null)
+        {
+            return 0;
+        } else if (pieces[to.x][to.y].part == part)
+        {
+            return 1;
+        } else
+        {
+            return -1;
+        }
+    }
+
+
 
 }

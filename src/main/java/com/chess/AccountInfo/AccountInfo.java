@@ -9,9 +9,10 @@ package com.chess.AccountInfo;
  *<p> 一个用户存储一个Data对象
  * @author Eason
  */
-public record AccountInfo(
-        User user,
-        Skin skin,
-        LAN lan
-) {
+public class AccountInfo
+{
+    public User user;
+    public Skin skin;
+    public LAN lan;
+
 }
