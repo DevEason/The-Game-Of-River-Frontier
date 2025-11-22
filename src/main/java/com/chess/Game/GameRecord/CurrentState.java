@@ -9,9 +9,9 @@ package com.chess.Game.GameRecord;
 public enum CurrentState {
     Red_Be_Checked,
     Red_Win,
-    Red_To_Be_Continue,
+    Red_To_Continue,
     Black_Be_Checked,
     Black_Win,
-    Black_To_Be_Continue,
+    Black_To_Continue,
     Draw
 }

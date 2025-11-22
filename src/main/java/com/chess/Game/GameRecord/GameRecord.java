@@ -30,11 +30,9 @@ public record GameRecord(
 data gameRecord = new data(
     LocalDateTime.now(),
     new GameTimeOfTwoSides(),
-    false,
     GameMode.playWithAI,
-    Result.DRAW,
-    new AIDepth(3),
-    new ArrayList<>()
+    CurrentState.Red_To_Continue,
+    2
 );
 
 创建后，可以在外部通过record的方法直接访问gameRecord的各字段，
