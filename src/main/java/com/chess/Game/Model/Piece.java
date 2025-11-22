@@ -1,4 +1,4 @@
-package com.chess.Game.model;
+package com.chess.Game.Model;
 
 import com.chess.UI.component.otherComponents.PieceComponent;
 

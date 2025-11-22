@@ -1,9 +1,9 @@
-package com.chess.Account;
+package com.chess.AccountInfo;
 /**
  * @author Eason
  */
 public record User(
-        String name,
+        String userName,
         String password,
         int level
 ) {

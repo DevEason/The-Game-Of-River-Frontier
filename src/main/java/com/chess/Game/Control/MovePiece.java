@@ -1,4 +1,4 @@
-package com.chess.Game.control;
+package com.chess.Game.Control;
 
 /**
  *<p> 1. Move是一个走子控制器，提供走子的方法。

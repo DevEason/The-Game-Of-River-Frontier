@@ -1,7 +1,7 @@
 package com.chess.Game;
 
-import com.chess.Account.AccountInfo;
-import com.chess.Game.history.GameRecord;
+import com.chess.AccountInfo.AccountInfo;
+import com.chess.Game.GameRecord.GameRecord;
 
 import java.util.List;
 

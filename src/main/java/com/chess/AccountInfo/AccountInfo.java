@@ -1,4 +1,4 @@
-package com.chess.Account;
+package com.chess.AccountInfo;
 
 /**
  *<p> 1. {@code AccountInfo}是当前Account软件包所有类的集中，

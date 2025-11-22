@@ -1,4 +1,4 @@
-package com.chess.Game.model;
+package com.chess.Game.Model;
 /**
  * 为AI提供权重数据
  * @author Eason

@@ -1,4 +1,4 @@
-package com.chess.Game.SingleGameConfig;
+package com.chess.Game.GameRecord;
 
 /**
  * 存储于{@code GameRecord}中

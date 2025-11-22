@@ -1,6 +1,4 @@
-package com.chess.Game.model;
-
-import java.util.List;
+package com.chess.Game.Model;
 
 /**
  * 只是接口，具体实现在{@code Role}

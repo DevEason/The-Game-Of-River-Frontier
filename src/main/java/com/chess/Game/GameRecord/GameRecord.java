@@ -1,9 +1,4 @@
-package com.chess.Game.history;
-
-import com.chess.Game.SingleGameConfig.AIDepth;
-import com.chess.Game.SingleGameConfig.GameMode;
-import com.chess.Game.SingleGameConfig.GameTimeOfTwoSides;
-import com.chess.Game.control.MovePiece;
+package com.chess.Game.GameRecord;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -21,10 +16,9 @@ import java.util.List;
 public record GameRecord(
     LocalDateTime startTime,
     GameTimeOfTwoSides gameTimeOfTwoSides,
-    Boolean GameOver,
     GameMode gameMode,
-    Result result,
-    AIDepth aiDepth,
+    CurrentState currentState,
+    int aiDepth,
 
     List<Move> listOfMove
 ){

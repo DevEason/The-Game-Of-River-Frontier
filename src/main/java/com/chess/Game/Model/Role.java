@@ -1,6 +1,4 @@
-package com.chess.Game.model;
-
-import java.util.List;
+package com.chess.Game.Model;
 
 /**
  * @author LWAN

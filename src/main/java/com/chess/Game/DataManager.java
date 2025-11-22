@@ -1,9 +1,9 @@
 package com.chess.Game;
 
-import com.chess.Account.AccountInfo;
-import com.chess.Game.history.GameRecord;
-
-import java.util.List;
+import java.io.File;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.nio.file.Files;
 
 /**
  *<p> 1. {@code DataManager}是{@code Data}类的管理器
@@ -19,27 +19,39 @@ import java.util.List;
  *            └──{@code Move}是一步走子的情况
  */
 public class DataManager {
-    Data data;//当前用户的所有数据
+    //data对象是当前用户的所有数据
+    //data对象设为公开且静态以后，可以在任何地方通过DataManager.data进行读写
+    //相应地，listOfGameRecord和accountInfo就不需要getter和setter了
+    //直接DataManager.data.listOfGameRecord()读写listOfGameRecord
+    //直接DataManager.Data.accountInfo()读写accountInfo
+    //注意在最后加上圆括号，因为本质上还是使用getter和setter，
+    //只是由编译器帮我们写，所以这是语法糖
+    public static Data data;
 
-    //单例模式，DataManager一个足矣
+    //单例模式，DataManager是工具类，一个足矣（甚至一个都不需要，后续如果真的完全不用，就直接去除下方三行代码）
     static DataManager INSTANCE = new DataManager();
     private DataManager(){}
-    public DataManager getGameManager(){
-        return INSTANCE;
+    public static DataManager getDataManager(){return INSTANCE;}
+
+    public static void loadData(String userName) throws IOException, ClassNotFoundException {
+        ObjectInputStream objectInputStream = new ObjectInputStream(
+                Files.newInputStream(new File("/user/"+userName+"data").toPath()));
+        data = (Data) objectInputStream.readObject();
+        objectInputStream.close();
     }
 
-    public static void loadData(){
+//    public static boolean checkUserNameExist(String userName){
+//        if(data.accountInfo().user().userName().equals(userName))
+//    }
 
-    }
     public static void saveData(){
 
     }
 
-    public List<GameRecord> getListOfGameRecord() {
-        return data.listOfGameRecord();
+    //内部枚举类，但是可以通过类名被外部访问
+    public enum DataExceptionType {
+        UserNotFound,
+        OnlyDataNotFound,
+        DataBeDamaged
     }
-    public AccountInfo getAccountInfo(){
-        return data.accountInfo();
-    }
-
 }

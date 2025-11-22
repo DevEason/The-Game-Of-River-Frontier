@@ -1,4 +1,4 @@
-package com.chess.Account;
+package com.chess.AccountInfo;
 /**
  * @author LWAN
  */

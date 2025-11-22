@@ -1,7 +1,7 @@
 package com.chess.UI.window;
 
 import com.chess.Game.DataManager;
-import com.chess.Game.SingleGameConfig.GameMode;
+import com.chess.Game.GameRecord.GameMode;
 import com.chess.UI.component.button.BetterButton;
 import com.chess.UI.component.contentPane.EntryContentPane;
 import com.chess.UI.dialog.AccountDialog;

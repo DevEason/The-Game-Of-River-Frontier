@@ -29,14 +29,14 @@ public class LoginWindow extends AbstractWindow<LoginService> {
         addComponent(this,"loginWindow.button.login",
             new BetterButton("登录"),"cell 0 1, grow",button ->
             button.addActionListener(_ -> {
-                this.hideWindow();
+                //this.hideWindow();
                 new LoginOrRegisterDialog(this,"登录").openDialog();
             })
         );
         addComponent(this,"loginWindow.button.register",
             new BetterButton("注册"),"cell 0 2, grow",button ->
             button.addActionListener(_ -> {
-                this.hideWindow();
+                //this.hideWindow();
                 new LoginOrRegisterDialog(this,"注册").openDialog();
             })
         );
