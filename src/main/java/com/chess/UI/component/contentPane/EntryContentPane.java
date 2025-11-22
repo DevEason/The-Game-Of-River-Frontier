@@ -10,6 +10,9 @@ public class EntryContentPane extends JPanel {
     @Override
     public void paintComponent(Graphics g){
         Graphics2D g2d = (Graphics2D) g;
+        //抗锯齿，至关重要
+        g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         // 画背景：从上到下颜色渐变
         GradientPaint gp = new GradientPaint(
                 0, 0, new Color(143, 175, 254),      // 起始颜色（顶部）

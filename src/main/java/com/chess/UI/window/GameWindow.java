@@ -19,7 +19,6 @@ public class GameWindow extends AbstractWindow<GameService> {
         super(title, new Dimension(1200,837), false, GameService.class);
         this.seeHistory = seeHistory;
         this.parent = parent;
-        setLayout(null);
         setCloseAction(_ -> {
             this.hideWindow();
             if(seeHistory){

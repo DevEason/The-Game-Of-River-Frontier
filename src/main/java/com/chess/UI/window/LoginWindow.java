@@ -3,17 +3,17 @@ package com.chess.UI.window;
 import com.chess.UI.component.button.BetterButton;
 import com.chess.UI.component.contentPane.LoginContentPane;
 import com.chess.UI.dialog.LoginOrRegisterDialog;
-import com.chess.UI.service.LoginService;
+import com.chess.UI.service.AccountService;
 import net.miginfocom.swing.MigLayout;
 
 import java.awt.*;
 
 import static com.chess.UI.window.EntryWindowForVisitor.getEntryWindowForVisitor;
 
-public class LoginWindow extends AbstractWindow<LoginService> {
+public class LoginWindow extends AbstractWindow<AccountService> {
     static LoginWindow loginWindow = new LoginWindow();
     private LoginWindow() {
-        super("中国象棋账号",new Dimension(400,600),false, LoginService.class);
+        super("中国象棋",new Dimension(400,600),false, AccountService.class);
         setCloseAction(_ -> System.exit(0));
         initWindowContent();
     }

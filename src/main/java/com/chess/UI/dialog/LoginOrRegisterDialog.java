@@ -1,10 +1,11 @@
 package com.chess.UI.dialog;
 
+import com.chess.Game.DataManager;
 import com.chess.UI.component.button.BetterButton;
 import com.chess.UI.component.contentPane.LoginContentPane;
 import com.chess.UI.component.otherComponents.BetterPasswordField;
 import com.chess.UI.component.otherComponents.BetterTextField;
-import com.chess.UI.service.LoginService;
+import com.chess.UI.service.AccountService;
 import com.chess.UI.window.AbstractWindow;
 import net.miginfocom.swing.MigLayout;
 
@@ -13,15 +14,17 @@ import java.awt.*;
 
 import static com.chess.UI.window.EntryWindow.getEntryWindow;
 
-public class LoginOrRegisterDialog extends AbstractDialog<LoginService> {
+public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
     private final String title;
+    private final AbstractWindow<?> parent;
 
     public LoginOrRegisterDialog(AbstractWindow<?> parent, String title) {
         int dialogHeight = 500;
         this.title = title;
+        this.parent = parent;
         if (title.equals("登录")) dialogHeight = 300;
         if (title.equals("注册")) dialogHeight = 375;
-        super(parent, title, new Dimension(500, dialogHeight), LoginService.class);
+        super(parent, title, new Dimension(500, dialogHeight), AccountService.class);
         setCloseAction(_ ->{
             closeDialog();
             parent.openWindow();
@@ -59,15 +62,15 @@ public class LoginOrRegisterDialog extends AbstractDialog<LoginService> {
         addComponent(this, "loginWindow.loginOrRegisterDialog.button.login",
                 new BetterButton("登录"), "cell 1 2, grow",
             button -> { button.addActionListener(_ -> {
-                   if(service.loginJudge(
-                    ((BetterTextField) getComponent("loginWindow.loginOrRegisterDialog.BetterTextField.login.enterUserName")).getText(),
-                    new String(((BetterPasswordField) getComponent("loginWindow.loginOrRegisterDialog.BetterPasswordField.login.enterPassword")).getPassword())
-                    )){
-                       this.closeDialog();
-                       getEntryWindow().openWindow();
-                   }else{
-
-                   };});
+                    String inputUserName = ((BetterTextField) getComponent(
+                        "loginWindow.loginOrRegisterDialog.BetterTextField.login.enterUserName")).getText();
+                    String inputPassword = new String(((BetterPasswordField) getComponent(
+                        "loginWindow.loginOrRegisterDialog.BetterPasswordField.login.enterPassword")).getPassword());
+                    if(service.loginJudge(inputUserName,inputPassword,this)){
+                        this.closeDialog();
+                        parent.hideWindow();
+                        getEntryWindow().openWindow();
+                    };});
                 }
             );
 
@@ -105,15 +108,18 @@ public class LoginOrRegisterDialog extends AbstractDialog<LoginService> {
         addComponent(this, "loginWindow.loginOrRegisterDialog.button.register",
                 new BetterButton("注册"), "cell 1 3, grow",
                 button -> { button.addActionListener(_ -> {
-                    if(service.registerJudge(
-                            ((BetterTextField) getComponent("loginWindow.loginOrRegisterDialog.BetterTextField.register.enterUserName")).getText(),
-                            new String(((BetterPasswordField) getComponent("loginWindow.loginOrRegisterDialog.BetterPasswordField.register.enterPassword")).getPassword()),
-                            new String(((BetterPasswordField) getComponent("loginWindow.loginOrRegisterDialog.BetterPasswordField.register.enterPasswordAgain")).getPassword())
-                    )){
+                    String inputUserName = ((BetterTextField) getComponent(
+                        "loginWindow.loginOrRegisterDialog.BetterTextField.register.enterUserName")).getText();
+                    String password1 = new String(((BetterPasswordField) getComponent(
+                        "loginWindow.loginOrRegisterDialog.BetterPasswordField.register.enterPassword")).getPassword());
+                    String password2 = new String(((BetterPasswordField) getComponent(
+                        "loginWindow.loginOrRegisterDialog.BetterPasswordField.register.enterPasswordAgain")).getPassword());
+                    if(service.registerJudge(inputUserName,password1,password2,this)){
                         this.closeDialog();
+                        parent.hideWindow();
                         getEntryWindow().openWindow();
-                    }else{
-
+                        System.out.println("需要注册的用户名："+inputUserName);
+                        DataManager.initData(inputUserName,password1);
                     };});
                 }
         );

@@ -1,13 +1,13 @@
 package com.chess.UI.dialog;
 
-import com.chess.UI.service.LoginService;
+import com.chess.UI.service.AccountService;
 import com.chess.UI.window.AbstractWindow;
 
 import java.awt.*;
 
-public class AccountDialog extends AbstractDialog<LoginService>{
+public class AccountDialog extends AbstractDialog<AccountService>{
     public AccountDialog(AbstractWindow<?> parent) {
-        super(parent, "账户", new Dimension(400,600),LoginService.class);
+        super(parent, "账户", new Dimension(400,600), AccountService.class);
         initDialogContent();
     }
 

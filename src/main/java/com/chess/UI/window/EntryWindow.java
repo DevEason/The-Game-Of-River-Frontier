@@ -20,8 +20,8 @@ public class EntryWindow extends AbstractWindow<EntryService>{
         super("中国象棋欢迎你~", new Dimension(1000,800), false, EntryService.class);
         //设定窗口关闭行为: 保存数据并退出程序
         this.setCloseAction(_ -> {
-                DataManager.saveData();
-                System.exit(0);
+            DataManager.saveData();
+            System.exit(0);
         });
         //初始化窗口组件
         this.initWindowContent();
