@@ -8,11 +8,14 @@ import com.chess.Game.control.MovePiece;
 import java.time.LocalDateTime;
 import java.util.List;
 /**
- * 功能[当前棋局所有数据的统一记录]：
- * 记录当场棋局的所有琐碎信息，
- * 创建棋局时会被new出来，存储到{@code Data}里的{@code List<GameRecord>}中
- * 内容：
- * 包括但不限于游戏启动时间、游戏模式、双方用时、是否结束、结局、AI搜索深度、每一步走子的行为清单
+ * 1. {@code GameRecord}是当前棋局所有数据的统一记录，
+ * <p> 记录当场棋局的所有琐碎信息
+ * <p> 2.{@code GameRecord}在创建棋局时会被new出来，
+ * <p>存储到{@code Data}里的{@code List<GameRecord>}中
+ * <p>3. {@code List<GameRecode>}与{@code AccountInfo}平级，
+ * <p> 二者共同存储在{@code Data}里
+ * <p>4. {@code GameRecord}内容：
+ * <p>包括但不限于游戏启动时间、游戏模式、双方用时、是否结束、结局、AI搜索深度、走子行为清单
  * @author LWAN
  */
 public record GameRecord(

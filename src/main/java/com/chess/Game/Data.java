@@ -6,11 +6,11 @@ import com.chess.Game.history.GameRecord;
 import java.util.List;
 
 /**
- *<p> 当前用户所有数据都存储在Data
- *<p> 一个用户有且仅有一个Data对象，它是游戏唯一存储在本地的文件
- *<p> {@code Data}有且仅有{@code Info}[账户与全局设置]和
+ * 1. 当前用户所有数据都存储在Data,
+ *<p> 一个用户有且仅有一个Data对象，它是唯一存储在本地的文件
+ *<p> 2. {@code Data}有且仅有{@code Info}[账户与全局设置]和
  *<p> {@code List<GameRecord>}[所有棋局的记录]
- *<p> {@code Data}由DataManager来实现保存和加载
+ *<p> 3. {@code Data}由DataManager来实现保存和加载
  */
 public record Data(
     //所有棋局记录
