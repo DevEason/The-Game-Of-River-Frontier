@@ -28,6 +28,13 @@ public class DataManager {
         return INSTANCE;
     }
 
+    public static void loadData(){
+
+    }
+    public static void saveData(){
+
+    }
+
     public List<GameRecord> getListOfGameRecord() {
         return data.listOfGameRecord();
     }

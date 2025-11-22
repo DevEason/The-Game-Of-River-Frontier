@@ -1,6 +1,6 @@
 package com.chess.UI.window;
 
-import com.chess.DataMover;
+import com.chess.Game.DataManager;
 import com.chess.Game.SingleGameConfig.GameMode;
 import com.chess.UI.component.button.BetterButton;
 import com.chess.UI.component.contentPane.EntryContentPane;
@@ -20,7 +20,7 @@ public class EntryWindow extends AbstractWindow<EntryService>{
         super("中国象棋欢迎你~", new Dimension(1000,800), false, EntryService.class);
         //设定窗口关闭行为: 保存数据并退出程序
         this.setCloseAction(_ -> {
-                DataMover.saveData();
+                DataManager.saveData();
                 System.exit(0);
         });
         //初始化窗口组件

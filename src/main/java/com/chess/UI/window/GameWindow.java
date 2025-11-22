@@ -1,6 +1,6 @@
 package com.chess.UI.window;
 
-import com.chess.DataMover;
+import com.chess.Game.DataManager;
 import com.chess.UI.component.panel.DisplayPanel;
 import com.chess.UI.component.contentPane.GameContentPane;
 import com.chess.UI.service.GameService;
@@ -33,11 +33,11 @@ public class GameWindow extends AbstractWindow<GameService> {
                         JOptionPane.YES_NO_OPTION
                     );
                     if (result == JOptionPane.YES_OPTION) {
-                        DataMover.saveData();
+                        DataManager.saveData();
                         parent.openWindow();
                     }
                 }else {
-                    DataMover.saveData();
+                    DataManager.saveData();
                     parent.openWindow();
                 }
             }
