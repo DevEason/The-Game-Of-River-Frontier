@@ -174,13 +174,15 @@ public class AccountService extends AbstractService{
                         }else{
                             System.out.println("用户很有勇气，选择了不设置密码。。。");
                             showTipDialog("更改密码成功，新密码为空",new String[]{"知道了"},parent);
+                            Data.data.accountInfo.user.password = inputNewPassword;
+                            return true;
                         }
                     }else{
                         System.out.println("新密码非空，修改密码成功");
                         showTipDialog("修改密码成功",new String[]{"知道了"},parent);
+                        Data.data.accountInfo.user.password = inputNewPassword;
+                        return true;
                     }
-                    Data.data.accountInfo.user.password = inputNewPassword;
-                    return true;
                 }else{
                     System.out.println("新旧密码相同，修改失败");
                     showTipDialog("新旧密码相同，修改失败，请重新输入新密码",new String[]{"知道了"},parent);
