@@ -199,6 +199,16 @@ public abstract class AbstractWindow <R extends AbstractService> extends JFrame 
         target.add(component, constraints);
     }
 
+
+    protected <T extends Component> void addComponent(Container target, String name, T component, Point point){
+        this.componentMap.put(name, component);
+        setLayout(null);
+        component.setLocation(point);
+        System.out.println(point);
+        target.add(component);
+        component.setSize(new Dimension(80,80));
+    }
+
     /**
      * 不添加组件到当前容器，仅仅将组件添加到组件表中进行管理
      * @param name 组件名称

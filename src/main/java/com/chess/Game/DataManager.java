@@ -77,7 +77,9 @@ public class DataManager {
     //内部枚举类，但是可以通过类名被外部访问
     public enum DataExceptionType {
         UserNotFound,
+        MultiDirsWithSameName,
         OnlyDataNotFound,
-        DataBeDamaged
+        DataBeDamaged,
+
     }
 }

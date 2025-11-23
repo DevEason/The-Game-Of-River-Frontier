@@ -5,6 +5,7 @@ import java.io.Serializable;
 import java.time.Duration;
 /**
  * 存储于{@code GameRecord}中
+ * @author LWAN
  */
 public class GameTimeOfTwoSides implements Serializable {
     @Serial

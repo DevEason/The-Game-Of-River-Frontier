@@ -1,5 +1,7 @@
 package com.chess.Game.Model;
 
+import java.awt.*;
+
 /**
  * @author Eason
  */
@@ -11,5 +13,63 @@ package com.chess.Game.Model;
 //状态检查方法；
 //克隆方法；
 public class ChessBoard implements Cloneable{
+    /**
+     * 棋盘X轴范围
+     */
+    public static final int RANGE_X = 9;
+    /**
+     * 棋盘Y轴范围
+     */
+    public static final int RANGE_Y = 10;
+    /**
+     * 棋盘尺寸
+     */
+    public static final Dimension boardRect = new Dimension(1055, 1073);
+    /**
+     * 棋子宽度和高度
+     */
+    public static final int PIECE_WIDTH = 56;
+    /**
+     * Place(0,0)对应的x
+     */
+    public static final int X_ORIGIN = 207;
+    /**
+     * Place(0,0)对应的y
+     */
+    public static final int Y_ORIGIN = 10;
+    /**
+     * Place(8,9)对应的x
+     */
+    public static final int X_FINAL = 1430;
+    /**
+     * Place(8,9)对应的y
+     */
+    public static final int Y_FINAL = 1140;
+    /**
+     * 网格宽
+     */
+    public static final int GRID_WIDTH = 88;
+    /**
+     * 网格高
+     */
+    public static final int GRID_HEIGHT = 80;
 
+    /**
+     * 根据所属Place位置得到棋子相应坐标
+     */
+    public static Point convertPlaceToLocation(int x, int y) {
+        return new Point(X_ORIGIN + x * GRID_WIDTH, Y_ORIGIN + y * GRID_HEIGHT);
+    }
+
+    /**
+     * 根据指定位置的点找到所属Place位置
+     */
+    public static Place convertLocationToPlace(Point point) {
+        final int x = (point.x - X_ORIGIN) / GRID_WIDTH;
+        final int y = (point.y - Y_ORIGIN) / GRID_HEIGHT;
+        if (x >= ChessBoard.RANGE_X || y >= ChessBoard.RANGE_Y) {
+            return null;
+        }
+        return Place.of(x, y);
+    }
 }

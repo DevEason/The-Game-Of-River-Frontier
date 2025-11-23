@@ -1,10 +1,18 @@
 package com.chess.UI.service;
 
+import com.chess.Game.Model.Piece;
+
 public class GameService extends AbstractService{
     public boolean isOver = true;
     public boolean isStop = true;
     public boolean display = false;
     public static int currentStep = 1;
+
+    //初始化棋子位置
+    public void initChessLocation(){
+
+    }
+
 
     //下面这些全都是关于棋局回放的方法
     public void displayOrPause(){

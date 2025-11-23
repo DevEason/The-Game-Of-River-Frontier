@@ -1,6 +1,8 @@
 package com.chess.UI.window;
 
+import com.chess.Game.Data;
 import com.chess.UI.component.button.BetterButton;
+import com.chess.UI.component.otherComponents.universalContentPane;
 import com.chess.UI.service.HistoryService;
 import net.miginfocom.swing.MigLayout;
 
@@ -26,6 +28,8 @@ public class HistoryWindow extends AbstractWindow<HistoryService> {
 
     @Override
     protected void initWindowContent() {
+        setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
+                "历史战绩","楷体",90,100,1000,800,40,1));
         setLayout(new MigLayout("insets 0", "40%[20%]40%", "40%[20%]40%"));
         addComponent(this, "historyWindow.button.testSeeHistory",
             new BetterButton("测试查看历史"), "cell 0 0, grow",

@@ -1,6 +1,8 @@
 package com.chess.UI.window;
 
 import com.chess.Game.Data;
+import com.chess.Game.Model.ChessBoard;
+import com.chess.Game.Model.Piece;
 import com.chess.UI.component.otherComponents.universalContentPane;
 import com.chess.UI.component.panel.DisplayPanel;
 import com.chess.UI.service.GameService;
@@ -51,7 +53,16 @@ public class GameWindow extends AbstractWindow<GameService> {
         if(seeHistory){
             addComponent(this,"gameWindow.panel.displayPanel",
             new DisplayPanel(),"cell 0 0,grow");
+        }else{
+            setLayout(null);
+            //否则就是新游戏，直接初始化棋子位置
+            for(Piece piece : Piece.pieceList){
+                addComponent(this,piece.name(),piece.pieceComponent, ChessBoard.convertPlaceToLocation(piece.defaultPlace.x,piece.defaultPlace.y));
+                //piece.pieceComponent.setLocation(piece.defaultPlace.x,piece.defaultPlace.y);
+
+            }
         }
+
         revalidate();
         repaint();
     }
