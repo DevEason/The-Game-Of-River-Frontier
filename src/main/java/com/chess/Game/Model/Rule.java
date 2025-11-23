@@ -26,6 +26,14 @@ public interface Rule {
      * @return 当前走棋是否符合规则
      */
     boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to);
+    /**
+     * 收集选中棋子的可走范围
+     * @param pieces 棋盘棋子情况
+     * @param part 当前棋手势力方
+     * @param from 当前棋子在棋盘坐标位置
+     * @return 当前棋子可走范围集合
+     */
+    List<Place> rangeCollect(Piece[][] pieces, Part part, Place from);
 
     /**
      * @param pieces 棋盘棋子情况
@@ -46,7 +54,11 @@ public interface Rule {
      */
     default boolean basicPreCheck(Piece[][] pieces, Part part, Place from, Place to)
     {
-        if (pieces[from.x][from.y] == null || pieces[from.x][from.y].part != part)
+
+        if (from.x == -1 || from.y == -1 || to.x == -1 || to.y == -1)
+        {
+            return false;
+        } else if (pieces[from.x][from.y] == null || pieces[from.x][from.y].part != part)
         {
             return false;
         } else if (from.x == to.x && from.y == to.y)

@@ -14,6 +14,11 @@ public enum Role {
         }
 
         @Override
+        public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place) {
+            return List.of();
+        }
+
+        @Override
         public List<Place> findAllValidPlace(Piece[][] pieces, Part part, Place place) {
             return List.of();
         }
@@ -23,6 +28,11 @@ public enum Role {
         @Override
         public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to) {
             return false;
+        }
+
+        @Override
+        public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place) {
+            return List.of();
         }
 
         @Override
@@ -38,6 +48,11 @@ public enum Role {
         }
 
         @Override
+        public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place) {
+            return List.of();
+        }
+
+        @Override
         public List<Place> findAllValidPlace(Piece[][] pieces, Part part, Place place) {
             return List.of();
         }
@@ -47,6 +62,11 @@ public enum Role {
         @Override
         public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to) {
             return false;
+        }
+
+        @Override
+        public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place) {
+            return List.of();
         }
 
         @Override
@@ -62,6 +82,11 @@ public enum Role {
         }
 
         @Override
+        public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place) {
+            return List.of();
+        }
+
+        @Override
         public List<Place> findAllValidPlace(Piece[][] pieces, Part part, Place place) {
             return List.of();
         }
@@ -74,6 +99,11 @@ public enum Role {
         }
 
         @Override
+        public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place) {
+            return List.of();
+        }
+
+        @Override
         public List<Place> findAllValidPlace(Piece[][] pieces, Part part, Place place) {
             return List.of();
         }
@@ -83,6 +113,11 @@ public enum Role {
         @Override
         public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to) {
             return false;
+        }
+
+        @Override
+        public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place) {
+            return List.of();
         }
 
         @Override
