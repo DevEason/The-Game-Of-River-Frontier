@@ -51,15 +51,18 @@ public class DataManager {
     //注册账户时，成功验证是新账户之后调用initData
     public static void initData(String userName, String password) {
         try{
-            System.out.println("正在尝试新建"+userName+"的Data文件...");
+            System.out.println("正在尝试新建"+userName+"的文件夹...");
             Files.createDirectories(new File("user/"+userName).toPath());
+            System.out.println("成功新建"+userName+"的文件夹");
+            System.out.println("正在尝试新建"+userName+"的data文件");
             Files.createFile(new File("user/"+userName+"/data").toPath());
             System.out.println("成功新建"+userName+"的Data文件");
-            System.out.println("正在初始化账户数据...");
+            System.out.println("正在初始化"+userName+"数据...");
             data.accountInfo.user.userName = userName;
             data.accountInfo.user.password = password;
             saveData();
-            System.out.println("初始化账户数据成功");
+            System.out.println("初始化"+userName+"数据成功");
+            System.out.println(userName+"注册成功");
         }catch(IOException e){
             System.out.println("出错，异常信息如下：");
             e.printStackTrace(System.err);

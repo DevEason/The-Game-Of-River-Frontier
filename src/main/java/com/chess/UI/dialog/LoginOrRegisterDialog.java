@@ -118,7 +118,6 @@ public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
                         this.closeDialog();
                         parent.hideWindow();
                         getEntryWindow().openWindow();
-                        System.out.println("需要注册的用户名："+inputUserName);
                         DataManager.initData(inputUserName,password1);
                     };});
                 }
