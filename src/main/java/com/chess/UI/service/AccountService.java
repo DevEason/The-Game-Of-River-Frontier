@@ -1,5 +1,6 @@
 package com.chess.UI.service;
 
+import com.chess.Game.Data;
 import com.chess.Game.DataManager;
 import com.chess.UI.dialog.AbstractDialog;
 import com.chess.UI.dialog.LoginOrRegisterDialog;
@@ -47,7 +48,7 @@ public class AccountService extends AbstractService{
             return false;
         }
         System.out.println(userName+"的data文件未被破坏");
-        if(!DataManager.data.accountInfo.user.password.equals(password)){
+        if(!Data.data.accountInfo.user.password.equals(password)){
             System.out.println("密码错误，登录失败");
             showTipDialog("密码错误，请重新输入密码",new String[]{"知道了"},parent);
             return false;

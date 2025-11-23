@@ -11,6 +11,8 @@ import net.miginfocom.swing.MigLayout;
 
 import java.awt.*;
 
+import static com.chess.UI.window.LoginWindow.getLoginWindowForVisitor;
+
 public class EntryWindowForVisitor extends AbstractWindow<EntryService>{
     static EntryWindowForVisitor entryWindowForVisitor = new EntryWindowForVisitor();
 
@@ -36,7 +38,7 @@ public class EntryWindowForVisitor extends AbstractWindow<EntryService>{
         //设置布局
         setLayout(new MigLayout("insets 0",
                 "20%[28%]4%[28%]20%",
-                "30%[8%]3%[8%]3%[8%]3%[8%]"));
+                "32%[8%]4%[8%]4%[8%]4%[8%]"));
         //添加自娱自乐按钮
         addComponent(this,"entryWindowForVisitor.button.playWithMyself",
                 new BetterButton("自娱自乐", "/image/boxingRight.png", "/image/boxingLeft.png",null,null),
@@ -59,7 +61,10 @@ public class EntryWindowForVisitor extends AbstractWindow<EntryService>{
         addComponent(this,"entryWindowForVisitor.button.account",
                 new BetterButton("当前为游客模式，点击登录/注册","/image/centralHall.png", 100),
                 "cell 0 2, span2 1, grow",button ->
-            button.addActionListener(_ -> new AccountDialog(this).openDialog())
+            button.addActionListener(_ -> {
+                this.hideWindow();
+                getLoginWindowForVisitor().openWindow();
+            })
         );
         //添加设置按钮
         addComponent(this,"entryWindowForVisitor.button.setting",

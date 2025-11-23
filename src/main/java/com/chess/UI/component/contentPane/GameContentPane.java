@@ -11,7 +11,7 @@ public class GameContentPane extends JPanel{
             getScaledInstance(800,800,Image.SCALE_SMOOTH);
     private static final int stripeHeight = 1;
     private static final int boardHeight = 800;
-    private final ArrayList<Color> colorList = generateRandomWoodenColor(stripeHeight);;
+    private final ArrayList<Color> colorList = universalContentPane.generateRandomWoodenColor(stripeHeight,boardHeight);
 
     @Override
     public void paintComponent(Graphics g){
@@ -30,18 +30,4 @@ public class GameContentPane extends JPanel{
         g2d.drawImage(chessBoard,200,0,this);
     }
 
-    //生成木制桌面颜色数组
-    private static ArrayList<Color> generateRandomWoodenColor(int stripeHeight){
-        ArrayList<Color> colorList = new ArrayList<>();
-        for (int y = 0; y < boardHeight; y += stripeHeight) {
-            // 为每块“木板”随机一点点颜色差异
-            float factor = 0.9f + (float) Math.random() * 0.2f; // 0.9~1.1
-            colorList.add(new Color(
-                    (int) (220 * factor),
-                    (int) (194 * factor),
-                    (int) (131 * factor)
-            ));
-        }
-        return colorList;
-    }
 }

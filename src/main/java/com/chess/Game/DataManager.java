@@ -1,14 +1,7 @@
 package com.chess.Game;
 
-import com.chess.AccountInfo.AccountInfo;
-import com.chess.AccountInfo.LAN;
-import com.chess.AccountInfo.Skin;
-import com.chess.AccountInfo.User;
-
 import java.io.*;
 import java.nio.file.Files;
-import java.nio.file.Paths;
-import java.util.ArrayList;
 
 /**
  *<p> 1. {@code DataManager}是{@code Data}类的管理器
@@ -25,28 +18,6 @@ import java.util.ArrayList;
  * @author Eason
  */
 public class DataManager {
-    //data对象是当前用户的所有数据
-    //data对象设为公开且静态以后，可以在任何地方通过DataManager.data进行读写
-    //相应地，listOfGameRecord和accountInfo就不需要getter和setter了
-    //直接DataManager.data.listOfGameRecord读写listOfGameRecord
-    //直接DataManager.Data.accountInfo读写accountInfo
-
-    public static Data data;
-
-    //单例模式，DataManager是工具类，一个足矣（甚至一个都不需要，后续如果真的完全不用，就直接去除下方三行代码）
-//    static DataManager INSTANCE = new DataManager();
-//    private DataManager(){}
-//    public static DataManager getDataManager(){return INSTANCE;}
-
-    //初始化data
-    static{
-        data = new Data();
-        data.accountInfo = new AccountInfo();
-        data.accountInfo.user = new User();
-        data.accountInfo.lan = new LAN();
-        /*data.accountInfo.skin是枚举类型，无需创建对象*/
-        data.listOfGameRecord = new ArrayList<>();
-    }
 
     //注册账户时，成功验证是新账户之后调用initData
     public static void initData(String userName, String password) {
@@ -58,8 +29,8 @@ public class DataManager {
             Files.createFile(new File("user/"+userName+"/data").toPath());
             System.out.println("成功新建"+userName+"的Data文件");
             System.out.println("正在初始化"+userName+"数据...");
-            data.accountInfo.user.userName = userName;
-            data.accountInfo.user.password = password;
+            Data.data.accountInfo.user.userName = userName;
+            Data.data.accountInfo.user.password = password;
             saveData();
             System.out.println("初始化"+userName+"数据成功");
             System.out.println(userName+"注册成功");
@@ -74,7 +45,7 @@ public class DataManager {
             System.out.println("正在尝试加载账户"+userName+"的数据...");
             ObjectInputStream objectInputStream = new ObjectInputStream(
                     Files.newInputStream(new File("user/"+userName+"/data").toPath()));
-            data = (Data) objectInputStream.readObject();
+            Data.data = (Data) objectInputStream.readObject();
             objectInputStream.close();
             System.out.println("成功从user/"+userName+"/data中加载数据");
             return true;
@@ -90,11 +61,11 @@ public class DataManager {
     public static void saveData(){
         try{
             System.out.println("正在尝试保存当前账户的数据...");
-            String userName = data.accountInfo.user.userName;
+            String userName = Data.data.accountInfo.user.userName;
             ObjectOutputStream objectOutputStream = new ObjectOutputStream(
             Files.newOutputStream(new File(
                 "user/"+userName+"/data").toPath()));
-            objectOutputStream.writeObject(data);
+            objectOutputStream.writeObject(Data.data);
             objectOutputStream.flush();
             System.out.println("成功保存数据，把"+userName+"的数据保存到了user/"+userName+"/data");
         } catch (Exception e) {
