@@ -1,7 +1,8 @@
 package com.chess.UI.window;
 
+import com.chess.Game.Data;
 import com.chess.UI.component.button.BetterButton;
-import com.chess.UI.component.contentPane.LoginContentPane;
+import com.chess.UI.component.otherComponents.universalContentPane;
 import com.chess.UI.dialog.LoginOrRegisterDialog;
 import com.chess.UI.service.AccountService;
 import net.miginfocom.swing.MigLayout;
@@ -14,12 +15,12 @@ public class LoginWindow extends AbstractWindow<AccountService> {
     static LoginWindow loginWindow = new LoginWindow(false,400,550);
     static LoginWindow loginWindowForVisitor = new LoginWindow(true,300,400);
 
-    private final boolean forVisitor;
-    private LoginWindow(Boolean forVisitor,int width, int height) {
+    private final boolean noVisitorOption;
+    private LoginWindow(Boolean noVisitorOption, int width, int height) {
         super("中国象棋",new Dimension(width,height),false, AccountService.class);
-        this.forVisitor = forVisitor;
+        this.noVisitorOption = noVisitorOption;
         setCloseAction(_ -> {
-            if(forVisitor){
+            if(noVisitorOption){
                 this.hideWindow();
                 getEntryWindowForVisitor().openWindow();
             }else{
@@ -34,12 +35,14 @@ public class LoginWindow extends AbstractWindow<AccountService> {
 
     @Override
     protected void initWindowContent() {
-        if(forVisitor){
-            setContentPane(new LoginContentPane("登录/注册",40));
+        if(noVisitorOption){
+            setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
+                    "登录/注册","黑体",40,80,300,400,40,1));
             setLayout(new MigLayout("insets 0","20%[60%]20%","15%[15%]10%[15%]"));
 
         }else{
-            setContentPane(new LoginContentPane("中国象棋欢迎你",40));
+            setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
+                    "中国象棋欢迎你","黑体",40,110,400,550,40,1));
             setLayout(new MigLayout("insets 0","20%[60%]20%","13%[12%]6%[12%]6%[12%]"));
         }
         addComponent(this,"loginWindow.button.login",
@@ -54,7 +57,7 @@ public class LoginWindow extends AbstractWindow<AccountService> {
                 new LoginOrRegisterDialog(this,"注册").openDialog();
             })
         );
-        if (!forVisitor) {
+        if (!noVisitorOption) {
             addComponent(this,"loginWindow.button.visitor",
                     new BetterButton("游客模式"),"cell 0 3, grow",button ->
                             button.addActionListener(_ -> {

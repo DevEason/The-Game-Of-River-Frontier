@@ -1,8 +1,8 @@
 package com.chess.UI.window;
 
-import com.chess.Game.DataManager;
+import com.chess.Game.Data;
+import com.chess.UI.component.otherComponents.universalContentPane;
 import com.chess.UI.component.panel.DisplayPanel;
-import com.chess.UI.component.contentPane.GameContentPane;
 import com.chess.UI.service.GameService;
 import net.miginfocom.swing.MigLayout;
 
@@ -32,11 +32,9 @@ public class GameWindow extends AbstractWindow<GameService> {
                         JOptionPane.YES_NO_OPTION
                     );
                     if (result == JOptionPane.YES_OPTION) {
-                        DataManager.saveData();
                         parent.openWindow();
                     }
                 }else {
-                    DataManager.saveData();
                     parent.openWindow();
                 }
             }
@@ -47,7 +45,8 @@ public class GameWindow extends AbstractWindow<GameService> {
     @Override
     protected void initWindowContent() {
         getContentPane().removeAll();
-        setContentPane(new GameContentPane());
+        setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
+                null,null,0,0,1200,837,0,1,true));
         setLayout(new MigLayout("insets 0","1000[200]","[200]"));
         if(seeHistory){
             addComponent(this,"gameWindow.panel.displayPanel",

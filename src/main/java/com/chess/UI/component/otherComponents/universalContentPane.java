@@ -1,0 +1,151 @@
+package com.chess.UI.component.otherComponents;
+
+import com.chess.Game.Data;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.font.GlyphVector;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Rectangle2D;
+import java.util.ArrayList;
+
+public class universalContentPane extends JPanel {
+    private final Data.AccountInfo.Skin skin;
+    private final String text;
+    private final String font;
+    private final int textSize;
+    private final int textHeight;
+    private final int width;
+    private final int height;
+    private final int sideLength;
+    private final int stripeHeight;
+    private ArrayList<Color> colorList;
+    private boolean forGame;
+    private static final Image chessBoard = Toolkit.getDefaultToolkit().
+            getImage(universalContentPane.class.getClassLoader().
+                    getResource("image/ChessBoard.jpg")).
+            getScaledInstance(800,800,Image.SCALE_SMOOTH);
+
+    public universalContentPane(Data.AccountInfo.Skin skin, String text,
+                                String font, int textSize, int textHeight,
+                                int width, int height,
+                                int sideLength,int stripeHeight) {
+        this.skin = skin;
+        this.text = text;
+        this.font = font;
+        this.textSize = textSize;
+        this.textHeight = textHeight;
+        this.width = width;
+        this.height = height;
+        this.sideLength = sideLength;
+        this.stripeHeight = stripeHeight;
+        if(skin == Data.AccountInfo.Skin.Wooden_Background){
+            this.colorList = generateRandomWoodenColor(stripeHeight, height);
+        }
+    }
+
+    public universalContentPane(Data.AccountInfo.Skin skin, String text,
+                                String font, int textSize, int textHeight,
+                                int width, int height,
+                                int sideLength,int stripeHeight,boolean forGame) {
+        this.skin = skin;
+        this.text = text;
+        this.font = font;
+        this.textSize = textSize;
+        this.textHeight = textHeight;
+        this.width = width;
+        this.height = height;
+        this.sideLength = sideLength;
+        this.stripeHeight = stripeHeight;
+        if(skin == Data.AccountInfo.Skin.Wooden_Background){
+            this.colorList = generateRandomWoodenColor(stripeHeight, height);
+        }
+        this.forGame = forGame;
+        setLayout(null);
+    }
+
+    @Override
+    protected void paintComponent (Graphics g){
+        //改用更为强大的Graphics2D来绘制
+        Graphics2D g2d = (Graphics2D) g;
+        //抗锯齿
+        g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        if(skin == Data.AccountInfo.Skin.Wooden_Background){
+            // 画木板桌面
+            int index = 0;
+            for (int y = 0; y < height; y += stripeHeight) {
+                g2d.setColor(colorList.get(index++));
+                if(forGame){
+                    g2d.fillRect(0, y, 200, stripeHeight);
+                    g2d.fillRect(1000, y, 200, stripeHeight);
+                }else{
+                    g2d.fillRect(0, y, width, stripeHeight);
+                }
+            }
+            //画棋盘
+            if(forGame) g2d.drawImage(chessBoard,200,0,this);
+        }else if(skin == Data.AccountInfo.Skin.Grid_Background){
+            // 画背景：从上到下颜色渐变
+            GradientPaint gp = new GradientPaint(
+                    0, 0, new Color(143, 175, 254),      // 起始颜色（顶部）
+                    0, height, new Color(99, 132, 255) // 结束颜色（底部）
+            );
+            g2d.setPaint(gp);
+            g2d.fillRect(0, 0, width, height);
+
+            //画方格
+            g2d.setColor(Color.white);
+            //画横线
+            for (int i = 1; i <= height/sideLength; i++) {
+                int y = sideLength * i;
+                g2d.drawLine(0,y,width,y);
+            }
+            //画竖线
+            for (int i = 1; i <= width/sideLength; i++) {
+                int x = sideLength * i;
+                g2d.drawLine(x,0,x,height);
+            }
+        }
+        if (text != null) {
+            //画text字样
+            Font font = new Font(this.font, Font.BOLD, textSize);
+            GlyphVector gv = font.createGlyphVector(g2d.getFontRenderContext(), text);
+            Shape textShape = gv.getOutline();
+
+            // 调整位置
+            Rectangle2D bounds = textShape.getBounds2D();
+            double x = (width - bounds.getWidth()) / 2 - bounds.getX();
+            AffineTransform at = AffineTransform.getTranslateInstance(x, textHeight);
+            Shape centeredText = at.createTransformedShape(textShape);
+
+            // 先画描边再填充
+            // 描边
+            g2d.setStroke(new BasicStroke(4.5f));//粗细
+            g2d.setColor(new Color(97, 73, 36));
+            g2d.draw(centeredText);
+
+            // 内部填色
+            g2d.setColor(new Color(255, 230, 120));
+            g2d.fill(centeredText);
+        }
+        revalidate();
+
+    }
+
+    //生成木制桌面颜色数组
+    public static ArrayList<Color> generateRandomWoodenColor (int stripeHeight, int height){
+        ArrayList<Color> colorList = new ArrayList<>();
+        for (int y = 0; y < height; y += stripeHeight) {
+            // 为每块“木板”随机一点点颜色差异
+            float factor = 0.9f + (float) Math.random() * 0.2f; // 0.9~1.1
+            colorList.add(new Color(
+                    (int) (220 * factor),
+                    (int) (194 * factor),
+                    (int) (131 * factor)
+            ));
+        }
+        return colorList;
+    }
+}

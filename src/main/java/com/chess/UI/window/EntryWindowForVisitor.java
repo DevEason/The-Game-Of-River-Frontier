@@ -1,10 +1,9 @@
 package com.chess.UI.window;
 
-import com.chess.Game.DataManager;
+import com.chess.Game.Data;
 import com.chess.Game.GameRecord.GameMode;
 import com.chess.UI.component.button.BetterButton;
-import com.chess.UI.component.contentPane.EntryContentPane;
-import com.chess.UI.dialog.AccountDialog;
+import com.chess.UI.component.otherComponents.universalContentPane;
 import com.chess.UI.dialog.SettingDialog;
 import com.chess.UI.service.EntryService;
 import net.miginfocom.swing.MigLayout;
@@ -34,7 +33,8 @@ public class EntryWindowForVisitor extends AbstractWindow<EntryService>{
     @Override
     protected void initWindowContent() {
         //首先设置窗口的根容器（一个窗口有且仅有一个根容器）
-        setContentPane(new EntryContentPane());//自己写的，比较美观
+        setContentPane(new universalContentPane(Data.AccountInfo.Skin.Grid_Background,
+                "中国象棋","楷体",100,150,1000,800,40,1));
         //设置布局
         setLayout(new MigLayout("insets 0",
                 "20%[28%]4%[28%]20%",

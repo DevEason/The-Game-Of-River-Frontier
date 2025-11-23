@@ -3,6 +3,7 @@ package com.chess.UI.service;
 import com.chess.Game.Data;
 import com.chess.Game.DataManager;
 import com.chess.UI.dialog.AbstractDialog;
+import com.chess.UI.dialog.AccountDialog;
 import com.chess.UI.dialog.LoginOrRegisterDialog;
 import com.chess.UI.window.AbstractWindow;
 
@@ -15,6 +16,7 @@ public class AccountService extends AbstractService{
     ImageIcon icon = new ImageIcon(new ImageIcon(Objects.requireNonNull(
         getClass().getResource("/image/sad.png"))).
         getImage().getScaledInstance(50,50,Image.SCALE_SMOOTH));
+
     public boolean loginJudge(String userName, String password, AbstractDialog<?> parent){
         System.out.println("------对"+userName+"进行登录验证------");
         if(userName == null || userName.isEmpty()){
@@ -94,6 +96,130 @@ public class AccountService extends AbstractService{
         }
         System.out.println("确认"+userName+"符合注册条件，开始创建"+userName+"的data文件...");
         return true;
+    }
+
+    public boolean judgeNameChange(AbstractDialog<?> parent, String inputPassword, String inputNewUserName){
+        String currentUserName = Data.data.accountInfo.user.userName;
+        System.out.println("------"+ currentUserName +"尝试更改用户名为"+inputNewUserName+"，正在验证------");
+        System.out.println("正在判断新用户名是否为空...");
+        if(inputNewUserName == null || inputNewUserName.isEmpty()){
+            System.out.println("新用户名为空，修改失败");
+            showTipDialog("新用户名为空，请重新输入",new String[]{"知道了"},parent);
+        }else{
+            System.out.println("新用户名非空");
+            System.out.println("正在判断新用户名是否与当前用户名相同...");
+            if(currentUserName.equals(inputNewUserName)){
+                System.out.println("新用户名与当前用户名相同，验证失败");
+                showTipDialog("新用户名不能与当前用户名相同，请重新输入",new String[]{"知道了"},parent);
+            }else {
+                System.out.println("新用户名与当前用户名不相同");
+                System.out.println("正在判断新用户名是否与已有用户名重合...");
+                File[] subDirs = new File("user/").listFiles();
+                if (subDirs != null) {
+                    boolean alreadyHas = false;
+                    for(File subDir : subDirs) {
+                        if(subDir.getName().equals(inputNewUserName)){
+                            alreadyHas = true; break;
+                        }
+                    }
+                    if(alreadyHas){
+                        System.out.println("用户"+inputNewUserName+"已存在，用户名必须唯一，修改失败");
+                        showTipDialog("用户"+inputNewUserName+"已存在，用户名必须唯一，请重新输入",new String[]{"知道了"},parent);
+                    }else{
+                        System.out.println("新用户名"+inputNewUserName+"不与已有用户名重合，是全新的");
+                        System.out.println("正在验证密码...");
+                        if(Data.data.accountInfo.user.password.equals(inputPassword)){
+                            System.out.println("密码验证成功，正在更改用户名...");
+                            Data.data.accountInfo.user.userName = inputNewUserName;
+                            if(new File("user/"+currentUserName).
+                                    renameTo(new File("user/"+inputNewUserName))){
+                                ((JLabel)parent.getComponent(
+                            "entryWindow.accountDialog.JLabel.userName")).setText("用户名："+inputNewUserName);
+                                System.out.println("文件夹改名成功");
+                            }
+                            showTipDialog("成功更改用户名",new String[]{"知道了"},parent);
+                            return true;
+                        }else{
+                            System.out.println("密码错误，修改失败");
+                            showTipDialog("密码错误",new String[]{"知道了"},parent);
+                        }
+                    }
+                }
+
+            }
+        }
+        return false;
+    }
+
+    public boolean judgePasswordChange(AbstractDialog<?> parent, String inputCurrentPassword, String inputNewPassword,String inputNewPasswordAgain){
+        String currentPassword = Data.data.accountInfo.user.password;
+        System.out.println("------尝试更改密码为，正在验证------");
+        if(!inputCurrentPassword.equals(currentPassword)){
+            System.out.println("原密码错误，验证失败");
+            showTipDialog("原密码错误，请重新输入",new String[]{"知道了"},parent);
+        }else{
+            System.out.println("原密码正确，验证两次新密码是否相同...");
+            if(inputNewPassword.equals(inputNewPasswordAgain)){
+                System.out.println("两次新密码相同，正在验证新旧密码是否相同...");
+                if(!inputNewPassword.equals(inputCurrentPassword)){
+                    System.out.println("新旧密码不同，正在验证新密码是否为空...");
+                    if(inputNewPassword.isEmpty()){
+                        System.out.println("密码为空，正在让用户确认是否设置密码...");
+                        int option = JOptionPane.showOptionDialog(parent,
+                                "新密码为空，意味着任何人都能轻易登录你的账号，是否设置密码？","提示",
+                                JOptionPane.YES_NO_OPTION,JOptionPane.INFORMATION_MESSAGE,
+                                icon, new String[]{"设置密码","就不设置密码"},"设置密码");
+                        if(option == JOptionPane.YES_OPTION) {
+                            System.out.println("用户选择了设置密码，本次更改取消");
+                        }else{
+                            System.out.println("用户很有勇气，选择了不设置密码。。。");
+                            showTipDialog("更改密码成功，新密码为空",new String[]{"知道了"},parent);
+                        }
+                    }else{
+                        System.out.println("新密码非空，修改密码成功");
+                        showTipDialog("修改密码成功",new String[]{"知道了"},parent);
+                    }
+                    Data.data.accountInfo.user.password = inputNewPassword;
+                    return true;
+                }else{
+                    System.out.println("新旧密码相同，修改失败");
+                    showTipDialog("新旧密码相同，修改失败，请重新输入新密码",new String[]{"知道了"},parent);
+                }
+            }else{
+                System.out.println("两次输入的新密码不同，修改失败");
+                showTipDialog("两次输入的新密码不相同，请重新输入", new String[]{"知道了"},parent);
+            }
+        }
+        return false;
+    }
+
+    public boolean judgeAccountDelete(AbstractDialog<?> parent, String inputPassword){
+        String userName = Data.data.accountInfo.user.userName;
+        System.out.println("----用户"+userName+"选择注销账户，正在验证密码----");
+        if(inputPassword.equals(Data.data.accountInfo.user.password)){
+            System.out.println("密码正确，正在让用户确认是否真的注销...");
+            int option = JOptionPane.showOptionDialog(parent,
+                    "注销后包括对战记录、棋力值在内的所有数据将被清除。是否真的要注销当前"+userName+"账户？","警告",
+                    JOptionPane.YES_NO_OPTION,JOptionPane.INFORMATION_MESSAGE,
+                    icon, new String[]{"取消","就是要注销"},"取消");
+            if(option == JOptionPane.YES_OPTION) {
+                System.out.println("用户选择了取消，本次注销取消");
+                parent.closeDialog();
+            }else{
+                System.out.println("用户坚持注销，正在删除用户data...");
+                if(new File("user/"+userName+"/data").delete() &&
+                   new File("user/"+userName).delete()){
+                    System.out.println("用户"+userName+"数据删除成功");
+                }else{
+                    System.out.println("用户"+userName+"数据删除失败");
+                }
+                return true;
+            }
+        }else{
+            System.out.println("密码错误，注销失败");
+            showTipDialog("密码错误，注销失败",new String[]{"知道了"},parent);
+        }
+        return false;
     }
 
     private void showTipDialog(String message, String[] optionList, AbstractDialog<?> parent){

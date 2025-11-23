@@ -1,10 +1,11 @@
 package com.chess.UI.dialog;
 
+import com.chess.Game.Data;
 import com.chess.Game.DataManager;
 import com.chess.UI.component.button.BetterButton;
-import com.chess.UI.component.contentPane.LoginContentPane;
-import com.chess.UI.component.otherComponents.BetterPasswordField;
-import com.chess.UI.component.otherComponents.BetterTextField;
+import com.chess.UI.component.otherComponents.universalContentPane;
+import com.chess.UI.component.JField.BetterPasswordField;
+import com.chess.UI.component.JField.BetterTextField;
 import com.chess.UI.service.AccountService;
 import com.chess.UI.window.AbstractWindow;
 import net.miginfocom.swing.MigLayout;
@@ -17,11 +18,13 @@ import static com.chess.UI.window.EntryWindow.getEntryWindow;
 public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
     private final String title;
     private final AbstractWindow<?> parent;
+    private final int dialogHeight;
 
     public LoginOrRegisterDialog(AbstractWindow<?> parent, String title) {
         int dialogHeight = 500;
         this.title = title;
         this.parent = parent;
+        this.dialogHeight = dialogHeight;
         if (title.equals("登录")) dialogHeight = 300;
         if (title.equals("注册")) dialogHeight = 375;
         super(parent, title, new Dimension(500, dialogHeight), AccountService.class);
@@ -33,7 +36,8 @@ public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
     }
 
     protected void initDialogContent() {
-        setContentPane(new LoginContentPane(null, 40));
+        setContentPane(new universalContentPane(Data.AccountInfo.Skin.Grid_Background,
+            null,"黑体",-1,-1,500,dialogHeight,40,1));
         if (title.equals("登录")) initLoginContent();
         if (title.equals("注册")) initRegisterContent();
     }
@@ -56,9 +60,9 @@ public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
                 }
         );
         addComponent(this, "loginWindow.loginOrRegisterDialog.BetterTextField.login.enterUserName",
-                new BetterTextField(), "cell 1 0, span 3 1, grow");
+                new BetterTextField(false), "cell 1 0, span 3 1, grow");
         addComponent(this, "loginWindow.loginOrRegisterDialog.BetterPasswordField.login.enterPassword",
-                new BetterPasswordField(), "cell 1 1,span 3 1, grow");
+                new BetterPasswordField(false), "cell 1 1,span 3 1, grow");
         addComponent(this, "loginWindow.loginOrRegisterDialog.button.login",
                 new BetterButton("登录"), "cell 1 2, grow",
             button -> { button.addActionListener(_ -> {
@@ -70,7 +74,7 @@ public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
                         this.closeDialog();
                         parent.hideWindow();
                         getEntryWindow().openWindow();
-                    };});
+                    }});
                 }
             );
 
@@ -100,11 +104,11 @@ public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
                 }
         );
         addComponent(this, "loginWindow.loginOrRegisterDialog.BetterTextField.register.enterUserName",
-                new BetterTextField(), "cell 1 0, span 3 1, grow");
+                new BetterTextField(false), "cell 1 0, span 3 1, grow");
         addComponent(this, "loginWindow.loginOrRegisterDialog.BetterPasswordField.register.enterPassword",
-                new BetterPasswordField(), "cell 1 1,span 3 1, grow");
+                new BetterPasswordField(false), "cell 1 1,span 3 1, grow");
         addComponent(this, "loginWindow.loginOrRegisterDialog.BetterPasswordField.register.enterPasswordAgain",
-                new BetterPasswordField(), "cell 1 2,span 3 1, grow");
+                new BetterPasswordField(false), "cell 1 2,span 3 1, grow");
         addComponent(this, "loginWindow.loginOrRegisterDialog.button.register",
                 new BetterButton("注册"), "cell 1 3, grow",
                 button -> { button.addActionListener(_ -> {
@@ -119,7 +123,7 @@ public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
                         parent.hideWindow();
                         getEntryWindow().openWindow();
                         DataManager.initData(inputUserName,password1);
-                    };});
+                    }});
                 }
         );
 

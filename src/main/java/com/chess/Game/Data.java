@@ -78,7 +78,7 @@ public class Data implements Serializable {
 
             public String userName;
             public String password;
-            public int level;  //棋力等级
+            public int level = 0;  //棋力等级
         }
     }
 }
