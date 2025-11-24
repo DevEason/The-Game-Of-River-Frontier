@@ -26,17 +26,17 @@ public class ChessBoard implements Cloneable{
      */
     public static final Dimension boardRect = new Dimension(1055, 1073);
     /**
-     * 棋子宽度和高度
+     * 棋子直径
      */
-    public static final int PIECE_WIDTH = 56;
+    public static final int PIECE_DIAMETER = 78;
     /**
      * Place(0,0)对应的x
      */
-    public static final int X_ORIGIN = 207;
+    public static final int X_ORIGIN = 246;
     /**
      * Place(0,0)对应的y
      */
-    public static final int Y_ORIGIN = 10;
+    public static final int Y_ORIGIN = 42;
     /**
      * Place(8,9)对应的x
      */
@@ -48,17 +48,23 @@ public class ChessBoard implements Cloneable{
     /**
      * 网格宽
      */
-    public static final int GRID_WIDTH = 88;
+    public static final int GRID_WIDTH = 89;
     /**
      * 网格高
      */
-    public static final int GRID_HEIGHT = 80;
+    public static final int GRID_HEIGHT = 79;
 
     /**
      * 根据所属Place位置得到棋子相应坐标
      */
     public static Point convertPlaceToLocation(int x, int y) {
-        return new Point(X_ORIGIN + x * GRID_WIDTH, Y_ORIGIN + y * GRID_HEIGHT);
+        return new Point(X_ORIGIN + x * GRID_WIDTH - PIECE_DIAMETER / 2,
+                Y_ORIGIN + y * GRID_HEIGHT - PIECE_DIAMETER / 2);
+    }
+
+    public static Point convertPlaceToLocation(Place place) {
+        return new Point(X_ORIGIN + place.x * GRID_WIDTH - PIECE_DIAMETER / 2,
+                Y_ORIGIN + place.y * GRID_HEIGHT - PIECE_DIAMETER / 2);
     }
 
     /**

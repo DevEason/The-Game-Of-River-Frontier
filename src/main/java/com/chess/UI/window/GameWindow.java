@@ -57,8 +57,7 @@ public class GameWindow extends AbstractWindow<GameService> {
             setLayout(null);
             //否则就是新游戏，直接初始化棋子位置
             for(Piece piece : Piece.pieceList){
-                addComponent(this,piece.name(),piece.pieceComponent, ChessBoard.convertPlaceToLocation(piece.defaultPlace.x,piece.defaultPlace.y));
-                //piece.pieceComponent.setLocation(piece.defaultPlace.x,piece.defaultPlace.y);
+                addPiece(this,piece);
 
             }
         }

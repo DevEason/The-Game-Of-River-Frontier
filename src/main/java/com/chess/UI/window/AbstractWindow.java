@@ -1,5 +1,9 @@
 package com.chess.UI.window;
 
+import com.chess.Game.Model.ChessBoard;
+import com.chess.Game.Model.Piece;
+import com.chess.Game.Model.Place;
+import com.chess.UI.component.otherComponents.PieceComponent;
 import com.chess.UI.service.AbstractService;
 
 import javax.swing.*;
@@ -200,13 +204,12 @@ public abstract class AbstractWindow <R extends AbstractService> extends JFrame 
     }
 
 
-    protected <T extends Component> void addComponent(Container target, String name, T component, Point point){
-        this.componentMap.put(name, component);
+    protected void addPiece(Container target, Piece piece){
+        this.componentMap.put(piece.name(), piece.pieceComponent);
         setLayout(null);
-        component.setLocation(point);
-        System.out.println(point);
-        target.add(component);
-        component.setSize(new Dimension(80,80));
+        piece.pieceComponent.setLocation(ChessBoard.convertPlaceToLocation(piece.defaultPlace));
+        piece.pieceComponent.setSize(new Dimension(ChessBoard.PIECE_DIAMETER,ChessBoard.PIECE_DIAMETER));
+        target.add(piece.pieceComponent);
     }
 
     /**
