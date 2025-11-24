@@ -1,5 +1,7 @@
 package com.chess.Game.GameRecord;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.List;
 /**
@@ -13,8 +15,10 @@ import java.util.List;
  * <p>包括但不限于游戏启动时间、游戏模式、双方用时、是否结束、结局、AI搜索深度、走子行为清单
  * @author LWAN
  */
-public class GameRecord
-{
+public class GameRecord implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
     public LocalDateTime startTime;
     public GameTimeOfTwoSides gameTimeOfTwoSides;
     public GameMode gameMode;

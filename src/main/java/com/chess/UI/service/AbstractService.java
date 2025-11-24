@@ -5,7 +5,6 @@ import com.chess.UI.dialog.AbstractDialog;
 import com.chess.UI.window.AbstractWindow;
 
 import java.awt.*;
-import java.util.Map;
 import java.util.function.Function;
 
 /**
@@ -20,7 +19,7 @@ public abstract class AbstractService {
     private AbstractPanel<? extends AbstractService> panel;
     private AbstractDialog<? extends AbstractService> dialog;
     private Function<String, Component> componentGetter;
-    private static Map<String,Component> componentMap;
+//    private static Map<String,Component> componentMap;
 
     public Boolean isVisitor;
 
@@ -51,33 +50,33 @@ public abstract class AbstractService {
         this.componentGetter = componentGetter;
     }
 
-    public final void setComponentMap(Map<String,Component> componentMap){
-        this.componentMap = componentMap;
-    }
-
-    /**
-     * 通过组件名称，快速得到对应组件对象
-     * @param componentName 组件名称
-     * @return 组件对象
-     */
-    @SuppressWarnings("unchecked")
-    protected final <T extends Component> T getComponent(String componentName){
-        return (T) this.componentGetter.apply(componentName);
-    }
-
-    /**
-     * 通过组件对象，快速得到对应组件名称
-     * @param component 组件对象
-     * @return 组件名称
-     */
-    public String getComponentName(Component component){
-        for (Map.Entry<String, Component> entry : componentMap.entrySet()) {
-            if (entry.getValue() == component) {
-                return entry.getKey();
-            }
-        }
-        return null;
-    }
+//    public final void setComponentMap(Map<String,Component> componentMap){
+//        this.componentMap = componentMap;
+//    }
+//
+//    /**
+//     * 通过组件名称，快速得到对应组件对象
+//     * @param componentName 组件名称
+//     * @return 组件对象
+//     */
+//    @SuppressWarnings("unchecked")
+//    protected final <T extends Component> T getComponent(String componentName){
+//        return (T) this.componentGetter.apply(componentName);
+//    }
+//
+//    /**
+//     * 通过组件对象，快速得到对应组件名称
+//     * @param component 组件对象
+//     * @return 组件名称
+//     */
+//    public String getComponentName(Component component){
+//        for (Map.Entry<String, Component> entry : componentMap.entrySet()) {
+//            if (entry.getValue() == component) {
+//                return entry.getKey();
+//            }
+//        }
+//        return null;
+//    }
 
     /**
      * 获取当前业务实现的所属窗口
@@ -93,5 +92,9 @@ public abstract class AbstractService {
      */
     protected final AbstractPanel<? extends AbstractService> getPanel(){
         return this.panel;
+    }
+
+    protected final AbstractDialog<? extends AbstractService> getDialog(){
+        return this.dialog;
     }
 }

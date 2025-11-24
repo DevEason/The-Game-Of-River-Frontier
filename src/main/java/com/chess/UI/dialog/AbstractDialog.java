@@ -28,7 +28,33 @@ public abstract class AbstractDialog<R extends AbstractService> extends JDialog 
         this.setSize(size);                 //对话框的大小默认情况下无法进行修改
         this.setResizable(false);
         this.setLocation(this.calculateCenter());  //对话框也要相对于当前窗口进行居中
-        this.setLayout(null);               //因为对话框默认大小不可变，所以对话框默认布局为空，方便布置组件
+        this.setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        this.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                AbstractDialog.this.closeDialog();
+            }
+        });
+        this.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                closeAction.accept(AbstractDialog.this);
+            }
+        });
+        //设定对话框的业务层，直接反射创建并完成配置
+        try {
+            this.service = clazz.getConstructor().newInstance();
+            this.service.setDialog(this, componentMap::get);
+        } catch (ReflectiveOperationException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    public AbstractDialog(AbstractDialog parent, String title, Dimension size, Class<R> clazz){
+        super(parent, title, true);   //对话框默认情况下都采用这种模式
+        this.setSize(size);                 //对话框的大小默认情况下无法进行修改
+        this.setResizable(false);
+        this.setLocation(this.calculateCenter());  //对话框也要相对于当前窗口进行居中
         this.setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         this.addWindowListener(new WindowAdapter() {
             @Override
@@ -122,7 +148,7 @@ public abstract class AbstractDialog<R extends AbstractService> extends JDialog 
      * @return 组件
      */
     @SuppressWarnings("unchecked")
-    protected final <T extends Component> T getComponent(String componentName){
+    public final <T extends Component> T getComponent(String componentName){
         return (T) componentMap.get(componentName);
     }
 }

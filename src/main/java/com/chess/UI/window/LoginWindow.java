@@ -1,53 +1,73 @@
 package com.chess.UI.window;
 
+import com.chess.Game.Data;
 import com.chess.UI.component.button.BetterButton;
-import com.chess.UI.component.contentPane.LoginContentPane;
+import com.chess.UI.component.otherComponents.universalContentPane;
 import com.chess.UI.dialog.LoginOrRegisterDialog;
-import com.chess.UI.service.LoginService;
+import com.chess.UI.service.AccountService;
 import net.miginfocom.swing.MigLayout;
 
 import java.awt.*;
 
 import static com.chess.UI.window.EntryWindowForVisitor.getEntryWindowForVisitor;
 
-public class LoginWindow extends AbstractWindow<LoginService> {
-    static LoginWindow loginWindow = new LoginWindow();
-    private LoginWindow() {
-        super("中国象棋账号",new Dimension(400,600),false, LoginService.class);
-        setCloseAction(_ -> System.exit(0));
+public class LoginWindow extends AbstractWindow<AccountService> {
+    static LoginWindow loginWindow = new LoginWindow(false,400,550);
+    static LoginWindow loginWindowForVisitor = new LoginWindow(true,300,400);
+
+    private final boolean noVisitorOption;
+    private LoginWindow(Boolean noVisitorOption, int width, int height) {
+        super("中国象棋",new Dimension(width,height),false, AccountService.class);
+        this.noVisitorOption = noVisitorOption;
+        setCloseAction(_ -> {
+            if(noVisitorOption){
+                this.hideWindow();
+                getEntryWindowForVisitor().openWindow();
+            }else{
+                System.exit(0);
+            }
+        });
         initWindowContent();
     }
 
-    public static LoginWindow getLoginWindow(){
-        return loginWindow;
-    }
+    public static LoginWindow getLoginWindow(){return loginWindow;}
+    public static LoginWindow getLoginWindowForVisitor(){return loginWindowForVisitor;}
 
     @Override
     protected void initWindowContent() {
-        setContentPane(new LoginContentPane("中国象棋欢迎你",40));
-        setLayout(new MigLayout("insets 0","20%[60%]20%","15%[10%]5%[10%]5%[10%]"));
+        if(noVisitorOption){
+            setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
+                    "登录/注册","黑体",40,80,300,400,40,1));
+            setLayout(new MigLayout("insets 0","20%[60%]20%","15%[15%]10%[15%]"));
+
+        }else{
+            setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
+                    "中国象棋欢迎你","黑体",40,110,400,550,40,1));
+            setLayout(new MigLayout("insets 0","20%[60%]20%","13%[12%]6%[12%]6%[12%]"));
+        }
         addComponent(this,"loginWindow.button.login",
             new BetterButton("登录"),"cell 0 1, grow",button ->
             button.addActionListener(_ -> {
-                //this.hideWindow();
                 new LoginOrRegisterDialog(this,"登录").openDialog();
             })
         );
         addComponent(this,"loginWindow.button.register",
             new BetterButton("注册"),"cell 0 2, grow",button ->
             button.addActionListener(_ -> {
-                //this.hideWindow();
                 new LoginOrRegisterDialog(this,"注册").openDialog();
             })
         );
-        addComponent(this,"loginWindow.button.visitor",
-            new BetterButton("游客模式"),"cell 0 3, grow",button ->
-            button.addActionListener(_ -> {
-                service.isVisitor = true;
-                this.hideWindow();
-                getEntryWindowForVisitor().openWindow();
-                System.out.println("点击游客模式按钮，修改AbstractService.isVisitor为"+service.isVisitor);
-            })
-        );
+        if (!noVisitorOption) {
+            addComponent(this,"loginWindow.button.visitor",
+                    new BetterButton("游客模式"),"cell 0 3, grow",button ->
+                            button.addActionListener(_ -> {
+                                service.isVisitor = true;
+                                this.hideWindow();
+                                getEntryWindowForVisitor().openWindow();
+                                System.out.println("点击游客模式按钮，修改AbstractService.isVisitor为"+service.isVisitor);
+                            })
+            );
+        }
+
     }
 }

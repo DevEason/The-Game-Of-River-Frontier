@@ -1,8 +1,10 @@
 package com.chess.Game;
 
-import com.chess.AccountInfo.AccountInfo;
 import com.chess.Game.GameRecord.GameRecord;
 
+import java.io.Serial;
+import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -11,13 +13,72 @@ import java.util.List;
  *<p> 2. {@code Data}有且仅有{@code Info}[账户与全局设置]和
  *<p> {@code List<GameRecord>}[所有棋局的记录]
  *<p> 3. {@code Data}由DataManager来实现保存和加载
+ * @author LWAN
  */
-public class Data
-{
+public class Data implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    /*
+    data对象是当前用户的所有数据
+    data对象设为公开且静态以后，可以在任何地方通过Data.data进行读写
+    Data类内部设置了许多静态内部类，可以把归属于Data的各个类都写到这里面，
+    使逻辑更清晰
+    直接Data.data.listOfGameRecord读写listOfGameRecord
+    直接Data.Data.accountInfo读写accountInfo
+    */
+    public static Data data = new Data();
 
     //所有棋局记录
-    public List<GameRecord> listOfGameRecord;
+    public List<GameRecord> listOfGameRecord = new ArrayList<>();
     //账户&全局设置
-    public AccountInfo accountInf;
+    public AccountInfo accountInfo = new AccountInfo();
 
+
+    /**<pre>
+    *AccountInfo原来可以直接设置为Data的静态内部类
+    *使用静态内部类，表示：
+    *这个类逻辑上「从属于」外部类（归类管理、API 整理）,
+    *但在运行时，它不依赖外部类实例。
+    *在 AccountInfo 声明为 public static class AccountInfo 的情况下，
+    *它在语义上归属于 Data，但行为上更像是一个普通的顶级类，只是被放进了 Data 这个命名空间里而已。
+    *同理，AccountInfo内部的所有属性也都能设置为AccountInfo的静态内部类
+    *所以通过套娃，AccountInfo软件包所有内容就直接被合并到了Data类里面，可以删去这个软件包了，非常完美！
+    */
+    public static class AccountInfo implements Serializable {
+        @Serial
+        private static final long serialVersionUID = 1L;
+
+        public User user = new User();
+        public Skin skin; //枚举类已经包含对象，不用也无法创建对象
+        public LAN lan = new LAN();
+
+        /**
+         * 游戏皮肤
+         */
+        public enum Skin {
+            Wooden_Background,
+            Grid_Background
+        }
+
+        /**
+         * Local Area Network局域网配置
+         */
+        public static class LAN implements Serializable {
+            @Serial
+            private static final long serialVersionUID = 1L;
+
+            String ip;
+            String deviceName;
+        }
+
+        public static class User implements Serializable {
+            @Serial
+            private static final long serialVersionUID = 1L;
+
+            public String userName;
+            public String password;
+            public int level = 0;  //棋力等级
+        }
+    }
 }

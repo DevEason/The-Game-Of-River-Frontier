@@ -1,15 +1,16 @@
 package com.chess.UI.window;
 
-import com.chess.Game.DataManager;
+import com.chess.Game.Data;
 import com.chess.Game.GameRecord.GameMode;
 import com.chess.UI.component.button.BetterButton;
-import com.chess.UI.component.contentPane.EntryContentPane;
-import com.chess.UI.dialog.AccountDialog;
+import com.chess.UI.component.otherComponents.universalContentPane;
 import com.chess.UI.dialog.SettingDialog;
 import com.chess.UI.service.EntryService;
 import net.miginfocom.swing.MigLayout;
 
 import java.awt.*;
+
+import static com.chess.UI.window.LoginWindow.getLoginWindowForVisitor;
 
 public class EntryWindowForVisitor extends AbstractWindow<EntryService>{
     static EntryWindowForVisitor entryWindowForVisitor = new EntryWindowForVisitor();
@@ -18,7 +19,7 @@ public class EntryWindowForVisitor extends AbstractWindow<EntryService>{
         super("中国象棋欢迎你~", new Dimension(1000,800), false, EntryService.class);
         //设定窗口关闭行为: 保存数据并退出程序
         this.setCloseAction(_ -> {
-            DataManager.saveData();
+            //游客模式不需要也不可以savaData
             System.exit(0);
         });
         //初始化窗口组件
@@ -32,11 +33,12 @@ public class EntryWindowForVisitor extends AbstractWindow<EntryService>{
     @Override
     protected void initWindowContent() {
         //首先设置窗口的根容器（一个窗口有且仅有一个根容器）
-        setContentPane(new EntryContentPane());//自己写的，比较美观
+        setContentPane(new universalContentPane(Data.AccountInfo.Skin.Grid_Background,
+                "中国象棋","楷体",100,150,1000,800,40,1));
         //设置布局
         setLayout(new MigLayout("insets 0",
                 "20%[28%]4%[28%]20%",
-                "30%[8%]3%[8%]3%[8%]3%[8%]"));
+                "32%[8%]4%[8%]4%[8%]4%[8%]"));
         //添加自娱自乐按钮
         addComponent(this,"entryWindowForVisitor.button.playWithMyself",
                 new BetterButton("自娱自乐", "/image/boxingRight.png", "/image/boxingLeft.png",null,null),
@@ -59,7 +61,10 @@ public class EntryWindowForVisitor extends AbstractWindow<EntryService>{
         addComponent(this,"entryWindowForVisitor.button.account",
                 new BetterButton("当前为游客模式，点击登录/注册","/image/centralHall.png", 100),
                 "cell 0 2, span2 1, grow",button ->
-            button.addActionListener(_ -> new AccountDialog(this).openDialog())
+            button.addActionListener(_ -> {
+                this.hideWindow();
+                getLoginWindowForVisitor().openWindow();
+            })
         );
         //添加设置按钮
         addComponent(this,"entryWindowForVisitor.button.setting",
