@@ -10,11 +10,15 @@ import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseMotionAdapter;
 
 import static com.chess.UI.window.HistoryWindow.getHistoryWindow;
 
 public class GameWindow extends AbstractWindow<GameService> {
     public boolean seeHistory;
+    public static int mouseX;
+    public static int mouseY;
     AbstractWindow<?> parent;
 
     public GameWindow(String title, Boolean seeHistory, AbstractWindow<?> parent) {
@@ -41,6 +45,13 @@ public class GameWindow extends AbstractWindow<GameService> {
                 }
             }
         });
+//        addMouseMotionListener(new MouseMotionAdapter() {
+//            @Override
+//            public void mouseMoved(MouseEvent e) {
+//                mouseX = e.getX();
+//                mouseY = e.getY();
+//            }
+//        });
         initWindowContent();
     }
 
@@ -58,11 +69,10 @@ public class GameWindow extends AbstractWindow<GameService> {
             //否则就是新游戏，直接初始化棋子位置
             for(Piece piece : Piece.pieceList){
                 addPiece(this,piece);
-
+                piece.pieceComponent.setListener(GameWindow.this);
             }
         }
 
-        revalidate();
-        repaint();
+
     }
 }

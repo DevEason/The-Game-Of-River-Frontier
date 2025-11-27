@@ -23,7 +23,6 @@ import java.util.function.Consumer;
  * 因此，我们在编写窗口的时候需要分三层来写，这样逻辑会更加清晰一些，比如：
  * - EntryWindow <-> EntryService <-> Manager、Tools
  * - GameWindow <-> GameService <-> Manager、Tools
- * 这样我们的代码就不会太凌乱，各位能够快速入手。
  */
 public abstract class AbstractWindow <R extends AbstractService> extends JFrame {
     //窗口的默认关闭行为
@@ -206,9 +205,9 @@ public abstract class AbstractWindow <R extends AbstractService> extends JFrame 
 
     protected void addPiece(Container target, Piece piece){
         this.componentMap.put(piece.name(), piece.pieceComponent);
-        setLayout(null);
-        piece.pieceComponent.setLocation(ChessBoard.convertPlaceToLocation(piece.defaultPlace));
+        piece.pieceComponent.setLocation(ChessBoard.convertPlaceToPoint(piece.defaultPlace));
         piece.pieceComponent.setSize(new Dimension(ChessBoard.PIECE_DIAMETER,ChessBoard.PIECE_DIAMETER));
+
         target.add(piece.pieceComponent);
     }
 
