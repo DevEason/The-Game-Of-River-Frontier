@@ -1,17 +1,171 @@
 package com.chess.Game.GameRecord;
 
+import com.chess.Game.Model.Part;
+import com.chess.Game.Model.Piece;
+import com.chess.Game.Model.Place;
+import com.chess.Game.Model.Role;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static com.chess.Game.GameRecord.Move.getNextPieces;
+
 /**
  * {@code Result}枚举类合并到了{@code CurrentState}里面
  * 查看历史记录的时候，只需访问{@code CurrentState}就可以了
  * 存储于{@code GameRecord}中
  * @author LWAN
  */
-public enum CurrentState {
+public enum CurrentState
+{
     Red_Be_Checked,
-    Red_Win,
+    Red_Be_Checkmate,
+    Red_Be_Stalemate,
     Red_To_Continue,
     Black_Be_Checked,
-    Black_Win,
+    Black_Be_Checkmate,
+    Black_Be_Stalemate,
     Black_To_Continue,
-    Draw
+    Draw;
+
+    /**
+     * 得到将帅的位置
+     * @param pieces 棋盘棋子情况
+     * @param part 将帅势力方
+     * @return 将帅位置
+     */
+    public static Place getBossPlace(Piece[][] pieces, Part part)
+    {
+        for (int x = 0; x < pieces.length; x++)
+        {
+            for (int y = 0; y < pieces[x].length; y++)
+            {
+                if (pieces[x][y].part == part && pieces[x][y].role == Role.Boss)
+                {
+                    return Place.of(x, y);
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 判断某位置是否安全
+     * @param pieces 棋盘棋子情况
+     * @param enemyPart 敌方棋手势力方
+     * @param place 目位置
+     * @return 是否安全
+     */
+    public static boolean isSafe(Piece[][] pieces, Part enemyPart, Place place)
+    {
+        for (int x = 0; x < pieces.length; x++)
+        {
+            for (int y = 0; y < pieces[x].length; y++)
+            {
+                if (pieces[x][y].part == enemyPart)
+                {
+                    Piece ennmypiece = pieces[x][y];
+                    if (ennmypiece.role.rule.checkValidity(pieces, enemyPart, Place.of(x, y), place))
+                    {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
+     * 获取下一步棋局所有可能的状态
+     * @param currentPieces 当前棋盘情况
+     * @param previousPart 上一次落子方
+     * @return 下一步棋局所有可能状态的集合
+     */
+    public static List<Piece[][]> getAllPossibleNextPieces(Piece[][] currentPieces, Part previousPart)
+    {
+        List<Piece[][]> result = new ArrayList<>();
+        Part nextPart = Part.getOpposite(previousPart);
+        for (int x = 0; x < currentPieces.length; x++)
+        {
+            for (int y = 0; y < currentPieces[x].length; y++)
+            {
+                if (currentPieces[x][y].part == nextPart)
+                {
+                    Piece selectedPiece = currentPieces[x][y];
+                    List<Place> validPlace = selectedPiece.role.rule.findAllValidPlace(currentPieces, nextPart, Place.of(x, y));
+                    for (int i = 0; i < validPlace.size(); i++)
+                    {
+                        Move move = new Move(currentPieces, Place.of(x, y), validPlace.get(i));
+                        Piece[][] pieces = getNextPieces(currentPieces, move);
+                        result.add(pieces);
+                    }
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 判断当前棋局状态
+     * @param currentpieces 棋盘棋子情况
+     * @param previousPart 上一次落子的方
+     * @return 当前棋局状态
+     */
+    public static CurrentState checkState(Piece[][] currentpieces, Part previousPart)
+    {
+        //红方走一步之后
+        if (previousPart == Part.Red)
+        {
+            //黑方是否被将死
+            Place currentblackBossPlace = getBossPlace(currentpieces, Part.Black);
+            if (currentblackBossPlace == null)
+            {
+                return Black_Be_Checkmate;
+            }
+            //黑方是否被将军
+            if (!isSafe(currentpieces, Part.Red, currentblackBossPlace))
+            {
+                //黑方是否被困毙
+                List<Piece[][]> allPossibleNextPieces = getAllPossibleNextPieces(currentpieces, previousPart);
+                for (int i = 0; i < allPossibleNextPieces.size(); i++)
+                {
+                    Piece[][] nextPieces = allPossibleNextPieces.get(i);
+                    Place nextBlackBossPlace = getBossPlace(nextPieces, Part.Black);
+                    if (isSafe(nextPieces, Part.Red, nextBlackBossPlace))
+                    {
+                        return Black_Be_Checked;
+                    }
+                }
+                return Black_Be_Stalemate;
+            }
+            return Black_To_Continue;
+        }
+        //黑方走一步之后
+        else
+        {
+            //红方是否被将死
+            Place currentRedBossPlace = getBossPlace(currentpieces, Part.Red);
+            if (currentRedBossPlace == null)
+            {
+                return Red_Be_Checkmate;
+            }
+            //红方是否被将军
+            if (!isSafe(currentpieces, Part.Black, currentRedBossPlace))
+            {
+                //黑方是否被困毙
+                List<Piece[][]> allPossibleNextPieces = getAllPossibleNextPieces(currentpieces, previousPart);
+                for (int i = 0; i < allPossibleNextPieces.size(); i++)
+                {
+                    Piece[][] nextPieces = allPossibleNextPieces.get(i);
+                    Place nextRedBossPlace = getBossPlace(nextPieces, Part.Red);
+                    if (isSafe(nextPieces, Part.Black, nextRedBossPlace))
+                    {
+                        return Red_Be_Checked;
+                    }
+                }
+                return Red_Be_Stalemate;
+            }
+            return Red_To_Continue;
+        }
+    }
 }

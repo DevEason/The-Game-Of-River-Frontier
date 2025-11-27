@@ -1,11 +1,15 @@
 package com.chess.Game.Model;
 
+import java.util.ArrayList;
 import java.util.List;
 /**
  * 只是接口，具体实现在{@code Role}
  * @author LWAN
  */
 public interface Rule {
+    public static final int NULL = 0;
+    public static final int MYPART = 1;
+    public static final int ENEMYPART = -1;
     /**
      * 检查 part 方在 piece棋盘上 由 from 至 to 的走棋是否符合规则
      * <p>
@@ -26,30 +30,35 @@ public interface Rule {
      * @return 当前走棋是否符合规则
      */
     boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to);
+
     /**
      * 收集选中棋子的可走范围
      * @param pieces 棋盘棋子情况
      * @param part 当前棋手势力方
-     * @param from 当前棋子在棋盘坐标位置
+     * @param place 当前棋子在棋盘坐标位置
      * @return 当前棋子可走范围集合
      */
-    List<Place> rangeCollect(Piece[][] pieces, Part part, Place from);
+    List<Place> rangeCollect(Piece[][] pieces, Part part, Place place);
 
     /**
+     * 判断是否会造成将帅照面
      * @param pieces 棋盘棋子情况
-     * @param part   当前棋手势力方
-     * @param place  当前棋子在棋盘坐标位置
-     * @return 当前棋子所有的可走位置集合
-     * 用于可走位置的高亮提示，以及为AlphaBeta提供搜索范围
+     * @param part 当前棋手势力方
+     * @param from 当前棋子在棋盘坐标位置
+     * @param to 走棋后位置
+     * @return 是否会造成将帅照面
      */
-    List<Place> findAllValidPlace(Piece[][] pieces, Part part, Place place);
+    boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to);
+
+
+
 
     /**
      * 对走子操作进行预先检查
      * @param pieces 棋盘棋子情况
      * @param part 当前棋手势力方
      * @param from 当前棋子在棋盘坐标位置
-     * @param to 目的地位置
+     * @param to 走棋后位置
      * @return 走子操作是否合法
      */
     default boolean basicPreCheck(Piece[][] pieces, Part part, Place from, Place to)
@@ -64,32 +73,96 @@ public interface Rule {
         } else if (from.x == to.x && from.y == to.y)
         {
             return false;
+        } else if (getPlaceNature(pieces, part, to) == 1)
+        {
+            return false;
         }
         return true;
     }
 
     /**
-     * 判断目的地位置的性质
+     * 判断某一位置棋子的性质
      * @param pieces 棋盘棋子情况
      * @param part 当前棋手势力方
-     * @param from 当前棋子在棋盘坐标位置
-     * @param to 目的地位置
+     * @param place 走棋后位置
      * @return 目的地位置的性质
      */
-    default int getDestinationNature(Piece[][] pieces, Part part, Place from, Place to)
+    default int getPlaceNature(Piece[][] pieces, Part part, Place place)
     {
-        if (pieces[to.x][to.y] == null)
+        if (pieces[place.x][place.y] == null)
         {
-            return 0;
-        } else if (pieces[to.x][to.y].part == part)
+            return NULL;
+        } else if (pieces[place.x][place.y].part == part)
         {
-            return 1;
+            return MYPART;
         } else
         {
-            return -1;
+            return ENEMYPART;
         }
     }
 
+    /**
+     * 判断两个棋子中间是否有阻碍
+     * @param pieces 棋盘棋子情况
+     * @param first 第一个棋子的位置
+     * @param second 第二个棋子的位置
+     * @return 是否有阻碍
+     */
+    default boolean hasBlock(Piece[][] pieces, Place first, Place second)
+    {
+        if (first.x == second.x && first.y == second.y)
+        {
+            return false;
+        }
+        //同一列
+        if (first.x == second.x)
+        {
+            for (int y = Math.min(first.y, second.y) + 1; y < Math.max(first.y, second.y); y++)
+            {
+                if (pieces[first.x][y] != null)
+                {
+                    return true;
+                } else
+                {
+                    return false;
+                }
+            }
+        }
+        //同一行
+        else
+        {
+            for (int x = Math.min(first.x, second.x) + 1; x < Math.max(first.x, second.x); x++)
+            {
+                if (pieces[x][first.y] != null)
+                {
+                    return true;
+                } else
+                {
+                    return false;
+                }
+            }
+        }
+        return false;
+    }
 
-
+    /**
+     * 获取当前棋子所有的可走位置集合
+     * @param pieces 棋盘棋子情况
+     * @param part 当前棋手势力方
+     * @param from  当前棋子在棋盘坐标位置
+     * @return 当前棋子所有的可走位置集合
+     * 用于可走位置的高亮提示，以及为AlphaBeta提供搜索范围
+     */
+    default public List<Place> findAllValidPlace(Piece[][] pieces, Part part, Place from)
+    {
+        List<Place> result = new ArrayList<>();
+        for (int i = 0; i < rangeCollect(pieces, part, from).size(); i++)
+        {
+            if (checkValidity(pieces, part, from, rangeCollect(pieces, part, from).get(i)))
+            {
+                result.add(rangeCollect(pieces, part, from).get(i));
+            }
+        }
+        return result;
+    }
 }
