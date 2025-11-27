@@ -59,27 +59,38 @@ public class ChessBoard implements Cloneable{
     public static Piece[][] currentSituation;
 
     /**
-     * 根据所属Place位置得到棋子相应坐标
+     * 根据所属Place位置得到棋子中心相应坐标
      */
-    public static Point convertPlaceToPoint(int x, int y) {
-        return new Point(X_ORIGIN + x * GRID_WIDTH - PIECE_DIAMETER / 2,
-                Y_ORIGIN + y * GRID_HEIGHT - PIECE_DIAMETER / 2);
-    }
-
     public static Point convertPlaceToPoint(Place place) {
         return new Point(X_ORIGIN + place.x * GRID_WIDTH - PIECE_DIAMETER / 2,
                 Y_ORIGIN + place.y * GRID_HEIGHT - PIECE_DIAMETER / 2);
     }
 
     /**
-     * 根据指定位置的点找到所属Place位置
+     * 根据Point找到Place
      */
-    public static Place convertLocationToPlace(Point point) {
-        final int x = (point.x - X_ORIGIN) / GRID_WIDTH;
-        final int y = (point.y - Y_ORIGIN) / GRID_HEIGHT;
-        if (x >= ChessBoard.RANGE_X || y >= ChessBoard.RANGE_Y) {
-            return null;
-        }
-        return Place.of(x, y);
+    public static Place convertPointToPlace(Point point){
+        Point gridPoint = getNearestGridPoint(point);
+        if(gridPoint.x == -10) return Place.NULL_PLACE;
+        return Place.of((point.x - X_ORIGIN) / GRID_WIDTH, (point.y - Y_ORIGIN) / GRID_HEIGHT);
+    }
+
+    /**
+     * 根据指定的点找到最近的格点
+     */
+    public static Point getNearestGridPoint(Point point) {
+        int x = X_ORIGIN + (point.x - X_ORIGIN) / GRID_WIDTH * GRID_WIDTH;
+        int y = Y_ORIGIN + (point.y - Y_ORIGIN) / GRID_HEIGHT * GRID_HEIGHT;
+        int leftInterval = (point.x - X_ORIGIN) % GRID_WIDTH;
+        int rightInterval = GRID_WIDTH - leftInterval;
+        int upInterval = (point.y - Y_ORIGIN) % GRID_HEIGHT;
+        int downInterval = GRID_HEIGHT - upInterval;
+
+        if(leftInterval > rightInterval)    x += GRID_WIDTH;
+        if(upInterval > downInterval)       y += GRID_HEIGHT;
+
+        if(x < X_ORIGIN || x > X_FINAL || y < Y_ORIGIN || y > Y_FINAL) return new Point(-10,-10);
+
+        return new Point(x,y);
     }
 }

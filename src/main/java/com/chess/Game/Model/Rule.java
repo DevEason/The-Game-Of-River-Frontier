@@ -48,7 +48,7 @@ public interface Rule {
      * @param to 走棋后位置
      * @return 是否会造成将帅照面
      */
-    boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to);
+    //boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to);
 
 
 
