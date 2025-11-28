@@ -16,7 +16,7 @@ import static com.chess.Game.GameRecord.Move.getNextPieces;
  * 存储于{@code GameRecord}中
  * @author LWAN
  */
-public enum CurrentState
+public enum State
 {
     Red_Be_Checked,
     Red_Be_Checkmate,
@@ -111,7 +111,7 @@ public enum CurrentState
      * @param previousPart 上一次落子的方
      * @return 当前棋局状态
      */
-    public static CurrentState checkState(Piece[][] currentpieces, Part previousPart)
+    public static State checkState(Piece[][] currentpieces, Part previousPart)
     {
         List<Piece[][]> allPossibleNextPieces = getAllPossibleNextPieces(currentpieces, previousPart);
 

@@ -1,5 +1,6 @@
 package com.chess.Game.GameRecord;
 
+import com.chess.Game.Model.Part;
 import com.chess.Game.Model.Piece;
 
 import java.io.Serial;
@@ -26,14 +27,15 @@ public class GameRecord implements Serializable
     public LocalDateTime startTime;
     public GameTimeOfTwoSides gameTimeOfTwoSides;
     public GameMode gameMode;
-    public CurrentState currentState;
+    public ArrayList<Object> currentState;
     public int aiDepth;
 
     public List<Move> listOfMove;
-    public List<Piece[][]> listOfPieces;
+    public List<Piece[][]> listOfNewPieces;
+    public List<Part> listOfPart;
+    public List<State> listOfState;
 
-    public GameRecord(LocalDateTime startTime, GameTimeOfTwoSides gameTimeOfTwoSides, GameMode gameMode, CurrentState currentState, int aiDepth)
-    {
+    public GameRecord(LocalDateTime startTime, GameTimeOfTwoSides gameTimeOfTwoSides, GameMode gameMode, ArrayList<Object> currentState, int aiDepth) {
         this.startTime = startTime;
         this.gameTimeOfTwoSides = gameTimeOfTwoSides;
         this.gameMode = gameMode;
@@ -41,7 +43,9 @@ public class GameRecord implements Serializable
         this.aiDepth = aiDepth;
 
         this.listOfMove = new ArrayList<>();
-        this.listOfPieces = new ArrayList<>();
+        this.listOfNewPieces = new ArrayList<>();
+        this.listOfPart = new ArrayList<>();
+        this.currentState = new ArrayList<>();
     }
 
     /**
@@ -52,7 +56,7 @@ public class GameRecord implements Serializable
     public void addMove(Piece[][] currentPieces, Move move)
     {
         listOfMove.add(move);
-        listOfPieces.add(Move.getNextPieces(currentPieces, move));
+        listOfNewPieces.add(Move.getNextPieces(currentPieces, move));
     }
 
     /**

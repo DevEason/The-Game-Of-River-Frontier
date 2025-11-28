@@ -3,7 +3,7 @@ package com.chess.Game.Model;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.chess.Game.GameRecord.CurrentState.getBossPlace;
+import static com.chess.Game.GameRecord.State.getBossPlace;
 import static com.chess.Game.Model.Part.getOpposite;
 import static java.lang.Math.abs;
 
@@ -160,8 +160,8 @@ public enum Role
             }
             if (basicPreCheck(pieces, part, from, to))
             {
-                Place legPlace = Place.of((from.x + to.x)/2, (from.y + to.y)/2);
-                int legNature = getPlaceNature(pieces, part, legPlace);
+                Place eyePlace = Place.of((from.x + to.x)/2, (from.y + to.y)/2);
+                int legNature = getPlaceNature(pieces, part, eyePlace);
                 if (abs(from.x - to.x) == 2 && abs(from.y - to.y) == 2
                     &&
                     legNature == 0)
