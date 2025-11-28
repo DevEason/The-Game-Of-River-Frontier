@@ -2,7 +2,8 @@ package com.chess.Game.Model;
 /**
  * @author LWAN
  */
-public enum Part {
+public enum Part
+{
     Red,
     Black;
 

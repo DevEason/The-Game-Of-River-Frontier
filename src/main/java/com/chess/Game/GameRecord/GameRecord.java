@@ -1,8 +1,12 @@
 package com.chess.Game.GameRecord;
 
+import com.chess.Game.Model.Part;
+import com.chess.Game.Model.Piece;
+
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 /**
  * 1. {@code GameRecord}是当前棋局所有数据的统一记录，
@@ -15,33 +19,48 @@ import java.util.List;
  * <p>包括但不限于游戏启动时间、游戏模式、双方用时、是否结束、结局、AI搜索深度、走子行为清单
  * @author LWAN
  */
-public class GameRecord implements Serializable {
+public class GameRecord implements Serializable
+{
     @Serial
     private static final long serialVersionUID = 1L;
 
     public LocalDateTime startTime;
     public GameTimeOfTwoSides gameTimeOfTwoSides;
     public GameMode gameMode;
-    public State currentState;
+    public ArrayList<Object> currentState;
     public int aiDepth;
 
     public List<Move> listOfMove;
+    public List<Piece[][]> listOfNewPieces;
+    public List<Part> listOfPart;
+    public List<State> listOfState;
+
+    public GameRecord(LocalDateTime startTime, GameTimeOfTwoSides gameTimeOfTwoSides, GameMode gameMode, ArrayList<Object> currentState, int aiDepth) {
+        this.startTime = startTime;
+        this.gameTimeOfTwoSides = gameTimeOfTwoSides;
+        this.gameMode = gameMode;
+        this.currentState = currentState;
+        this.aiDepth = aiDepth;
+
+        this.listOfMove = new ArrayList<>();
+        this.listOfNewPieces = new ArrayList<>();
+        this.listOfPart = new ArrayList<>();
+        this.currentState = new ArrayList<>();
+    }
+
+    /**
+     * 添加一次走子行为
+     * @param currentPieces
+     * @param move
+     */
+    public void addMove(Piece[][] currentPieces, Move move)
+    {
+        listOfMove.add(move);
+        listOfNewPieces.add(Move.getNextPieces(currentPieces, move));
+    }
+
+    /**
+     * 判断
+     */
+
 }
-/*说明：record用于存储一组相关的数据
-可以像普通类一样创建其实例，每一次new一个记录类都是一个新的对象
-记录类通过构造方法来传递参数
-例如：
-data gameRecord = new data(
-    LocalDateTime.now(),
-    new GameTimeOfTwoSides(),
-    GameMode.playWithAI,
-    CurrentState.Red_To_Continue,
-    2
-);
-
-创建后，可以在外部通过record的方法直接访问gameRecord的各字段，
-例如：gameRecord.startTime()
-数据类适合用来封装和传递数据
-封装集中了公共数据，写代码时直接读取和修改公共数据
-
- */

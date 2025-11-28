@@ -6,10 +6,12 @@ import java.util.List;
  * 只是接口，具体实现在{@code Role}
  * @author LWAN
  */
-public interface Rule {
-    int NULL = 0;
-    int MYPART = 1;
-    int ENEMYPART = -1;
+public interface Rule
+{
+    public static final int NULL = 0;
+    public static final int MYPART = 1;
+    public static final int ENEMYPART = -1;
+
     /**
      * 检查 part 方在 piece棋盘上 由 from 至 to 的走棋是否符合规则
      * <p>
@@ -50,9 +52,6 @@ public interface Rule {
      */
     boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to);
 
-
-
-
     /**
      * 对走子操作进行预先检查
      * @param pieces 棋盘棋子情况
@@ -74,6 +73,9 @@ public interface Rule {
         {
             return false;
         } else if (getPlaceNature(pieces, part, to) == 1)
+        {
+            return false;
+        } else if (!isNextMoveInRange(pieces, part, from,to))
         {
             return false;
         }
@@ -102,6 +104,19 @@ public interface Rule {
     }
 
     /**
+     * 判断下一步走子是否在规定范围内
+     * @param pieces 棋盘棋子情况
+     * @param part 当前棋手势力方
+     * @param from 当前棋子在棋盘坐标位置
+     * @param to 走棋后位置
+     * @return 下一步走子是否在规定范围内
+     */
+    default boolean isNextMoveInRange(Piece[][] pieces, Part part, Place from, Place to)
+    {
+        return rangeCollect(pieces, part, from).contains(to);
+    }
+
+    /**
      * 判断两个棋子中间是否有阻碍
      * @param pieces 棋盘棋子情况
      * @param first 第一个棋子的位置
@@ -110,38 +125,36 @@ public interface Rule {
      */
     default boolean hasBlock(Piece[][] pieces, Place first, Place second)
     {
+        //同一位置
         if (first.x == second.x && first.y == second.y)
         {
             return false;
         }
         //同一列
-        if (first.x == second.x)
+        if (first.x == second.x && first.y != second.y)
         {
             for (int y = Math.min(first.y, second.y) + 1; y < Math.max(first.y, second.y); y++)
             {
                 if (pieces[first.x][y].name != null)
                 {
                     return true;
-                } else
-                {
-                    return false;
                 }
             }
+            return false;
         }
         //同一行
-        else
+        if (first.x != second.x && first.y == second.y)
         {
             for (int x = Math.min(first.x, second.x) + 1; x < Math.max(first.x, second.x); x++)
             {
                 if (pieces[x][first.y].name != null)
                 {
                     return true;
-                } else
-                {
-                    return false;
                 }
             }
+            return false;
         }
+        //不是同一行也不是同一列
         return false;
     }
 
@@ -153,14 +166,16 @@ public interface Rule {
      * @return 当前棋子所有的可走位置集合
      * 用于可走位置的高亮提示，以及为AlphaBeta提供搜索范围
      */
-    default List<Place> findAllValidPlace(Piece[][] pieces, Part part, Place from)
+    default public List<Place> findAllValidPlace(Piece[][] pieces, Part part, Place from)
     {
         List<Place> result = new ArrayList<>();
-        for (int i = 0; i < rangeCollect(pieces, part, from).size(); i++)
+        List<Place> range = rangeCollect(pieces, part, from);
+        for (int i = 0; i < range.size(); i++)
         {
-            if (checkValidity(pieces, part, from, rangeCollect(pieces, part, from).get(i)))
+            Place to = range.get(i);
+            if (checkValidity(pieces, part, from, to))
             {
-                result.add(rangeCollect(pieces, part, from).get(i));
+                result.add(to);
             }
         }
         return result;
