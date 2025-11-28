@@ -4,7 +4,8 @@ package com.chess.Game.GameRecord;
  * 存储于{@code GameRecord}中
  * @author LWAN
  */
-public enum GameMode {
+public enum GameMode
+{
     playWithMyself,
     playWithAI,
     playOnWebsite;

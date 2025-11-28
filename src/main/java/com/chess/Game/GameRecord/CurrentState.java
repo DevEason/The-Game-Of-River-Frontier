@@ -113,20 +113,16 @@ public enum CurrentState
      */
     public static CurrentState checkState(Piece[][] currentpieces, Part previousPart)
     {
+        List<Piece[][]> allPossibleNextPieces = getAllPossibleNextPieces(currentpieces, previousPart);
+
         //红方走一步之后
         if (previousPart == Part.Red)
         {
-            //黑方是否被将死
-            Place currentblackBossPlace = getBossPlace(currentpieces, Part.Black);
-            if (currentblackBossPlace == null)
-            {
-                return Black_Be_Checkmate;
-            }
             //黑方是否被将军
+            Place currentblackBossPlace = getBossPlace(currentpieces, Part.Black);
             if (!isSafe(currentpieces, Part.Red, currentblackBossPlace))
             {
-                //黑方是否被困毙
-                List<Piece[][]> allPossibleNextPieces = getAllPossibleNextPieces(currentpieces, previousPart);
+                //黑方是否被将死
                 for (int i = 0; i < allPossibleNextPieces.size(); i++)
                 {
                     Piece[][] nextPieces = allPossibleNextPieces.get(i);
@@ -136,24 +132,29 @@ public enum CurrentState
                         return Black_Be_Checked;
                     }
                 }
+                return Black_Be_Checkmate;
+            } else
+            {   //黑方是否被困毙
+                for (int i = 0; i < allPossibleNextPieces.size(); i++)
+                {
+                    Piece[][] nextPieces = allPossibleNextPieces.get(i);
+                    Place nextBlackBossPlace = getBossPlace(nextPieces, Part.Black);
+                    if (isSafe(nextPieces, Part.Red, nextBlackBossPlace))
+                    {
+                        return Black_To_Continue;
+                    }
+                }
                 return Black_Be_Stalemate;
             }
-            return Black_To_Continue;
         }
         //黑方走一步之后
         else
         {
-            //红方是否被将死
-            Place currentRedBossPlace = getBossPlace(currentpieces, Part.Red);
-            if (currentRedBossPlace == null)
-            {
-                return Red_Be_Checkmate;
-            }
             //红方是否被将军
+            Place currentRedBossPlace = getBossPlace(currentpieces, Part.Red);
             if (!isSafe(currentpieces, Part.Black, currentRedBossPlace))
             {
-                //黑方是否被困毙
-                List<Piece[][]> allPossibleNextPieces = getAllPossibleNextPieces(currentpieces, previousPart);
+                //红方是否被将死
                 for (int i = 0; i < allPossibleNextPieces.size(); i++)
                 {
                     Piece[][] nextPieces = allPossibleNextPieces.get(i);
@@ -163,9 +164,20 @@ public enum CurrentState
                         return Red_Be_Checked;
                     }
                 }
+                return Red_Be_Checkmate;
+            } else
+            {   //黑方是否被困毙
+                for (int i = 0; i < allPossibleNextPieces.size(); i++)
+                {
+                    Piece[][] nextPieces = allPossibleNextPieces.get(i);
+                    Place nextRedBossPlace = getBossPlace(nextPieces, Part.Red);
+                    if (isSafe(nextPieces, Part.Black, nextRedBossPlace))
+                    {
+                        return Red_To_Continue;
+                    }
+                }
                 return Red_Be_Stalemate;
             }
-            return Red_To_Continue;
         }
     }
 }

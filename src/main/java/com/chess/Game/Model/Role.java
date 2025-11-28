@@ -441,39 +441,168 @@ public enum Role
             //不是同一行也不是同一列
             return false;
         }
-    });
+    }),
 
     //兵、卒：
-//    Soldier(new Rule()
-//    {
-//
-//        @Override
-//        public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to) {
-//            return false;
-//        }
-//
-//        @Override
-//        public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place) {
-//            return List.of();
-//        }
-//
-//        @Override
-//        public boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to)
-//        {
-//            //红方兵
-//            if (part == Part.Red)
-//            {
-//                //未过河
-//                if (from.y >= 5)
-//                {
-//                    return false;
-//                }
-//                //已过河
-//
-//            }
-//            return false;
-//        }
-//    });
+    Soldier(new Rule()
+    {
+
+        //兵走子：只能向前一步，过河后可以左右走
+        @Override
+        public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to)
+        {
+            if (willCauseBossFaceBoss(pieces, part, from, to))
+            {
+                return false;
+            }
+            if (basicPreCheck(pieces, part, from, to))
+            {
+                //红兵
+                if (part == Part.Red)
+                {
+                    //未过河
+                    if (from.y >= 5)
+                    {
+                        if (from.y - to.y == 1 && from.x == to.x)
+                        {
+                            return true;
+                        } else
+                        {
+                            return false;
+                        }
+                    }
+                    //已过河
+                    if (from.y <= 4 && from.y >= 0)
+                    {
+                        if (from.y - to.y == 1 && from.x == to.x)
+                        {
+                            return true;
+                        } else if (abs(from.x - to.x) == 1 && from.y == to.y)
+                        {
+                            return true;
+                        } else
+                        {
+                            return false;
+                        }
+                    }
+                }
+                //黑兵
+                if (part == Part.Black)
+                {
+                    //未过河
+                    if (from.y <= 4)
+                    {
+                        if (from.y - to.y == -1 && from.x == to.x)
+                        {
+                            return true;
+                        } else
+                        {
+                            return false;
+                        }
+                    }
+                    //已过河
+                    if (from.y <= 9 && from.y >= 5)
+                    {
+                        if (from.y - to.y == -1 && from.x == to.x)
+                        {
+                            return true;
+                        } else if (abs(from.x - to.x) == 1 && from.y == to.y)
+                        {
+                            return true;
+                        } else
+                        {
+                            return false;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        //兵走子范围：只能向前
+        @Override
+        public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place)
+        {
+            List<Place> result = new ArrayList<>();
+            //红兵
+            if (part == Part.Red)
+            {
+                for (int x = 0; x < pieces.length; x++)
+                {
+                    for (int y = 5; y >= 0; y--)
+                    {
+                        result.add(Place.of(x, y));
+                    }
+                }
+            }
+            //黑兵
+            else
+            {
+                for (int x = 0; x < pieces.length; x++)
+                {
+                    for (int y = 4; y <= 9; y++)
+                    {
+                        result.add(Place.of(x, y));
+                    }
+                }
+            }
+            return result;
+        }
+
+        @Override
+        public boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to)
+        {
+            Place myBossPlace = getBossPlace(pieces, part);
+            Place enemyBossPlace = getBossPlace(pieces, Part.getOpposite(part));
+            if (myBossPlace.x != enemyBossPlace.x)
+            {
+                return false;
+            }
+            //红方兵
+            if (part == Part.Red)
+            {
+                //未过河
+                if (from.y >= 5 && from.y <= 9)
+                {
+                    return false;
+                }
+                //已过河
+                else if (from.y >= 0 && from.y <= 4)
+                {
+                    if ((!hasBlock(pieces, from, myBossPlace))
+                        &&
+                        (!hasBlock(pieces, from, enemyBossPlace))
+                        &&
+                        (from.x - to.x != 0))
+                    {
+                        return true;
+                    }
+                }
+            }
+            //黑方兵
+            if (part == Part.Black)
+            {
+                //未过河
+                if (from.y >= 0 && from.y <= 4)
+                {
+                    return false;
+                }
+                //已过河
+                else if (from.y >= 5 && from.y <= 9)
+                {
+                    if ((!hasBlock(pieces, from, myBossPlace))
+                            &&
+                            (!hasBlock(pieces, from, enemyBossPlace))
+                            &&
+                            (from.x - to.x != 0))
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+    });
 
     public final Rule rule;
 
