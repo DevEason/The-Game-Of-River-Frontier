@@ -77,6 +77,7 @@ public class universalContentPane extends JPanel {
         }
         this.forGame = forGame;
         if(forGame){
+            Piece.initPieces();
             GameWindow.gameContentPaneListener = new GameWindow.PieceOuterListener() {
                 @Override
                 public void showValidPlace(Piece source) {
