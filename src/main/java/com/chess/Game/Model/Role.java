@@ -3,7 +3,7 @@ package com.chess.Game.Model;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.chess.Game.GameRecord.CurrentState.getBossPlace;
+import static com.chess.Game.GameRecord.State.getBossPlace;
 import static com.chess.Game.Model.Part.getOpposite;
 import static java.lang.Math.abs;
 

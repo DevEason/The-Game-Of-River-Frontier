@@ -22,7 +22,7 @@ public class GameRecord implements Serializable {
     public LocalDateTime startTime;
     public GameTimeOfTwoSides gameTimeOfTwoSides;
     public GameMode gameMode;
-    public CurrentState currentState;
+    public State currentState;
     public int aiDepth;
 
     public List<Move> listOfMove;

@@ -67,7 +67,7 @@ public interface Rule {
         if (from.x == -1 || from.y == -1 || to.x == -1 || to.y == -1)
         {
             return false;
-        } else if (pieces[from.x][from.y] == null || pieces[from.x][from.y].part != part)
+        } else if (pieces[from.x][from.y].name == null || pieces[from.x][from.y].part != part)
         {
             return false;
         } else if (from.x == to.x && from.y == to.y)
@@ -89,7 +89,7 @@ public interface Rule {
      */
     default int getPlaceNature(Piece[][] pieces, Part part, Place place)
     {
-        if (pieces[place.x][place.y] == null)
+        if (pieces[place.x][place.y].name == null)
         {
             return NULL;
         } else if (pieces[place.x][place.y].part == part)
@@ -119,7 +119,7 @@ public interface Rule {
         {
             for (int y = Math.min(first.y, second.y) + 1; y < Math.max(first.y, second.y); y++)
             {
-                if (pieces[first.x][y] != null)
+                if (pieces[first.x][y].name != null)
                 {
                     return true;
                 } else
@@ -133,7 +133,7 @@ public interface Rule {
         {
             for (int x = Math.min(first.x, second.x) + 1; x < Math.max(first.x, second.x); x++)
             {
-                if (pieces[x][first.y] != null)
+                if (pieces[x][first.y].name != null)
                 {
                     return true;
                 } else
