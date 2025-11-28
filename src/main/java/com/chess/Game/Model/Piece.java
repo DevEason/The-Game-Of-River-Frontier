@@ -99,7 +99,7 @@ public enum Piece {
         }
         for(Piece piece : pieceList){
             if(piece != NULL_Piece){
-                currentPieces[piece.defaultPlace.x][piece.defaultPlace.y] = piece;
+                currentPieces[piece.currentPlace.x][piece.currentPlace.y] = piece;
             }
         }
     }
