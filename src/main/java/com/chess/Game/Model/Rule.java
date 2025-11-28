@@ -155,7 +155,7 @@ public interface Rule
             return false;
         }
         //不是同一行也不是同一列
-        return false;
+        return true;
     }
 
     /**
