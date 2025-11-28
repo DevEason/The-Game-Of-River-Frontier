@@ -58,7 +58,9 @@ public enum Piece {
     Red_Solider2(Part.Red, "兵", Role.Soldier, Value.Soldier, Place.of(2,6)),
     Red_Solider3(Part.Red, "兵", Role.Soldier, Value.Soldier, Place.of(4,6)),
     Red_Solider4(Part.Red, "兵", Role.Soldier, Value.Soldier, Place.of(6,6)),
-    Red_Solider5(Part.Red, "兵", Role.Soldier, Value.Soldier, Place.of(8,6));
+    Red_Solider5(Part.Red, "兵", Role.Soldier, Value.Soldier, Place.of(8,6)),
+
+    NULL_Piece(null,null,null,null,null);
 
     public final Part part;
     public final String name;
@@ -73,6 +75,11 @@ public enum Piece {
         pieceList = List.of(Piece.values());
     }
 
+    public static Piece[][] currentPieces;
+    static{
+        updateCurrentPieces();
+    }
+
     Piece(Part part, String name, Role role, Value value, Place defaultPlace){
         this.part = part;
         this.name = name;
@@ -81,5 +88,19 @@ public enum Piece {
         this.defaultPlace = defaultPlace;
         this.currentPlace = defaultPlace;
         this.pieceComponent = new PieceComponent(this);
+    }
+
+    public static void updateCurrentPieces(){
+        currentPieces = new Piece[9][10];
+        for (int i = 0; i < 9; i++) {
+            for (int j = 0; j < 10; j++) {
+                currentPieces[i][j] = NULL_Piece;
+            }
+        }
+        for(Piece piece : pieceList){
+            if(piece != NULL_Piece){
+                currentPieces[piece.defaultPlace.x][piece.defaultPlace.y] = piece;
+            }
+        }
     }
 }

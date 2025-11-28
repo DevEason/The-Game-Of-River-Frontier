@@ -2,6 +2,7 @@ package com.chess.UI.window;
 
 import com.chess.Game.Data;
 import com.chess.Game.Model.Piece;
+import com.chess.Game.Model.Place;
 import com.chess.UI.component.otherComponents.PieceComponent;
 import com.chess.UI.component.otherComponents.universalContentPane;
 import com.chess.UI.component.panel.DisplayPanel;
@@ -52,22 +53,29 @@ public class GameWindow extends AbstractWindow<GameService> {
             setLayout(null);
             //否则就是新游戏，直接初始化棋子位置
             for(Piece piece : Piece.pieceList){
-                addPiece(this,piece);
-                piece.pieceComponent.setMouseMoveListener(GameWindow.this);
+                if(piece != Piece.NULL_Piece){
+                    addPiece(this,piece);
+                    piece.pieceComponent.setMouseMoveListener(GameWindow.this);
+                }
             }
         }
 
 
     }
 
-    public void showHighlight(){
-
-    }
-
     //所有棋子之间的通信
-    public interface PieceChangeListener {
+    public interface PieceInnerListener{
         void toInActivate(PieceComponent source);
         void toActivate(PieceComponent source);
     }
-    public static List<PieceChangeListener> listeners = new ArrayList<>();
+    public static List<PieceInnerListener> listeners = new ArrayList<>();
+
+    //棋子与ContentPane的通信[单向：棋子 → ContentPane]
+    public interface PieceOuterListener{
+        void showValidPlace(Piece source);
+        void showNearestValidPlace(Piece source, Point point);
+        void stopShowing();
+    }
+    public static PieceOuterListener gameContentPaneListener;
+
 }

@@ -30,6 +30,10 @@ public class ChessBoard implements Cloneable{
      */
     public static final int PIECE_DIAMETER = 84;
     /**
+     * 棋子半径
+     */
+    public static final int PIECE_RADIUS = PIECE_DIAMETER / 2;
+    /**
      * Place(0,0)对应的x
      */
     public static final int X_ORIGIN = 246;
@@ -62,8 +66,8 @@ public class ChessBoard implements Cloneable{
      * 根据所属Place位置得到棋子中心相应坐标
      */
     public static Point convertPlaceToPoint(Place place) {
-        return new Point(X_ORIGIN + place.x * GRID_WIDTH - PIECE_DIAMETER / 2,
-                Y_ORIGIN + place.y * GRID_HEIGHT - PIECE_DIAMETER / 2);
+        return new Point(X_ORIGIN + place.x * GRID_WIDTH,
+                Y_ORIGIN + place.y * GRID_HEIGHT);
     }
 
     /**

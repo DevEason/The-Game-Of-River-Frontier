@@ -16,6 +16,7 @@ import java.awt.geom.Ellipse2D;
  * 棋子组件
  */
 public class PieceComponent extends JComponent {
+    Piece piece;
     String text;
     Part part;
 
@@ -35,6 +36,7 @@ public class PieceComponent extends JComponent {
     private final Ellipse2D boundary = new Ellipse2D.Double(x,y, displayedDiameter, displayedDiameter);
 
     public PieceComponent(Piece piece){
+        this.piece = piece;
         this.text = piece.name;
         this.part = piece.part;
 
@@ -66,21 +68,41 @@ public class PieceComponent extends JComponent {
                             selectedY = e.getY();
                             getParent().setComponentZOrder(PieceComponent.this, 0);//置顶
                             notifyPieceChange(false);
+                            GameWindow.gameContentPaneListener.showValidPlace(PieceComponent.this.piece);
                         }else{
                             //如果左键确认落子
-                            Point targetPoint = ChessBoard.getNearestGridPoint(new Point(pieceCenterX,pieceCenterY));
-                            pieceCenterX = targetPoint.x;
-                            pieceCenterY = targetPoint.y;
-                            setLocation(targetPoint.x - actualRadius, targetPoint.y - actualRadius);
+                            Point nearestPoint = ChessBoard.getNearestGridPoint(new Point(pieceCenterX,pieceCenterY));
+                            Point nearestValidPoint = ChessBoard.convertPlaceToPoint(universalContentPane.nearestValidPlace);
+                            System.out.println("nearestPoint: " + ChessBoard.convertPointToPlace(nearestPoint));
+                            System.out.println("nearestValidPoint: " + ChessBoard.convertPointToPlace(nearestValidPoint));
+                            if(nearestPoint.x == nearestValidPoint.x && nearestPoint.y == nearestValidPoint.y){
+                                System.out.println("valid");
+                                setLocation(nearestValidPoint.x - actualRadius,nearestValidPoint.y - actualRadius);
+                                pieceCenterX = nearestValidPoint.x;
+                                pieceCenterY = nearestValidPoint.y;
+                                piece.currentPlace = universalContentPane.nearestValidPlace;
+                                Piece.updateCurrentPieces();
+                            }else{
+                                System.out.println("invalid");
+                                isSelected = false;
+                                Point p = ChessBoard.convertPlaceToPoint(piece.currentPlace);
+                                setLocation(p.x - ChessBoard.PIECE_RADIUS, p.y - ChessBoard.PIECE_RADIUS);
+                                repaint();
+                            }
+                            GameWindow.gameContentPaneListener.stopShowing();
                             notifyPieceChange(true);
+                            System.out.println("currentPlace: " + piece.currentPlace);
                         }
                     } else if(SwingUtilities.isRightMouseButton(e)){
                         //如果左键选中棋子以后想取消选中，可以直接右键，棋子会直接回到上次的位置
+                        System.out.println("取消");
                         isSelected = false;
                         repaint();
-                        setLocation(ChessBoard.convertPlaceToPoint(piece.currentPlace));
-                        pieceCenterX = piece.currentPlace.x;
-                        pieceCenterY = piece.currentPlace.y;
+                        Point p = ChessBoard.convertPlaceToPoint(piece.currentPlace);
+                        pieceCenterX = p.x;
+                        pieceCenterY = p.y;
+                        setLocation(pieceCenterX - ChessBoard.PIECE_RADIUS, pieceCenterY - ChessBoard.PIECE_RADIUS);
+                        GameWindow.gameContentPaneListener.stopShowing();
                         notifyPieceChange(true);
                     }
                 }
@@ -88,8 +110,9 @@ public class PieceComponent extends JComponent {
             }
         });
 
+        //每个棋子都要在棋子通讯录注册(通过实现接口的方式来注册)
         //控制其中一个棋子选中后其他棋子都无相应，从根本上杜绝一次移动多个棋子的行为
-        addPieceChangeListener(new GameWindow.PieceChangeListener() {
+        GameWindow.listeners.add(new GameWindow.PieceInnerListener() {
             @Override
             public void toInActivate(PieceComponent source) {
                 if(source != PieceComponent.this){
@@ -118,6 +141,7 @@ public class PieceComponent extends JComponent {
                     pieceCenterX = p.x - parent.getInsets().left - selectedX + actualRadius;
                     pieceCenterY = p.y - parent.getInsets().top - selectedY + actualRadius;
                     setLocation(pieceCenterX - actualRadius, pieceCenterY - actualRadius);
+                    GameWindow.gameContentPaneListener.showNearestValidPlace(this.piece,new Point(pieceCenterX,pieceCenterY));
                     repaint();
                 }
                 //防止CPU过载
@@ -131,11 +155,8 @@ public class PieceComponent extends JComponent {
     }
 
     //棋子之间的通信
-    private void addPieceChangeListener(GameWindow.PieceChangeListener listener) {
-        GameWindow.listeners.add(listener);
-    }
     private void notifyPieceChange(boolean toActivate) {
-        for (GameWindow.PieceChangeListener listener : GameWindow.listeners) {
+        for (GameWindow.PieceInnerListener listener : GameWindow.listeners) {
             if(toActivate){
                 listener.toActivate(PieceComponent.this);
             }else{

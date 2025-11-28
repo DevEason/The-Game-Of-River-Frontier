@@ -205,7 +205,8 @@ public abstract class AbstractWindow <R extends AbstractService> extends JFrame 
 
     protected void addPiece(Container target, Piece piece){
         this.componentMap.put(piece.name(), piece.pieceComponent);
-        piece.pieceComponent.setLocation(ChessBoard.convertPlaceToPoint(piece.defaultPlace));
+        Point p = ChessBoard.convertPlaceToPoint(piece.defaultPlace);
+        piece.pieceComponent.setLocation(p.x - ChessBoard.PIECE_RADIUS, p.y - ChessBoard.PIECE_RADIUS);
         piece.pieceComponent.setSize(new Dimension(ChessBoard.PIECE_DIAMETER,ChessBoard.PIECE_DIAMETER));
 
         target.add(piece.pieceComponent);

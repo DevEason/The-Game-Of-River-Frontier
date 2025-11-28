@@ -441,39 +441,38 @@ public enum Role
             //不是同一行也不是同一列
             return false;
         }
-    });
+    }),
 
     //兵、卒：
-//    Soldier(new Rule()
-//    {
-//
-//        @Override
-//        public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to) {
-//            return false;
-//        }
-//
-//        @Override
-//        public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place) {
-//            return List.of();
-//        }
-//
-//        @Override
-//        public boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to)
-//        {
-//            //红方兵
-//            if (part == Part.Red)
-//            {
-//                //未过河
-//                if (from.y >= 5)
-//                {
-//                    return false;
-//                }
-//                //已过河
-//
-//            }
-//            return false;
-//        }
-//    });
+    Soldier(new Rule() {
+
+        @Override
+        public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to) {
+            return false;
+        }
+
+        @Override
+        public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place) {
+            return List.of();
+        }
+
+        @Override
+        public boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to)
+        {
+            //红方兵
+            if (part == Part.Red)
+            {
+                //未过河
+                if (from.y >= 5)
+                {
+                    return false;
+                }
+                //已过河
+
+            }
+            return false;
+        }
+    });
 
     public final Rule rule;
 

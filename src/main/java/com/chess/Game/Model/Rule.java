@@ -7,9 +7,9 @@ import java.util.List;
  * @author LWAN
  */
 public interface Rule {
-    public static final int NULL = 0;
-    public static final int MYPART = 1;
-    public static final int ENEMYPART = -1;
+    int NULL = 0;
+    int MYPART = 1;
+    int ENEMYPART = -1;
     /**
      * 检查 part 方在 piece棋盘上 由 from 至 to 的走棋是否符合规则
      * <p>
@@ -48,7 +48,7 @@ public interface Rule {
      * @param to 走棋后位置
      * @return 是否会造成将帅照面
      */
-    //boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to);
+    boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to);
 
 
 
@@ -153,7 +153,7 @@ public interface Rule {
      * @return 当前棋子所有的可走位置集合
      * 用于可走位置的高亮提示，以及为AlphaBeta提供搜索范围
      */
-    default public List<Place> findAllValidPlace(Piece[][] pieces, Part part, Place from)
+    default List<Place> findAllValidPlace(Piece[][] pieces, Part part, Place from)
     {
         List<Place> result = new ArrayList<>();
         for (int i = 0; i < rangeCollect(pieces, part, from).size(); i++)
