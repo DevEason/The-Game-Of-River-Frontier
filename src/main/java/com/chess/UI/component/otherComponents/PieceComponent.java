@@ -83,12 +83,12 @@ public class PieceComponent extends JComponent {
                                 pieceCenterY = nearestValidPoint.y;
                                 piece.currentPlace = universalContentPane.nearestValidPlace;
                                 Piece.updateCurrentPieces();
-                                for (int i = 0; i < 9; i++) {
-                                    for (int j = 0; j < 10; j++) {
-                                        System.out.print(Piece.currentPieces[i][j].name);
-                                    }
-                                    System.out.println();
-                                }
+//                                for (int i = 0; i < 9; i++) {
+//                                    for (int j = 0; j < 10; j++) {
+//                                        System.out.print(Piece.currentPieces[i][j].name);
+//                                    }
+//                                    System.out.println();
+//                                }
                             }else{
                                 System.out.println("invalid");
                                 isSelected = false;

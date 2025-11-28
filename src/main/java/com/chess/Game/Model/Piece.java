@@ -77,7 +77,7 @@ public enum Piece {
 
     public static Piece[][] currentPieces;
     static{
-        updateCurrentPieces();
+        initPieces();
     }
 
     Piece(Part part, String name, Role role, Value value, Place defaultPlace){
@@ -100,6 +100,20 @@ public enum Piece {
         for(Piece piece : pieceList){
             if(piece != NULL_Piece){
                 currentPieces[piece.currentPlace.x][piece.currentPlace.y] = piece;
+            }
+        }
+    }
+
+    public static void initPieces(){
+        currentPieces = new Piece[9][10];
+        for (int i = 0; i < 9; i++) {
+            for (int j = 0; j < 10; j++) {
+                currentPieces[i][j] = NULL_Piece;
+            }
+        }
+        for(Piece piece : pieceList){
+            if(piece != NULL_Piece){
+                currentPieces[piece.defaultPlace.x][piece.defaultPlace.y] = piece;
             }
         }
     }
