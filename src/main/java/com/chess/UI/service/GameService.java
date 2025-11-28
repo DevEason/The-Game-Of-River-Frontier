@@ -8,12 +8,6 @@ public class GameService extends AbstractService{
     public boolean display = false;
     public static int currentStep = 1;
 
-    //初始化棋子位置
-    public void initChessLocation(){
-
-    }
-
-
     //下面这些全都是关于棋局回放的方法
     public void displayOrPause(){
         display = !display;

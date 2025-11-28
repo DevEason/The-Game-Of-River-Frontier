@@ -135,7 +135,7 @@ public interface Rule
         {
             for (int y = Math.min(first.y, second.y) + 1; y < Math.max(first.y, second.y); y++)
             {
-                if (pieces[first.x][y] != null)
+                if (pieces[first.x][y].name != null)
                 {
                     return true;
                 }
@@ -169,9 +169,10 @@ public interface Rule
     default public List<Place> findAllValidPlace(Piece[][] pieces, Part part, Place from)
     {
         List<Place> result = new ArrayList<>();
-        for (int i = 0; i < rangeCollect(pieces, part, from).size(); i++)
+        List<Place> range = rangeCollect(pieces, part, from);
+        for (int i = 0; i < range.size(); i++)
         {
-            Place to = rangeCollect(pieces, part, from).get(i);
+            Place to = range.get(i);
             if (checkValidity(pieces, part, from, to))
             {
                 result.add(to);

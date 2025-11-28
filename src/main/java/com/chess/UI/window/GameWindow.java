@@ -1,8 +1,9 @@
 package com.chess.UI.window;
 
 import com.chess.Game.Data;
-import com.chess.Game.Model.ChessBoard;
 import com.chess.Game.Model.Piece;
+import com.chess.Game.Model.Place;
+import com.chess.UI.component.otherComponents.PieceComponent;
 import com.chess.UI.component.otherComponents.universalContentPane;
 import com.chess.UI.component.panel.DisplayPanel;
 import com.chess.UI.service.GameService;
@@ -10,6 +11,8 @@ import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
 
 import static com.chess.UI.window.HistoryWindow.getHistoryWindow;
 
@@ -27,15 +30,8 @@ public class GameWindow extends AbstractWindow<GameService> {
                 getHistoryWindow().openWindow();
             }else {
                 if (!service.isOver && !service.isStop) {
-                    int result = JOptionPane.showConfirmDialog(
-                        this,
-                        "游戏还在进行，确定要暂停并退出吗？",
-                        "退出确认",
-                        JOptionPane.YES_NO_OPTION
-                    );
-                    if (result == JOptionPane.YES_OPTION) {
-                        parent.openWindow();
-                    }
+                    int result = JOptionPane.showConfirmDialog(this, "游戏还在进行，确定要暂停并退出吗？", "退出确认", JOptionPane.YES_NO_OPTION);
+                    if (result == JOptionPane.YES_OPTION) {parent.openWindow();}
                 }else {
                     parent.openWindow();
                 }
@@ -57,12 +53,29 @@ public class GameWindow extends AbstractWindow<GameService> {
             setLayout(null);
             //否则就是新游戏，直接初始化棋子位置
             for(Piece piece : Piece.pieceList){
-                addPiece(this,piece);
-
+                if(piece != Piece.NULL_Piece){
+                    addPiece(this,piece);
+                    piece.pieceComponent.setMouseMoveListener(GameWindow.this);
+                }
             }
         }
 
-        revalidate();
-        repaint();
+
     }
+
+    //所有棋子之间的通信
+    public interface PieceInnerListener{
+        void toInActivate(PieceComponent source);
+        void toActivate(PieceComponent source);
+    }
+    public static List<PieceInnerListener> listeners = new ArrayList<>();
+
+    //棋子与ContentPane的通信[单向：棋子 → ContentPane]
+    public interface PieceOuterListener{
+        void showValidPlace(Piece source);
+        void showNearestValidPlace(Piece source, Point point);
+        void stopShowing();
+    }
+    public static PieceOuterListener gameContentPaneListener;
+
 }

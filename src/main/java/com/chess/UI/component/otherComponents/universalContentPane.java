@@ -1,6 +1,11 @@
 package com.chess.UI.component.otherComponents;
 
 import com.chess.Game.Data;
+import com.chess.Game.Model.ChessBoard;
+import com.chess.Game.Model.Piece;
+import com.chess.Game.Model.Place;
+import com.chess.Game.Model.Rule;
+import com.chess.UI.window.GameWindow;
 
 import javax.swing.*;
 import java.awt.*;
@@ -8,19 +13,29 @@ import java.awt.font.GlyphVector;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
+import java.util.List;
 
 public class universalContentPane extends JPanel {
     private final Data.AccountInfo.Skin skin;
+
     private final String text;
     private final String font;
+
     private final int textSize;
     private final int textHeight;
     private final int width;
     private final int height;
     private final int sideLength;
     private final int stripeHeight;
+
     private ArrayList<Color> colorList;
+
     private boolean forGame;
+
+    public static List<Place> validPlaces = null;
+    public static Place nearestValidPlace = Place.NULL_PLACE;
+    private static final int displayedDiameter = ChessBoard.PIECE_DIAMETER - 8;
+
     private static final Image chessBoard = Toolkit.getDefaultToolkit().
             getImage(universalContentPane.class.getClassLoader().
                     getResource("image/ChessBoard.jpg")).
@@ -61,6 +76,34 @@ public class universalContentPane extends JPanel {
             this.colorList = generateRandomWoodenColor(stripeHeight, height);
         }
         this.forGame = forGame;
+        if(forGame){
+            GameWindow.gameContentPaneListener = new GameWindow.PieceOuterListener() {
+                @Override
+                public void showValidPlace(Piece source) {
+                    validPlaces = source.role.rule.findAllValidPlace(Piece.currentPieces,source.part,source.currentPlace);
+                    System.out.println("validPlaces: " + validPlaces);
+                    repaint();
+                }
+
+                @Override
+                public void showNearestValidPlace(Piece source, Point point) {
+                    Place nearestPlace = ChessBoard.convertPointToPlace(ChessBoard.getNearestGridPoint(point));
+                    if(validPlaces != null && validPlaces.contains(nearestPlace)){
+                        nearestValidPlace = nearestPlace;
+                        repaint();
+                    }else{
+                        nearestValidPlace = Place.NULL_PLACE;
+                    }
+                }
+
+                @Override
+                public void stopShowing(){
+                    validPlaces = null;
+                    nearestValidPlace = Place.NULL_PLACE;
+                    repaint();
+                }
+            };
+        }
         setLayout(null);
     }
 
@@ -130,8 +173,24 @@ public class universalContentPane extends JPanel {
             g2d.setColor(new Color(255, 230, 120));
             g2d.fill(centeredText);
         }
-        revalidate();
 
+        //为GameWindow定制高亮显示
+        //黄色高亮所有合法落子点
+        if(validPlaces != null){
+            g2d.setColor(new Color(255, 251, 134, 184));
+            for(Place place : validPlaces){
+                Point p = ChessBoard.convertPlaceToPoint(place);
+                g2d.fillOval(p.x + 5 - ChessBoard.PIECE_RADIUS, p.y + 5 - ChessBoard.PIECE_RADIUS, displayedDiameter, displayedDiameter);
+            }
+        }
+
+        //如果距离最近的点是合法落子点，就用绿色高亮
+        if(nearestValidPlace != Place.NULL_PLACE){
+            Point p = ChessBoard.convertPlaceToPoint(nearestValidPlace);
+            g2d.setColor(new Color(180, 255, 149, 184));
+            g2d.fillOval(p.x + 5 - ChessBoard.PIECE_RADIUS, p.y + 5 - ChessBoard.PIECE_RADIUS, displayedDiameter, displayedDiameter);
+        }
+        revalidate();
     }
 
     //生成木制桌面颜色数组
