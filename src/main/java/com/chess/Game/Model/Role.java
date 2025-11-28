@@ -177,11 +177,23 @@ public enum Role
         public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place)
         {
             List<Place> result = new ArrayList<>();
+            //红方：
             if (part == Part.Red)
             {
                 for (int x = 0; x <= 8; x++)
                 {
                     for (int y = 5; y <= 9; y++)
+                    {
+                        result.add(Place.of(x, y));
+                    }
+                }
+            }
+            //黑方：
+            if (part == Part.Black)
+            {
+                for (int x = 0; x <= 8; x++)
+                {
+                    for (int y = 0; y <= 4; y++)
                     {
                         result.add(Place.of(x, y));
                     }
@@ -335,7 +347,7 @@ public enum Role
             }
             if (basicPreCheck(pieces, part, from, to))
             {
-                if (!hasBlock(pieces, from, to))
+                if (!hasBlock(pieces, from, to) && getPlaceNature(pieces, part, to) == 0)
                 {
                     return true;
                 }
@@ -406,7 +418,7 @@ public enum Role
                 int blockNumber = 0;
                 for (int y = Math.min(first.y, second.y) + 1; y < Math.max(first.y, second.y); y++)
                 {
-                    if (pieces[first.x][y] != null)
+                    if (pieces[first.x][y].name != null)
                     {
                         blockNumber++;
                     }
@@ -425,7 +437,7 @@ public enum Role
                 int blockNumber = 0;
                 for (int x = Math.min(first.x, second.x) + 1; x < Math.max(first.x, second.x); x++)
                 {
-                    if (pieces[x][first.y] != null)
+                    if (pieces[x][first.y].name != null)
                     {
                         blockNumber++;
                     }
