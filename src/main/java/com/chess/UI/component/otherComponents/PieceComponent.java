@@ -76,20 +76,23 @@ public class PieceComponent extends JComponent {
                             Point nearestValidPoint = ChessBoard.convertPlaceToPoint(universalContentPane.nearestValidPlace);
                             System.out.println("nearestPoint: " + ChessBoard.convertPointToPlace(nearestPoint));
                             System.out.println("nearestValidPoint: " + ChessBoard.convertPointToPlace(nearestValidPoint));
-                            if(nearestPoint.x == nearestValidPoint.x && nearestPoint.y == nearestValidPoint.y){
+                            if(universalContentPane.nearestValidPlace != Place.NULL_PLACE){
                                 System.out.println("valid");
                                 setLocation(nearestValidPoint.x - actualRadius,nearestValidPoint.y - actualRadius);
                                 pieceCenterX = nearestValidPoint.x;
                                 pieceCenterY = nearestValidPoint.y;
                                 piece.currentPlace = universalContentPane.nearestValidPlace;
                                 Piece.updateCurrentPieces();
-//                                for (int i = 0; i < 9; i++) {
-//                                    for (int j = 0; j < 10; j++) {
-//                                        System.out.print(Piece.currentPieces[i][j].name);
-//                                    }
-//                                    System.out.println();
-//                                }
+                                //add listOfPieces
+                                //new move
+                                //add listOfMove
+                                //checkState
+                                //if（）gameOver
+                                //add listOfState
+                                //currentPart取反
+                                //add listOfPart
                             }else{
+                                //调用报告不合法原因的方法
                                 System.out.println("invalid");
                                 isSelected = false;
                                 Point p = ChessBoard.convertPlaceToPoint(piece.currentPlace);

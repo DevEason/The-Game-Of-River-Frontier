@@ -61,6 +61,10 @@ public class ChessBoard implements Cloneable {
      *
      */
     public static Piece[][] currentSituation;
+    /**
+     * 空Point
+     */
+    public static final Point NULL_POINT = new Point(-10,-10);
 
     /**
      * 根据所属Place位置得到棋子中心相应坐标
@@ -75,7 +79,7 @@ public class ChessBoard implements Cloneable {
      */
     public static Place convertPointToPlace(Point point){
         Point gridPoint = getNearestGridPoint(point);
-        if(gridPoint.x == -10) return Place.NULL_PLACE;
+        if(gridPoint.x == NULL_POINT.x) return Place.NULL_PLACE;
         return Place.of((point.x - X_ORIGIN) / GRID_WIDTH, (point.y - Y_ORIGIN) / GRID_HEIGHT);
     }
 
@@ -93,7 +97,7 @@ public class ChessBoard implements Cloneable {
         if(leftInterval > rightInterval)    x += GRID_WIDTH;
         if(upInterval > downInterval)       y += GRID_HEIGHT;
 
-        if(x < X_ORIGIN || x > X_FINAL || y < Y_ORIGIN || y > Y_FINAL) return new Point(-10,-10);
+        if(x < X_ORIGIN || x > X_FINAL || y < Y_ORIGIN || y > Y_FINAL) return NULL_POINT;
 
         return new Point(x,y);
     }
