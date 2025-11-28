@@ -1,136 +1,485 @@
 package com.chess.Game.Model;
 
+import java.util.ArrayList;
 import java.util.List;
+
+import static com.chess.Game.GameRecord.CurrentState.getBossPlace;
+import static com.chess.Game.Model.Part.getOpposite;
+import static java.lang.Math.abs;
 
 /**
  * @author LWAN
  */
-public enum Role {
+public enum Role
+{
+    //将帅：
     Boss(new Rule() {
 
+        //将帅走子：只能走一格且只能横竖走
         @Override
-        public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to) {
+        public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to)
+        {
+            if (willCauseBossFaceBoss(pieces, part, from, to))
+            {
+                return false;
+            }
+            if (basicPreCheck(pieces, part, from, to))
+            {
+                if (abs(from.x - to.x) == 1 && (from.y - to.y) == 0)
+                {
+                    return true;
+                }
+                if (abs(from.y - to.y) == 1 && (from.x - to.x) == 0)
+                {
+                    return true;
+                }
+            }
             return false;
         }
 
+        //将帅走子范围：宫内
         @Override
-        public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place) {
+        public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place)
+        {
+            List<Place> result = new ArrayList<>();
+            if (part == Part.Red)
+            {
+                for (int x = 3; x <= 5; x++)
+                {
+                    for (int y = 7; y <= 9; y++)
+                    {
+                        result.add(Place.of(x, y));
+                    }
+                }
+                return result;
+            }
+            if (part == Part.Black)
+            {
+                for (int x = 3; x <= 5; x++)
+                {
+                    for (int y = 0; y <= 2; y++)
+                    {
+                        result.add(Place.of(x, y));
+                    }
+                }
+                return result;
+            }
             return List.of();
         }
 
         @Override
-        public List<Place> findAllValidPlace(Piece[][] pieces, Part part, Place place) {
-            return List.of();
+        public boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to)
+        {
+            Place enemyBossPlace = getBossPlace(pieces, getOpposite(part));
+            if (to.x == enemyBossPlace.x
+                &&
+                !hasBlock(pieces, to, enemyBossPlace))
+            {
+                return true;
+            }
+            return false;
         }
     }),
+
+    //士：
     Advisor(new Rule() {
 
+        //士走子：只能走一格且只能斜着走
         @Override
-        public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to) {
+        public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to)
+        {
+            if (willCauseBossFaceBoss(pieces, part, from, to))
+            {
+                return false;
+            }
+            if (basicPreCheck(pieces, part, from, to))
+            {
+                if (abs(from.x - to.x) == 1 && abs(from.y - to.y) == 1)
+                {
+                    return true;
+                }
+            }
             return false;
         }
 
+        //士走子范围：宫内
         @Override
-        public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place) {
+        public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place)
+        {
+            List<Place> result = new ArrayList<>();
+            if (part == Part.Red)
+            {
+                for (int x = 3; x <= 5; x++)
+                {
+                    for (int y = 7; y <= 9; y++)
+                    {
+                        result.add(Place.of(x, y));
+                    }
+                }
+                return result;
+            }
+            if (part == Part.Black)
+            {
+                for (int x = 3; x <= 5; x++)
+                {
+                    for (int y = 0; y <= 2; y++)
+                    {
+                        result.add(Place.of(x, y));
+                    }
+                }
+                return result;
+            }
             return List.of();
         }
 
         @Override
-        public List<Place> findAllValidPlace(Piece[][] pieces, Part part, Place place) {
-            return List.of();
+        public boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to)
+        {
+            Place myBossPlace = getBossPlace(pieces, part);
+            Place enemyBossPlace = getBossPlace(pieces, getOpposite(part));
+            if (!hasBlock(pieces, from, myBossPlace)
+                &&
+                !hasBlock(pieces, from, enemyBossPlace))
+            {
+                return true;
+            }
+            return false;
         }
     }),
+
+    //象：
     Elephant(new Rule() {
 
+        //象走子：只能走田字且不能被堵象眼
         @Override
-        public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to) {
+        public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to)
+        {
+            if (willCauseBossFaceBoss(pieces, part, from, to))
+            {
+                return false;
+            }
+            if (basicPreCheck(pieces, part, from, to))
+            {
+                Place legPlace = Place.of((from.x + to.x)/2, (from.y + to.y)/2);
+                int legNature = getPlaceNature(pieces, part, legPlace);
+                if (abs(from.x - to.x) == 2 && abs(from.y - to.y) == 2
+                    &&
+                    legNature == 0)
+                {
+                    return true;
+                }
+            }
             return false;
         }
 
+        //象走子范围：营内
         @Override
-        public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place) {
-            return List.of();
+        public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place)
+        {
+            List<Place> result = new ArrayList<>();
+            if (part == Part.Red)
+            {
+                for (int x = 0; x <= 8; x++)
+                {
+                    for (int y = 5; y <= 9; y++)
+                    {
+                        result.add(Place.of(x, y));
+                    }
+                }
+            }
+            return result;
         }
 
         @Override
-        public List<Place> findAllValidPlace(Piece[][] pieces, Part part, Place place) {
-            return List.of();
+        public boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to)
+        {
+            Place myBossPlace = getBossPlace(pieces, part);
+            Place enemyBossPlace = getBossPlace(pieces, getOpposite(part));
+            if (!hasBlock(pieces, from, myBossPlace)
+                &&
+                !hasBlock(pieces, from, enemyBossPlace))
+            {
+                return true;
+            }
+            return false;
         }
     }),
+
+    //马：
     Horse(new Rule() {
 
+        //马走子：只能日字且不能蹩马脚
         @Override
-        public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to) {
+        public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to)
+        {
+            if (willCauseBossFaceBoss(pieces, part, from, to))
+            {
+                return false;
+            }
+            if (basicPreCheck(pieces, part, from, to))
+            {
+                Place eyePlace = Place.of(from.x + (int) ((to.x - from.x)/2), from.y + (int) ((to.y - from.y)/2));
+                int eyeNature = getPlaceNature(pieces, part, eyePlace);
+                if (((abs(from.x - to.x) ==2 && abs(from.y - to.y) == 1)
+                    ||
+                    (abs(from.x - to.x) == 1 && abs(from.y - to.y) == 2))
+                    &&
+                    eyeNature == 0)
+                {
+                    return true;
+                }
+                return false;
+            }
             return false;
         }
 
+        //马走子范围：所有位置
         @Override
-        public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place) {
-            return List.of();
+        public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place)
+        {
+            List<Place> result = new ArrayList<>();
+            for (int x = 0; x < pieces.length; x++)
+            {
+                for (int y = 0; y < pieces[x].length; y++)
+                {
+                    result.add(Place.of(x, y));
+                }
+            }
+            return result;
         }
 
         @Override
-        public List<Place> findAllValidPlace(Piece[][] pieces, Part part, Place place) {
-            return List.of();
+        public boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to)
+        {
+            Place myBossPlace = getBossPlace(pieces, part);
+            Place enemyBossPlace = getBossPlace(pieces, getOpposite(part));
+            if (!hasBlock(pieces, from, myBossPlace)
+                    &&
+                    !hasBlock(pieces, from, enemyBossPlace))
+            {
+                return true;
+            }
+            return false;
         }
     }),
+
+    //车：
     Car(new Rule() {
 
+        //车走子：走直线且不能有阻挡
         @Override
-        public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to) {
+        public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to)
+        {
+            if (willCauseBossFaceBoss(pieces, part, from, to))
+            {
+                return false;
+            }
+            if (basicPreCheck(pieces, part, from, to))
+            {
+                if (!hasBlock(pieces, from, to))
+                {
+                    return true;
+                }
+            }
             return false;
         }
 
+        //车走子范围：以所在位置为中心的十字
         @Override
-        public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place) {
-            return List.of();
+        public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place)
+        {
+            List<Place> result = new ArrayList<>();
+            //横
+            for (int x = 0; x < pieces.length; x++)
+            {
+                result.add(Place.of(x, place.y));
+            }
+            //竖
+            for (int y = 0; y < pieces[place.x].length; y++)
+            {
+                result.add(Place.of(place.x, y));
+            }
+            return result;
         }
 
         @Override
-        public List<Place> findAllValidPlace(Piece[][] pieces, Part part, Place place) {
-            return List.of();
+        public boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to)
+        {
+            Place myBossPlace = getBossPlace(pieces, part);
+            Place enemyBossPlace = getBossPlace(pieces, Part.getOpposite(part));
+            if (myBossPlace.x != enemyBossPlace.x)
+            {
+                return false;
+            } else if ((!hasBlock(pieces, from, myBossPlace))
+                        &&
+                        (!hasBlock(pieces, from, enemyBossPlace))
+                        &&
+                        (from.x - to.x != 0))
+            {
+                return true;
+            }
+            return false;
         }
     }),
+
+    //炮：
     Cannon(new Rule() {
 
+        //炮走子：走直线且不能有阻挡除非是隔一个子可以吃
         @Override
-        public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to) {
+        public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to)
+        {
+            if (willCauseBossFaceBoss(pieces, part, from, to))
+            {
+                return false;
+            }
+            if (basicPreCheck(pieces, part, from, to))
+            {
+                if (!hasBlock(pieces, from, to))
+                {
+                    return true;
+                }
+                if (getPlaceNature(pieces, part, to) == -1
+                    &&
+                    hasOneBlock(pieces, from, to))
+                {
+                    return true;
+                }
+            }
             return false;
         }
 
+        //炮走子范围：所在位置为中心的十字
         @Override
-        public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place) {
-            return List.of();
+        public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place)
+        {
+            List<Place> result = new ArrayList<>();
+            //横
+            for (int x = 0; x < pieces.length; x++)
+            {
+                result.add(Place.of(x, place.y));
+            }
+            //竖
+            for (int y = 0; y < pieces[place.x].length; y++)
+            {
+                result.add(Place.of(place.x, y));
+            }
+            return result;
         }
 
         @Override
-        public List<Place> findAllValidPlace(Piece[][] pieces, Part part, Place place) {
-            return List.of();
-        }
-    }),
-    Soldier(new Rule() {
-
-        @Override
-        public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to) {
+        public boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to)
+        {
+            Place myBossPlace = getBossPlace(pieces, part);
+            Place enemyBossPlace = getBossPlace(pieces, Part.getOpposite(part));
+            if (myBossPlace.x != enemyBossPlace.x)
+            {
+                return false;
+            } else if ((!hasBlock(pieces, from, myBossPlace))
+                    &&
+                    (!hasBlock(pieces, from, enemyBossPlace))
+                    &&
+                    (from.x - to.x != 0))
+            {
+                return true;
+            }
             return false;
         }
 
-        @Override
-        public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place) {
-            return List.of();
-        }
-
-        @Override
-        public List<Place> findAllValidPlace(Piece[][] pieces, Part part, Place place) {
-            return List.of();
+        /**
+         * 判断两位置间是否只有一个棋子
+         * @param pieces 棋盘情况
+         * @param first 第一个位置
+         * @param second 第二个位置
+         * return 是否只有一个棋子
+         */
+        public boolean hasOneBlock(Piece[][] pieces, Place first, Place second)
+        {
+            //同一位置
+            if (first.x == second.x && first.y == second.y)
+            {
+                return false;
+            }
+            //同一列
+            if (first.x == second.x && first.y != second.y)
+            {
+                int blockNumber = 0;
+                for (int y = Math.min(first.y, second.y) + 1; y < Math.max(first.y, second.y); y++)
+                {
+                    if (pieces[first.x][y] != null)
+                    {
+                        blockNumber++;
+                    }
+                }
+                if (blockNumber == 1)
+                {
+                    return true;
+                } else
+                {
+                    return false;
+                }
+            }
+            //同一行
+            if (first.x != second.x && first.y == second.y)
+            {
+                int blockNumber = 0;
+                for (int x = Math.min(first.x, second.x) + 1; x < Math.max(first.x, second.x); x++)
+                {
+                    if (pieces[x][first.y] != null)
+                    {
+                        blockNumber++;
+                    }
+                }
+                if (blockNumber == 1)
+                {
+                    return true;
+                } else
+                {
+                    return false;
+                }
+            }
+            //不是同一行也不是同一列
+            return false;
         }
     });
 
+    //兵、卒：
+//    Soldier(new Rule()
+//    {
+//
+//        @Override
+//        public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to) {
+//            return false;
+//        }
+//
+//        @Override
+//        public List<Place> rangeCollect(Piece[][] pieces, Part part, Place place) {
+//            return List.of();
+//        }
+//
+//        @Override
+//        public boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to)
+//        {
+//            //红方兵
+//            if (part == Part.Red)
+//            {
+//                //未过河
+//                if (from.y >= 5)
+//                {
+//                    return false;
+//                }
+//                //已过河
+//
+//            }
+//            return false;
+//        }
+//    });
 
     public final Rule rule;
 
-    Role(Rule rule) {
+    //构造方法：
+    Role(Rule rule)
+    {
         this.rule = rule;
     }
-
 }
