@@ -81,6 +81,7 @@ public class EntryWindow extends AbstractWindow<EntryService>{
             button.addActionListener(_ -> {
                 hideWindow();
                 getHistoryWindow().openWindow();
+                getHistoryWindow().initWindowContent();
             })
         );
         //添加设置按钮

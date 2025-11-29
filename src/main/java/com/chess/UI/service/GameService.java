@@ -27,13 +27,18 @@ public class GameService extends AbstractService{
     }
     //新建棋局
     public void createNewGame(GameMode gameMode, int AIDepth){
-        Data.data.listOfGameRecord.add(new GameRecord(LocalDateTime.now(),
-                new GameTimeOfTwoSides(),gameMode, AIDepth));
+        Data.data.listOfGameRecord.add(new GameRecord(
+                gameMode.toString() + Data.getGameNum(gameMode),
+                Data.data.listOfGameRecord.size(),
+                LocalDateTime.now(),
+                new GameTimeOfTwoSides(),
+                gameMode, AIDepth));
         currentGameIndex = Data.data.listOfGameRecord.size() - 1;
-        Data.data.listOfGameRecord.getLast().listOfState.add(State.Red_To_Continue);
-        Data.data.listOfGameRecord.getLast().listOfPart.add(Part.Red);
-        Data.data.listOfGameRecord.getLast().listOfNewPieces.add(Piece.copyCurrentPieces());
-        Data.data.listOfGameRecord.getLast().listOfMove.add(Move.NULL_MOVE);
+        GameRecord gameRecord = Data.data.listOfGameRecord.getLast();
+        gameRecord.listOfState.add(State.Red_To_Continue);
+        gameRecord.listOfPart.add(Part.Red);
+        gameRecord.listOfNewPieces.add(Piece.copyCurrentPieces());
+        gameRecord.listOfMove.add(Move.NULL_MOVE);
     }
 
     //所有棋子之间的通信

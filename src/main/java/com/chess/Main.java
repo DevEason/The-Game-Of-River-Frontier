@@ -1,12 +1,10 @@
 package com.chess;
 
-import com.chess.Game.GameRecord.GameMode;
-import com.chess.UI.window.EntryWindow;
-import com.chess.UI.window.GameWindow;
+import com.chess.UI.window.LoginWindow;
 
 public class Main {
     static void main() {
-        //LoginWindow.getLoginWindow().openWindow();
-        new GameWindow(GameMode.test,EntryWindow.getEntryWindow()).openWindow();
+        LoginWindow.getLoginWindow().openWindow();
+        //new GameWindow(GameMode.test,EntryWindow.getEntryWindow()).openWindow();
     }
 }

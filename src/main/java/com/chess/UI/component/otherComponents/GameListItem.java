@@ -10,14 +10,16 @@ import java.util.function.Consumer;
 public class GameListItem extends JComponent {
     private final String name;
     private final String time;
+    private final String state;
     private boolean mouseOver = false;
     private Runnable clickAction = () -> {};
 
     private final JPopupMenu popupMenu = new JPopupMenu();
 
-    public GameListItem(String name, String time) {
+    public GameListItem(String name, String time, String state) {
         this.name = name;
         this.time = time;
+        this.state = state;
         this.setUI(new JListItemUI());
         this.setPreferredSize(new Dimension(0, 50));
         this.add(popupMenu);
@@ -61,14 +63,18 @@ public class GameListItem extends JComponent {
             }
             g.setColor(hashColor(name.hashCode()));
             g.fillRoundRect(10, 10, 35, 35, 10, 10);
+
+            g.setFont(new Font("黑体", Font.PLAIN, 15));
             g.setColor(Color.WHITE);
             g.drawString(time, 50, 42);
-            Font font = g.getFont();
-            g.setFont(new Font(font.getName(), Font.PLAIN, 15));
-            g.drawString(name, 50, 22);
+
             g.setColor(Color.WHITE);
-            g.setFont(new Font(font.getName(), Font.PLAIN, 20));
-            g.drawString(name.substring(0, 1), 20, 35);
+            g.setFont(new Font("黑体", Font.PLAIN, 15));
+            g.drawString(name, 50, 22);
+
+            g.setColor(Color.WHITE);
+            g.setFont(new Font("黑体", Font.PLAIN, 20));
+            g.drawString(state, 20, 35);
         }
     }
 

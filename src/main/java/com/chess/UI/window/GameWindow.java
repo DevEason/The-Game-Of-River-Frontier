@@ -26,6 +26,7 @@ public class GameWindow extends AbstractWindow<GameService> {
             this.hideWindow();
             if(gameMode == GameMode.seeHistory){
                 getHistoryWindow().openWindow();
+                getHistoryWindow().initWindowContent();
             }else {
                 if (!service.isOver && !service.isStop) {
                     int result = JOptionPane.showConfirmDialog(this, "游戏还在进行，确定要暂停并退出吗？", "退出确认", JOptionPane.YES_NO_OPTION);
@@ -46,7 +47,8 @@ public class GameWindow extends AbstractWindow<GameService> {
     protected void initWindowContent() {
         getContentPane().removeAll();
         setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
-                null,null,0,0,1300,837,0,1,true));
+                null,null,0,0,1300,837,0,1,
+                true,gameMode == GameMode.seeHistory));
         if(gameMode == GameMode.seeHistory){
             //如果是查看已结束棋局的对战记录，那就是播放模式
             setLayout(new MigLayout("insets 0","1050[250]","[250]"));

@@ -26,6 +26,8 @@ public class GameRecord implements Serializable
     @Serial
     private static final long serialVersionUID = 1L;
 
+    public String gameName;
+    public int gameID;
     public LocalDateTime startTime;
     public GameTimeOfTwoSides gameTimeOfTwoSides;
     public GameMode gameMode;
@@ -36,7 +38,9 @@ public class GameRecord implements Serializable
     public List<Part> listOfPart;
     public List<State> listOfState;
 
-    public GameRecord(LocalDateTime startTime, GameTimeOfTwoSides gameTimeOfTwoSides, GameMode gameMode, int aiDepth) {
+    public GameRecord(String gameName, int gameID, LocalDateTime startTime, GameTimeOfTwoSides gameTimeOfTwoSides, GameMode gameMode, int aiDepth) {
+        this.gameName = gameName;
+        this.gameID = gameID;
         this.startTime = startTime;
         this.gameTimeOfTwoSides = gameTimeOfTwoSides;
         this.gameMode = gameMode;
@@ -69,7 +73,8 @@ public class GameRecord implements Serializable
     public String toString(){
         GameRecord gameRecord = Data.data.listOfGameRecord.get(GameService.currentGameIndex);
         return String.format(
-                "currentGameIndex: %d\n" +
+                "currentGameName: %s\n" +
+                "currentGameID: %d\n" +
                 "totalGameNumbers: %d\n" +
                 "startTime: %s\n" +
                 "GameMode: %s\n" +
@@ -78,7 +83,8 @@ public class GameRecord implements Serializable
                 "listOfPart: %s\n" +
                 "listOfState: %s \n" +
                 "listOfNewPieces: %s\n",
-                GameService.currentGameIndex,
+                gameRecord.gameName,
+                gameRecord.gameID,
                 Data.data.listOfGameRecord.size(),
                 gameRecord.startTime,
                 gameRecord.gameMode,

@@ -1,12 +1,8 @@
 package com.chess.UI.component.otherComponents;
 
 import com.chess.Game.Data;
-import com.chess.Game.Model.ChessBoard;
-import com.chess.Game.Model.Piece;
-import com.chess.Game.Model.Place;
-import com.chess.Game.Model.Rule;
+import com.chess.Game.Model.*;
 import com.chess.UI.service.GameService;
-import com.chess.UI.window.GameWindow;
 
 import javax.swing.*;
 import java.awt.*;
@@ -31,7 +27,8 @@ public class universalContentPane extends JPanel {
 
     private ArrayList<Color> colorList;
 
-    private boolean forGame;
+    private boolean forGame = false;
+    private boolean seeHistory = false;
 
     public static List<Place> validPlaces = null;
     public static Place nearestValidPlace = Place.NULL_PLACE;
@@ -63,7 +60,7 @@ public class universalContentPane extends JPanel {
     public universalContentPane(Data.AccountInfo.Skin skin, String text,
                                 String font, int textSize, int textHeight,
                                 int width, int height,
-                                int sideLength,int stripeHeight,boolean forGame) {
+                                int sideLength,int stripeHeight,boolean forGame,boolean seeHistory) {
         this.skin = skin;
         this.text = text;
         this.font = font;
@@ -77,6 +74,8 @@ public class universalContentPane extends JPanel {
             this.colorList = generateRandomWoodenColor(stripeHeight, height);
         }
         this.forGame = forGame;
+        this.seeHistory = seeHistory;
+        System.out.println(forGame);
         if(forGame){
             GameService.gameContentPaneListener = new GameService.PieceOuterListener() {
                 @Override
@@ -208,6 +207,36 @@ public class universalContentPane extends JPanel {
             g2d.setColor(new Color(180, 255, 149, 184));
             g2d.fillOval(p.x + 5 - ChessBoard.PIECE_RADIUS, p.y + 5 - ChessBoard.PIECE_RADIUS, displayedDiameter, displayedDiameter);
         }
+
+        if(forGame && !seeHistory){
+            Part part = Data.data.listOfGameRecord.get(GameService.currentGameIndex).listOfPart.getLast();
+            String text;
+            Color innerColor;
+            if(part == Part.Black){
+                text = "黑方落子";
+                innerColor = new Color(23, 22, 19);
+            }else{
+                text = "红方落子";
+                innerColor = new Color(180, 30, 30);
+            }
+            Shape textShape = new Font("黑体", Font.BOLD, 40).
+                    createGlyphVector(g2d.getFontRenderContext(), text).getOutline();
+
+            // 调整位置
+            Shape positionedText = AffineTransform.getTranslateInstance(1100, 50).
+                    createTransformedShape(textShape);
+
+            // 先描边再填充
+            // 描边
+            g2d.setStroke(new BasicStroke(3f));//粗细
+            g2d.setColor(Color.WHITE);
+            g2d.draw(positionedText);
+
+            // 内部填色
+            g2d.setColor(innerColor);
+            g2d.fill(positionedText);
+        }
+
         revalidate();
     }
 
