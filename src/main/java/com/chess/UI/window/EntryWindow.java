@@ -25,7 +25,7 @@ public class EntryWindow extends AbstractWindow<EntryService>{
             System.exit(0);
         });
         //初始化窗口组件
-        this.initWindowContent();
+        initWindowContent();
     }
 
     public static EntryWindow getEntryWindow(){
@@ -47,7 +47,7 @@ public class EntryWindow extends AbstractWindow<EntryService>{
                 "cell 0 0, span 2 1, grow", button ->
             button.addActionListener(_ -> {
                 this.hideWindow();
-                new GameWindow(GameMode.playWithMyself.toString(),false,this).openWindow();
+                new GameWindow(GameMode.playWithMyself,this).openWindow();
             })
         );
         //添加AI陪练按钮
@@ -56,7 +56,7 @@ public class EntryWindow extends AbstractWindow<EntryService>{
                 "cell 0 1, span 2 1, grow",button ->
             button.addActionListener(_ -> {
                 this.hideWindow();
-                new GameWindow(GameMode.playWithAI.toString(),false,this).openWindow();
+                new GameWindow(GameMode.playWithAI,this).openWindow();
             })
         );
         //添加联机游戏按钮
@@ -65,7 +65,7 @@ public class EntryWindow extends AbstractWindow<EntryService>{
                 "cell 0 2, span 2 1, grow", button ->
             button.addActionListener(_ -> {
                 this.hideWindow();
-                new GameWindow(GameMode.playOnWebsite.toString(),false,this).openWindow();
+                new GameWindow(GameMode.playOnWebsite,this).openWindow();
             })
         );
         //添加账户按钮

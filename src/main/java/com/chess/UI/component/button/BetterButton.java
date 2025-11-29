@@ -32,7 +32,7 @@ public class BetterButton extends JButton {
         this.text = text;
         this.toolTip1 = toolTip1;
         this.iconPath1 = iconPath1;
-        if(this.text == null) ImageHeight = 41;
+        if(this.text == null) ImageHeight = 50;
         iconImage1 = Objects.requireNonNull(getImageIcon(iconPath1)).getImage();
         initBetterButton();
     }
@@ -49,7 +49,7 @@ public class BetterButton extends JButton {
         this.text = text;
         this.toolTip1 = toolTip1;
         this.toolTip2 = toolTip2;
-        if(this.text == null) ImageHeight = 41;
+        if(this.text == null) ImageHeight = 50;
         this.iconPath1 = iconPath1;
         iconImage1 = Objects.requireNonNull(getImageIcon(iconPath1)).getImage();
         this.iconPath2 = iconPath2;
@@ -136,7 +136,7 @@ public class BetterButton extends JButton {
                     iconPath1.equals("/image/previous.png")) &&
                     GameService.currentStep == 1)){
                 g2d.setColor(new Color(255, 255, 255, 129));
-                g2d.fillRoundRect(0,0,getWidth(),getHeight(),10,10);
+                g2d.fillRoundRect(2,2,getWidth()-2,getHeight()-6,10,10);
             }
             if(toolTip1 != null && toolTip2 != null) {
                 if(selected) setToolTipText(toolTip1);
@@ -149,7 +149,7 @@ public class BetterButton extends JButton {
                 iconPath1.equals("/image/previous.png")) &&
             GameService.currentStep == 1){
                 g2d.setColor(new Color(255, 255, 255, 189));
-                g2d.fillRoundRect(0,0,getWidth(),getHeight(),10,10);
+                g2d.fillRoundRect(2,2,getWidth()-2,getHeight()-6,10,10);
                 setToolTipText("当前已是第一步");
             }
         }

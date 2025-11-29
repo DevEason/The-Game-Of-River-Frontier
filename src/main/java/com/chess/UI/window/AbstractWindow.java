@@ -195,6 +195,23 @@ public abstract class AbstractWindow <R extends AbstractService> extends JFrame 
      * @param target 指定容器
      * @param name 组件的名称
      * @param component 待添加的组件
+     * @param location 组件绝对位置
+     * @param size 组件大小
+     * @param consumer 组件配置在这里写
+     */
+    protected <T extends Component> void addComponent(Container target, String name, T component, Point location, Dimension size, Consumer<T> consumer){
+        if(consumer != null)
+            consumer.accept(component);
+        this.componentMap.put(name, component);
+        component.setBounds(location.x,location.y,size.width,size.height);
+        target.add(component);
+    }
+
+    /**
+     * 此方法是对指定的容器执行上述操作，支持组件约束，用法相同。
+     * @param target 指定容器
+     * @param name 组件的名称
+     * @param component 待添加的组件
      * @param constraints 组件约束
      */
     protected <T extends Component> void addComponent(Container target, String name, T component, Object constraints){

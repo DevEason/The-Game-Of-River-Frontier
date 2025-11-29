@@ -21,30 +21,40 @@ public class Move implements Serializable
     @Serial
     private static final long serialVersionUID = 1L;
 
-    Piece[][] currentpieces;
+    public static Move NULL_MOVE = new Move(Piece.Null_Pieces,Place.NULL_PLACE,Place.NULL_PLACE);
+
+    Piece[][] currentPieces;
     Place from;
     Place to;
     boolean isEat;
+    Piece atePiece = Piece.Null_Piece;
 
     //构造方法：
     public Move(Piece[][] pieces, Place from, Place to)
     {
-        this.currentpieces = pieces;
+        this.currentPieces = pieces;
         this.from = from;
         this.to = to;
-        if (pieces[to.x][to.y] != null)
-        {
-            this.isEat = true;
-        } else
-        {
-            this.isEat = false;
+        if(from.x != Place.NULL_PLACE.x && from.y != Place.NULL_PLACE.y &&
+                to.x != Place.NULL_PLACE.x && to.y != Place.NULL_PLACE.y){
+            this.isEat = (pieces[to.x][to.y] != Piece.Null_Piece);
+        }
+        if(isEat){
+            this.atePiece = currentPieces[to.x][to.y];
         }
     }
 
     @Override
     public String toString()
     {
-        return currentpieces[from.x][from.y].name() + " " + from + " " + to;
+        if(from.x >= 0 && from.y >= 0){
+            if(isEat){
+                return currentPieces[from.x][from.y].name() + ": " + from + " -> " + to + "  eat " + atePiece.name();
+            }else{
+                return currentPieces[from.x][from.y].name() + ": " + from + " -> " + to;
+            }
+        }
+        return null;
     }
 
     /**
@@ -67,12 +77,14 @@ public class Move implements Serializable
     public static Piece[][] getNextPieces(Piece[][] currentPieces, Move move)
     {
         Piece[][] nextPieces = new Piece[9][10];
-        Piece piece = move.currentpieces[move.from.x][move.from.y];
+        for (int i = 0; i < 9; i++) {
+            System.arraycopy(currentPieces[i], 0, nextPieces[i], 0, 10);
+        }
+        Piece piece = move.currentPieces[move.from.x][move.from.y];
         Place from = move.from;
         Place to = move.to;
-        nextPieces = currentPieces;
         nextPieces[to.x][to.y] = piece;
-        nextPieces[from.x][from.y] = null;
+        nextPieces[from.x][from.y] = Piece.Null_Piece;
         return nextPieces;
     }
 

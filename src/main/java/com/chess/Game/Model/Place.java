@@ -52,4 +52,8 @@ public class Place implements Serializable {
         return "(" + x + "," + y + ")";
     }
 
+    public static Place copyPlace(Place place){
+        return new Place(place.x, place.y);
+    }
+
 }

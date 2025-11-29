@@ -12,7 +12,7 @@ import java.awt.*;
 //走子执行方法；
 //状态检查方法；
 //克隆方法；
-public class ChessBoard implements Cloneable {
+public class ChessBoard{
     /**
      * 棋盘X轴范围
      */

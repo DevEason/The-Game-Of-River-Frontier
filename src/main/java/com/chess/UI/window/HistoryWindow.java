@@ -1,6 +1,7 @@
 package com.chess.UI.window;
 
 import com.chess.Game.Data;
+import com.chess.Game.GameRecord.GameMode;
 import com.chess.UI.component.button.BetterButton;
 import com.chess.UI.component.otherComponents.universalContentPane;
 import com.chess.UI.service.HistoryService;
@@ -35,7 +36,7 @@ public class HistoryWindow extends AbstractWindow<HistoryService> {
             new BetterButton("测试查看历史"), "cell 0 0, grow",
             button -> button.addActionListener(_ -> {
                 this.hideWindow();
-                new GameWindow("测试查看历史",true,this).openWindow();;
+                new GameWindow(GameMode.seeHistory,this).openWindow();;
             })
         );
     }

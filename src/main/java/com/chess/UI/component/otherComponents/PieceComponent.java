@@ -1,5 +1,9 @@
 package com.chess.UI.component.otherComponents;
 
+import com.chess.Game.Data;
+import com.chess.Game.GameRecord.GameRecord;
+import com.chess.Game.GameRecord.Move;
+import com.chess.Game.GameRecord.State;
 import com.chess.Game.Model.*;
 import com.chess.UI.service.GameService;
 
@@ -70,27 +74,44 @@ public class PieceComponent extends JComponent {
                             selectedX = e.getX();
                             selectedY = e.getY();
                             getParent().setComponentZOrder(PieceComponent.this, 0);//置顶
-                            changePieceActivity(false);
+                            changePiecesActivityBySelected(false);
                             GameService.gameContentPaneListener.showValidPlace(PieceComponent.this.piece);
                         }else{
                             //如果左键确认落子
-                            Point nearestPoint = ChessBoard.getNearestGridPoint(new Point(pieceCenterX,pieceCenterY));
+                            //Point nearestPoint = ChessBoard.getNearestGridPoint(new Point(pieceCenterX,pieceCenterY));
                             Point nearestValidPoint = ChessBoard.convertPlaceToPoint(universalContentPane.nearestValidPlace);
-                            System.out.println("nearestPoint: " + ChessBoard.convertPointToPlace(nearestPoint));
-                            System.out.println("nearestValidPoint: " + ChessBoard.convertPointToPlace(nearestValidPoint));
+                            //System.out.println("nearestPoint: " + ChessBoard.convertPointToPlace(nearestPoint));
+                            //System.out.println("nearestValidPoint: " + ChessBoard.convertPointToPlace(nearestValidPoint));
                             //走子合法
                             if(universalContentPane.nearestValidPlace != Place.NULL_PLACE){
                                 System.out.println("valid");
                                 setLocation(nearestValidPoint.x - ChessBoard.PIECE_RADIUS,nearestValidPoint.y - ChessBoard.PIECE_RADIUS);
+                                //更新 换方
+                                Piece.updateCurrentPieces();
+                                changePiecesActivityByPart(piece.part);
                                 //更新位置参数
                                 pieceCenterX = nearestValidPoint.x;
                                 pieceCenterY = nearestValidPoint.y;
+                                Place previousPlace = Place.copyPlace(piece.currentPlace);
                                 piece.currentPlace = universalContentPane.nearestValidPlace;
                                 //吃子
                                 Piece p = Piece.currentPieces[piece.currentPlace.x][piece.currentPlace.y];
                                 if(p != Piece.Null_Piece) p.pieceComponent.goDie();
+                                //记录
+                                Piece[][] pieces = Piece.copyCurrentPieces();
+                                GameRecord gameRecord = Data.data.listOfGameRecord.get(GameService.currentGameIndex);
+                                gameRecord.listOfNewPieces.add(pieces);
+                                gameRecord.listOfMove.add(new Move
+                                        (pieces, previousPlace, Place.copyPlace(piece.currentPlace)));
+                                System.out.println("move: " + gameRecord.listOfMove.getLast() + "\n======");
+                                Piece.updateCurrentPieces();//更新时机必须在记录完Move之后
+                                State state = State.checkState(pieces, piece.part);
+                                gameRecord.listOfState.add(state);
+                                if(state == State.Black_Be_Checkmate || state == State.Red_Be_Checkmate){
+                                    System.out.println("GameOver");
+                                }
+                                gameRecord.listOfPart.add(Part.getOpposite(piece.part));
 
-                                Piece.updateCurrentPieces();
                                 //add listOfPieces
                                 //new move
                                 //add listOfMove
@@ -99,18 +120,19 @@ public class PieceComponent extends JComponent {
                                 //add listOfState
                                 //currentPart取反
                                 //add listOfPart
-                            }else{
+
+                            } else {
                                 //走子不合法
                                 //调用报告不合法原因的方法
                                 System.out.println("invalid");
-                                isSelected = false;
                                 Point p = ChessBoard.convertPlaceToPoint(piece.currentPlace);
                                 setLocation(p.x - ChessBoard.PIECE_RADIUS, p.y - ChessBoard.PIECE_RADIUS);
                                 repaint();
+                                changePiecesActivityBySelected(true);
+                                changePiecesActivityByPart(Part.getOpposite(piece.part));
                             }
                             GameService.gameContentPaneListener.stopShowing();
-                            changePieceActivity(true);
-                            System.out.println("currentPlace: " + piece.currentPlace);
+                            //System.out.println("currentPlace: " + piece.currentPlace + "\n======");
                         }
                     } else if(SwingUtilities.isRightMouseButton(e)){
                         //如果左键选中棋子以后想取消选中，可以直接右键，棋子会直接回到上次的位置
@@ -122,26 +144,38 @@ public class PieceComponent extends JComponent {
                         pieceCenterY = p.y;
                         setLocation(pieceCenterX - ChessBoard.PIECE_RADIUS, pieceCenterY - ChessBoard.PIECE_RADIUS);
                         GameService.gameContentPaneListener.stopShowing();
-                        changePieceActivity(true);
+                        changePiecesActivityBySelected(true);
+                        changePiecesActivityByPart(Part.getOpposite(piece.part));
                     }
                 }
 
             }
         });
 
-        //每个棋子都要在棋子通讯录注册(通过实现接口的方式来注册)
-        //控制其中一个棋子选中后其他棋子都无相应，从根本上杜绝一次移动多个棋子的行为
+        //每个棋子都要在接口注册，实现棋子之间的通信
         GameService.listeners.add(new GameService.PieceInnerListener() {
+            //控制其中一个棋子选中后其他棋子都无相应，从根本上杜绝一次移动多个棋子的行为
             @Override
-            public void toInActivate(PieceComponent source) {
-                if(source != PieceComponent.this) {
+            public void toInActivate(Piece source) {
+                if(piece != source) {
                     isActive = false;
                 }
             }
             @Override
-            public void toActivate(PieceComponent source) {
+            public void toActivate(Piece source) {
                 if(alive) {
                     isActive = true;
+                }
+            }
+            @Override
+            public void changeActivityByPart(Part part){
+                if(alive){
+                    if(part == piece.part){
+                        isHover = false;
+                        isActive = false;
+                    }else{
+                        isActive = true;
+                    }
                 }
             }
             @Override
@@ -154,7 +188,6 @@ public class PieceComponent extends JComponent {
             }
         });
     }
-
     public void changeColor(boolean green, boolean yellow){
         this.green = green; this.yellow = yellow;
         repaint();
@@ -163,14 +196,18 @@ public class PieceComponent extends JComponent {
         this.green = green;
         repaint();
     }
-    //每次结束游戏后调用，让棋子组件重生
-    public void rebornPiece(){
+    public void setActive(Boolean isActive){
+        this.isActive = isActive;
+    }
+    //每次结束游戏后调用，让棋子组件更新状态
+    public void refreshPiece(){
         alive = true;
         isActive = true;
         isSelected = false;
         deathBlackIndex = 0;
         deathRedIndex = 0;
-        refreshMouseMoveListener();
+        //该步骤会关闭所有32个棋子的线程，会花一点时间，为了不阻塞主线程，把它放到一个新线程中执行
+        new Thread(this::closeMouseLocationMonitor).start();
     }
     //被吃以后，棋子组件死亡，进入墓碑模式
     public void goDie(){
@@ -180,36 +217,35 @@ public class PieceComponent extends JComponent {
         //把棋子移动到墓碑位置
         if(piece.part == Part.Red){
             if(piece.role == Role.Boss){
-                setLocation(ChessBoard.redTomb[15]);
+                movePiece(getLocation(),ChessBoard.redTomb[15]);
             }else{
-                setLocation(ChessBoard.redTomb[deathRedIndex]);
+                movePiece(getLocation(),ChessBoard.redTomb[deathRedIndex]);
             }
             deathRedIndex++;
         }else{
             if(piece.role == Role.Boss){
-                setLocation(ChessBoard.blackTomb[15]);
+                movePiece(getLocation(),ChessBoard.blackTomb[15]);
             }else{
-                setLocation(ChessBoard.blackTomb[deathBlackIndex]);
+                movePiece(getLocation(),ChessBoard.blackTomb[deathBlackIndex]);
             }
             deathBlackIndex++;
         }
     }
 
-    public void refreshMouseMoveListener(){
+    public void closeMouseLocationMonitor(){
         running = false;
         if(thread != null && thread.isAlive()){
             try{
                 thread.join();
-                System.out.println(piece.ordinal() + "  " + piece.name + "  successfully close thread");
+                //System.out.println(piece.ordinal() + "  " + piece.name + "  successfully close thread");
             }catch(InterruptedException e){
                 System.out.println(piece.name + " fail to close thread.  Error: \n" + e.getMessage());
             }
         }else{
             System.out.println(piece.name + "  thread == null or !thread.isAlive()");
         }
-        addMouseMoveListener(parent);
     }
-    public void addMouseMoveListener(Container parent){
+    public void addMouseLocationMonitor(Container parent){
         running = true;
         this.parent = parent;
         thread = new Thread(() -> {
@@ -239,13 +275,18 @@ public class PieceComponent extends JComponent {
 
     //棋子之间的通信
     //设置棋子响应/不响应
-    private void changePieceActivity(boolean toActivate) {
+    private void changePiecesActivityBySelected(boolean toActivate) {
         for (GameService.PieceInnerListener listener : GameService.listeners) {
             if(toActivate){
-                listener.toActivate(PieceComponent.this);
+                listener.toActivate(piece);
             }else{
-                listener.toInActivate(PieceComponent.this);
+                listener.toInActivate(piece);
             }
+        }
+    }
+    private void changePiecesActivityByPart(Part part){
+        for (GameService.PieceInnerListener listener : GameService.listeners) {
+            listener.changeActivityByPart(part);
         }
     }
     public static void notifyEmptyColor(){
@@ -259,6 +300,23 @@ public class PieceComponent extends JComponent {
         }
     }
 
+    private void movePiece(Point start, Point end){
+        int steps = 30;
+        final int[] count = {0};
+        Timer timer = new Timer(5, null);
+        timer.addActionListener(_ ->{
+            double t = (double) count[0] / steps;
+            int newX = (int) (start.x + t * (end.x - start.x));
+            int newY = (int) (start.y + t * (end.y - start.y));
+            setLocation(newX, newY);
+            count[0]++;
+            if (count[0] > steps) {
+                setLocation(end);
+                timer.stop();
+            }
+        });
+        timer.start();
+    }
 
     //设置碰撞箱为圆形（默认是矩形）
     @Override

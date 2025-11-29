@@ -1,7 +1,9 @@
 package com.chess.Game.GameRecord;
 
+import com.chess.Game.Data;
 import com.chess.Game.Model.Part;
 import com.chess.Game.Model.Piece;
+import com.chess.UI.service.GameService;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -27,7 +29,6 @@ public class GameRecord implements Serializable
     public LocalDateTime startTime;
     public GameTimeOfTwoSides gameTimeOfTwoSides;
     public GameMode gameMode;
-    public ArrayList<Object> currentState;
     public int aiDepth;
 
     public List<Move> listOfMove;
@@ -35,19 +36,19 @@ public class GameRecord implements Serializable
     public List<Part> listOfPart;
     public List<State> listOfState;
 
-    public GameRecord(LocalDateTime startTime, GameTimeOfTwoSides gameTimeOfTwoSides, GameMode gameMode, ArrayList<Object> currentState, int aiDepth) {
+    public GameRecord(LocalDateTime startTime, GameTimeOfTwoSides gameTimeOfTwoSides, GameMode gameMode, int aiDepth) {
         this.startTime = startTime;
         this.gameTimeOfTwoSides = gameTimeOfTwoSides;
         this.gameMode = gameMode;
-        this.currentState = currentState;
         this.aiDepth = aiDepth;
 
         this.listOfMove = new ArrayList<>();
         this.listOfNewPieces = new ArrayList<>();
         this.listOfPart = new ArrayList<>();
-        this.currentState = new ArrayList<>();
+        this.listOfState = new ArrayList<>();
     }
 
+    //功能较小，可以弃用
     /**
      * 添加一次走子行为
      * @param currentPieces
@@ -62,5 +63,31 @@ public class GameRecord implements Serializable
     /**
      * 判断
      */
+
+
+    @Override
+    public String toString(){
+        GameRecord gameRecord = Data.data.listOfGameRecord.get(GameService.currentGameIndex);
+        return String.format(
+                "currentGameIndex: %d\n" +
+                "totalGameNumbers: %d\n" +
+                "startTime: %s\n" +
+                "GameMode: %s\n" +
+                "aiDepth: %d\n" +
+                "listOfMove: %s\n" +
+                "listOfPart: %s\n" +
+                "listOfState: %s \n" +
+                "listOfNewPieces: %s\n",
+                GameService.currentGameIndex,
+                Data.data.listOfGameRecord.size(),
+                gameRecord.startTime,
+                gameRecord.gameMode,
+                gameRecord.aiDepth,
+                gameRecord.listOfMove,
+                gameRecord.listOfPart,
+                gameRecord.listOfState,
+                gameRecord.listOfNewPieces
+                );
+    }
 
 }

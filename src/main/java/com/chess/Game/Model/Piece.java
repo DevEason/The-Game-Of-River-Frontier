@@ -80,6 +80,15 @@ public enum Piece {
         initPieces();
     }
 
+    public static final Piece[][] Null_Pieces = new Piece[9][10];
+    static{
+        for (int i = 0; i < 9; i++) {
+            for (int j = 0; j < 10; j++) {
+                Null_Pieces[i][j] = Null_Piece;
+            }
+        }
+    }
+
     Piece(Part part, String name, Role role, Value value, Place defaultPlace){
         this.part = part;
         this.name = name;
@@ -117,5 +126,17 @@ public enum Piece {
                 piece.currentPlace = piece.defaultPlace;
             }
         }
+    }
+
+    public static Piece[][] copyCurrentPieces() {
+        Piece[][] copy = new Piece[9][10];
+        for (int i = 0; i < 9; i++) {
+            System.arraycopy(currentPieces[i], 0, copy[i], 0, 10);
+        }
+        return copy;
+    }
+
+    public String toString(){
+        return part.toString()+name;
     }
 }

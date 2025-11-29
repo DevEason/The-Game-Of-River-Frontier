@@ -11,17 +11,17 @@ import java.util.List;
 import static com.chess.Game.GameRecord.Move.getNextPieces;
 
 /**
- * {@code Result}枚举类合并到了{@code CurrentState}里面
- * 查看历史记录的时候，只需访问{@code CurrentState}就可以了
+ * {@code Result}枚举类合并到了{@code State}里面
+ * 查看历史记录的时候，只需访问{@code State}就可以了
  * 存储于{@code GameRecord}中
  * @author LWAN
  */
 public enum State
 {
-    Red_Be_Checked,
-    Red_Be_Checkmate,
-    Red_Be_Stalemate,
-    Red_To_Continue,
+    Red_Be_Checked,     //被将军
+    Red_Be_Checkmate,   //被将死
+    Red_Be_Stalemate,   //困毙
+    Red_To_Continue,    //可正常走子
     Black_Be_Checked,
     Black_Be_Checkmate,
     Black_Be_Stalemate,
