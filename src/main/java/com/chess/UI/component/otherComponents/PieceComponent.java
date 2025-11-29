@@ -84,7 +84,7 @@ public class PieceComponent extends JComponent {
                             //System.out.println("nearestValidPoint: " + ChessBoard.convertPointToPlace(nearestValidPoint));
                             //走子合法
                             if(universalContentPane.nearestValidPlace != Place.NULL_PLACE){
-                                System.out.println("valid");
+                                //System.out.println("valid");
                                 setLocation(nearestValidPoint.x - ChessBoard.PIECE_RADIUS,nearestValidPoint.y - ChessBoard.PIECE_RADIUS);
                                 //更新 换方
                                 Piece.updateCurrentPieces();
@@ -103,17 +103,14 @@ public class PieceComponent extends JComponent {
                                 gameRecord.listOfNewPieces.add(pieces);
                                 gameRecord.listOfMove.add(new Move
                                         (pieces, previousPlace, Place.copyPlace(piece.currentPlace)));
-                                System.out.println("move: " + gameRecord.listOfMove.getLast() + "\n======");
+                                System.out.println("move: " + gameRecord.listOfMove.getLast());
                                 Piece.updateCurrentPieces();//更新时机必须在记录完Move之后
                                 State state = State.checkState(pieces, piece.part);
                                 gameRecord.listOfState.add(state);
-                                if(state == State.Black_Be_Checkmate || state == State.Red_Be_Checkmate){
-                                    System.out.println("GameOver");
-                                }
+                                System.out.println(state + "\n======");
                                 gameRecord.listOfPart.add(Part.getOpposite(piece.part));
 
                                 //add listOfPieces
-                                //new move
                                 //add listOfMove
                                 //checkState
                                 //if（）gameOver

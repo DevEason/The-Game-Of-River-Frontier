@@ -107,20 +107,20 @@ public enum State
 
     /**
      * 判断当前棋局状态
-     * @param currentpieces 棋盘棋子情况
+     * @param currentPieces 棋盘棋子情况
      * @param previousPart 上一次落子的方
      * @return 当前棋局状态
      */
-    public static State checkState(Piece[][] currentpieces, Part previousPart)
+    public static State checkState(Piece[][] currentPieces, Part previousPart)
     {
-        List<Piece[][]> allPossibleNextPieces = getAllPossibleNextPieces(currentpieces, previousPart);
+        List<Piece[][]> allPossibleNextPieces = getAllPossibleNextPieces(currentPieces, previousPart);
 
         //红方走一步之后
         if (previousPart == Part.Red)
         {
             //黑方是否被将军
-            Place currentblackBossPlace = getBossPlace(currentpieces, Part.Black);
-            if (!isSafe(currentpieces, Part.Red, currentblackBossPlace))
+            Place currentblackBossPlace = getBossPlace(currentPieces, Part.Black);
+            if (!isSafe(currentPieces, Part.Red, currentblackBossPlace))
             {
                 //黑方是否被将死
                 for (int i = 0; i < allPossibleNextPieces.size(); i++)
@@ -151,8 +151,8 @@ public enum State
         else
         {
             //红方是否被将军
-            Place currentRedBossPlace = getBossPlace(currentpieces, Part.Red);
-            if (!isSafe(currentpieces, Part.Black, currentRedBossPlace))
+            Place currentRedBossPlace = getBossPlace(currentPieces, Part.Red);
+            if (!isSafe(currentPieces, Part.Black, currentRedBossPlace))
             {
                 //红方是否被将死
                 for (int i = 0; i < allPossibleNextPieces.size(); i++)
