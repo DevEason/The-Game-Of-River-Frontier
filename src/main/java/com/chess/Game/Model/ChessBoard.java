@@ -70,6 +70,7 @@ public class ChessBoard implements Cloneable {
      * 根据所属Place位置得到棋子中心相应坐标
      */
     public static Point convertPlaceToPoint(Place place) {
+        if(place == null || place.x == Place.NULL_PLACE.x) return NULL_POINT;
         return new Point(X_ORIGIN + place.x * GRID_WIDTH,
                 Y_ORIGIN + place.y * GRID_HEIGHT);
     }

@@ -1,12 +1,44 @@
 package com.chess.UI.service;
 
 import com.chess.Game.Model.Piece;
+import com.chess.UI.component.otherComponents.PieceComponent;
+
+import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
 
 public class GameService extends AbstractService{
     public boolean isOver = true;
     public boolean isStop = true;
     public boolean display = false;
     public static int currentStep = 1;
+
+    //棋子初始化方法
+    public void initPieces(Consumer<Piece> consumer){
+        Piece.initPieces();
+        for(Piece piece : Piece.pieceList){
+            consumer.accept(piece);
+        }
+    }
+
+    //所有棋子之间的通信
+    public interface PieceInnerListener{
+        void toInActivate(PieceComponent source);
+        void toActivate(PieceComponent source);
+        void emptyColor();
+        void emptyGreen();
+    }
+    public static List<PieceInnerListener> listeners = new ArrayList<>();
+
+    //棋子与ContentPane的通信[单向：棋子 → ContentPane]
+    public interface PieceOuterListener{
+        void showValidPlace(Piece source);
+        void showNearestValidPlace(Piece source, Point point);
+        void stopShowing();
+    }
+    public static PieceOuterListener gameContentPaneListener;
+
 
     //下面这些全都是关于棋局回放的方法
     public void displayOrPause(){

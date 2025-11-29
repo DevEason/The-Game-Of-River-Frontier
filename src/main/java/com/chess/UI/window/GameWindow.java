@@ -2,8 +2,6 @@ package com.chess.UI.window;
 
 import com.chess.Game.Data;
 import com.chess.Game.Model.Piece;
-import com.chess.Game.Model.Place;
-import com.chess.UI.component.otherComponents.PieceComponent;
 import com.chess.UI.component.otherComponents.universalContentPane;
 import com.chess.UI.component.panel.DisplayPanel;
 import com.chess.UI.service.GameService;
@@ -11,8 +9,6 @@ import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
 import java.awt.*;
-import java.util.ArrayList;
-import java.util.List;
 
 import static com.chess.UI.window.HistoryWindow.getHistoryWindow;
 
@@ -34,6 +30,9 @@ public class GameWindow extends AbstractWindow<GameService> {
                     if (result == JOptionPane.YES_OPTION) {parent.openWindow();}
                 }else {
                     parent.openWindow();
+                    service.initPieces(piece -> {
+                        piece.pieceComponent.rebornPiece();
+                    });
                 }
             }
         });
@@ -52,30 +51,15 @@ public class GameWindow extends AbstractWindow<GameService> {
         }else{
             setLayout(null);
             //否则就是新游戏，直接初始化棋子位置
-            for(Piece piece : Piece.pieceList){
-                if(piece != Piece.NULL_Piece){
+            service.initPieces(piece ->{
+                if(piece != Piece.Null_Piece){
                     addPiece(this,piece);
                     piece.pieceComponent.setMouseMoveListener(GameWindow.this);
                 }
-            }
+            });
         }
 
 
     }
-
-    //所有棋子之间的通信
-    public interface PieceInnerListener{
-        void toInActivate(PieceComponent source);
-        void toActivate(PieceComponent source);
-    }
-    public static List<PieceInnerListener> listeners = new ArrayList<>();
-
-    //棋子与ContentPane的通信[单向：棋子 → ContentPane]
-    public interface PieceOuterListener{
-        void showValidPlace(Piece source);
-        void showNearestValidPlace(Piece source, Point point);
-        void stopShowing();
-    }
-    public static PieceOuterListener gameContentPaneListener;
 
 }

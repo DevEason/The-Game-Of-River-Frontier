@@ -5,6 +5,7 @@ import com.chess.Game.Model.ChessBoard;
 import com.chess.Game.Model.Piece;
 import com.chess.Game.Model.Place;
 import com.chess.Game.Model.Rule;
+import com.chess.UI.service.GameService;
 import com.chess.UI.window.GameWindow;
 
 import javax.swing.*;
@@ -77,15 +78,21 @@ public class universalContentPane extends JPanel {
         }
         this.forGame = forGame;
         if(forGame){
-            Piece.initPieces();
-            GameWindow.gameContentPaneListener = new GameWindow.PieceOuterListener() {
+            GameService.gameContentPaneListener = new GameService.PieceOuterListener() {
                 @Override
                 public void showValidPlace(Piece source) {
                     validPlaces = source.role.rule.findAllValidPlace(Piece.currentPieces,source.part,source.currentPlace);
                     System.out.println("validPlaces: " + validPlaces);
                     repaint();
+                    if(validPlaces != null){
+                        for(Place p : validPlaces){
+                            Piece piece = Piece.currentPieces[p.x][p.y];
+                            if(piece != Piece.Null_Piece){
+                                piece.pieceComponent.changeColor(false,true);
+                            }
+                        }
+                    }
                 }
-
                 @Override
                 public void showNearestValidPlace(Piece source, Point point) {
                     Place nearestPlace = ChessBoard.convertPointToPlace(ChessBoard.getNearestGridPoint(point));
@@ -95,13 +102,23 @@ public class universalContentPane extends JPanel {
                     }else{
                         nearestValidPlace = Place.NULL_PLACE;
                     }
+                    if(nearestValidPlace != Place.NULL_PLACE){
+                        Piece piece = Piece.currentPieces[nearestValidPlace.x][nearestValidPlace.y];
+                        if(piece != Piece.Null_Piece){
+                            piece.pieceComponent.changeColor(true);
+                        }else{
+                            PieceComponent.notifyEmptyGreen();
+                        }
+                    }else{
+                        PieceComponent.notifyEmptyGreen();
+                    }
                 }
-
                 @Override
                 public void stopShowing(){
                     validPlaces = null;
                     nearestValidPlace = Place.NULL_PLACE;
                     repaint();
+                    PieceComponent.notifyEmptyColor();
                 }
             };
         }
