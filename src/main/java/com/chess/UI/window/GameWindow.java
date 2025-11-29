@@ -17,7 +17,7 @@ public class GameWindow extends AbstractWindow<GameService> {
     AbstractWindow<?> parent;
 
     public GameWindow(String title, Boolean seeHistory, AbstractWindow<?> parent) {
-        super(title, new Dimension(1200,837), false, GameService.class);
+        super(title, new Dimension(1300,837), false, GameService.class);
         this.seeHistory = seeHistory;
         this.parent = parent;
         setCloseAction(_ -> {
@@ -43,7 +43,7 @@ public class GameWindow extends AbstractWindow<GameService> {
     protected void initWindowContent() {
         getContentPane().removeAll();
         setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
-                null,null,0,0,1200,837,0,1,true));
+                null,null,0,0,1300,837,0,1,true));
         setLayout(new MigLayout("insets 0","1000[200]","[200]"));
         if(seeHistory){
             addComponent(this,"gameWindow.panel.displayPanel",
@@ -54,7 +54,7 @@ public class GameWindow extends AbstractWindow<GameService> {
             service.initPieces(piece ->{
                 if(piece != Piece.Null_Piece){
                     addPiece(this,piece);
-                    piece.pieceComponent.setMouseMoveListener(GameWindow.this);
+                    piece.pieceComponent.addMouseMoveListener(GameWindow.this);
                 }
             });
         }

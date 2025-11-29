@@ -1,9 +1,6 @@
 package com.chess.UI.component.otherComponents;
 
-import com.chess.Game.Model.ChessBoard;
-import com.chess.Game.Model.Part;
-import com.chess.Game.Model.Piece;
-import com.chess.Game.Model.Place;
+import com.chess.Game.Model.*;
 import com.chess.UI.service.GameService;
 
 import javax.swing.*;
@@ -16,7 +13,7 @@ import java.awt.geom.Ellipse2D;
  * 棋子组件
  */
 public class PieceComponent extends JComponent {
-    Piece piece;
+    private final Piece piece;
 
     //视觉参数
     private boolean isHover = false;
@@ -32,14 +29,18 @@ public class PieceComponent extends JComponent {
     private int pieceCenterX = 0;
     private int pieceCenterY = 0;
     //父容器（GameWindow）
-    Container parent;
+    private Container parent;
+    //线程
+    private Thread thread;
+    private volatile boolean running;
+    //被吃的棋子队列
+    private static int deathRedIndex = 0;
+    private static int deathBlackIndex = 0;
 
     //绘图参数
-    private final int actualRadius = ChessBoard.PIECE_DIAMETER / 2;         //真实半径
-    private final int displayedDiameter = ChessBoard.PIECE_DIAMETER - 8;    //绘图直径
-    private final int x = (ChessBoard.PIECE_DIAMETER - displayedDiameter) / 2;  //绘图起点x
-    private final int y = (ChessBoard.PIECE_DIAMETER - displayedDiameter) / 2;  //绘图起点y
-    private final Ellipse2D boundary = new Ellipse2D.Double(x,y, displayedDiameter, displayedDiameter);//碰撞箱
+    private final int x = (ChessBoard.PIECE_DIAMETER - ChessBoard.displayedDiameter) / 2;  //绘图起点x
+    private final int y = (ChessBoard.PIECE_DIAMETER - ChessBoard.displayedDiameter) / 2;  //绘图起点y
+    private final Ellipse2D boundary = new Ellipse2D.Double(x,y, ChessBoard.displayedDiameter, ChessBoard.displayedDiameter);//碰撞箱
 
     public PieceComponent(Piece piece){
         this.piece = piece;
@@ -80,7 +81,7 @@ public class PieceComponent extends JComponent {
                             //走子合法
                             if(universalContentPane.nearestValidPlace != Place.NULL_PLACE){
                                 System.out.println("valid");
-                                setLocation(nearestValidPoint.x - actualRadius,nearestValidPoint.y - actualRadius);
+                                setLocation(nearestValidPoint.x - ChessBoard.PIECE_RADIUS,nearestValidPoint.y - ChessBoard.PIECE_RADIUS);
                                 //更新位置参数
                                 pieceCenterX = nearestValidPoint.x;
                                 pieceCenterY = nearestValidPoint.y;
@@ -166,30 +167,52 @@ public class PieceComponent extends JComponent {
     public void rebornPiece(){
         alive = true;
         isActive = true;
+        isSelected = false;
+        deathBlackIndex = 0;
+        deathRedIndex = 0;
         refreshMouseMoveListener();
     }
     //被吃以后，棋子组件死亡，进入墓碑模式
     public void goDie(){
-        alive = false;
-        isActive = false;
-        running = false;
-        piece.currentPlace = Place.NULL_PLACE;
+        alive = false;//死亡
+        isActive = false;//失活
+        piece.currentPlace = Place.NULL_PLACE;//位置记为空
+        //把棋子移动到墓碑位置
         if(piece.part == Part.Red){
-            setLocation(20,10);
+            if(piece.role == Role.Boss){
+                setLocation(ChessBoard.redTomb[15]);
+            }else{
+                setLocation(ChessBoard.redTomb[deathRedIndex]);
+            }
+            deathRedIndex++;
         }else{
-            setLocation(20,700);
+            if(piece.role == Role.Boss){
+                setLocation(ChessBoard.blackTomb[15]);
+            }else{
+                setLocation(ChessBoard.blackTomb[deathBlackIndex]);
+            }
+            deathBlackIndex++;
         }
     }
 
-    private volatile boolean running;
     public void refreshMouseMoveListener(){
         running = false;
-        setMouseMoveListener(parent);
+        if(thread != null && thread.isAlive()){
+            try{
+                thread.join();
+                System.out.println(piece.ordinal() + "  " + piece.name + "  successfully close thread");
+            }catch(InterruptedException e){
+                System.out.println(piece.name + " fail to close thread.  Error: \n" + e.getMessage());
+            }
+        }else{
+            System.out.println(piece.name + "  thread == null or !thread.isAlive()");
+        }
+        addMouseMoveListener(parent);
     }
-    public void setMouseMoveListener(Container parent){
+    public void addMouseMoveListener(Container parent){
         running = true;
         this.parent = parent;
-        new Thread(() -> {
+        thread = new Thread(() -> {
             while(running){
                 if(isActive && isSelected){
                     //实现棋子跟随
@@ -197,9 +220,9 @@ public class PieceComponent extends JComponent {
                     Point p = info.getLocation();//获取光标在屏幕上的位置
                     SwingUtilities.convertPointFromScreen(p, parent);//获取光标在棋盘中的位置
                     //更新棋子位置参数
-                    pieceCenterX = p.x - parent.getInsets().left - selectedX + actualRadius;
-                    pieceCenterY = p.y - parent.getInsets().top - selectedY + actualRadius;
-                    setLocation(pieceCenterX - actualRadius, pieceCenterY - actualRadius);//棋子实时跟随
+                    pieceCenterX = p.x - parent.getInsets().left - selectedX + ChessBoard.PIECE_RADIUS;
+                    pieceCenterY = p.y - parent.getInsets().top - selectedY + ChessBoard.PIECE_RADIUS;
+                    setLocation(pieceCenterX - ChessBoard.PIECE_RADIUS, pieceCenterY - ChessBoard.PIECE_RADIUS);//棋子实时跟随
                     //实时更新最近合法点为绿色高亮
                     GameService.gameContentPaneListener.showNearestValidPlace(this.piece,new Point(pieceCenterX,pieceCenterY));
                 }
@@ -210,7 +233,8 @@ public class PieceComponent extends JComponent {
                     throw new RuntimeException(e);
                 }
             }
-        }).start();
+        });
+        thread.start();
     }
 
     //棋子之间的通信
@@ -260,8 +284,8 @@ public class PieceComponent extends JComponent {
 
         // 1. 使用径向渐变模拟立体感
         float cx = getWidth() / 2f;
-        float cy = y + displayedDiameter * 0.35f; // 高光偏上
-        float radius = displayedDiameter / 2f;
+        float cy = y + ChessBoard.displayedDiameter * 0.35f; // 高光偏上
+        float radius = ChessBoard.displayedDiameter / 2f;
         RadialGradientPaint bodyPaint = new RadialGradientPaint(
             new Point((int) cx, (int) cy),
             radius,
@@ -269,33 +293,33 @@ public class PieceComponent extends JComponent {
             new Color[]{ highlight, baseColor, edgeDark }
         );
         g2d.setPaint(bodyPaint);
-        g2d.fillOval(x, y, displayedDiameter, displayedDiameter);
+        g2d.fillOval(x, y, ChessBoard.displayedDiameter, ChessBoard.displayedDiameter);
 
         // 2. 外圈描边（深色木纹边）
         g2d.setStroke(new BasicStroke(3f));
         g2d.setColor(new Color(140, 110, 80));
-        g2d.drawOval(x, y, displayedDiameter, displayedDiameter);
+        g2d.drawOval(x, y, ChessBoard.displayedDiameter, ChessBoard.displayedDiameter);
 
         // 3. 内圈描边（稍细一点，增加层次）
         int innerMargin = 6;
         g2d.setStroke(new BasicStroke(2f));
         g2d.drawOval(x + innerMargin, y + innerMargin,
-                displayedDiameter - innerMargin * 2, displayedDiameter - innerMargin * 2);
+                ChessBoard.displayedDiameter - innerMargin * 2, ChessBoard.displayedDiameter - innerMargin * 2);
 
         // 4. 上方高光弧（玻璃质感）
         Shape oldClip = g2d.getClip();
-        g2d.setClip(new java.awt.geom.Ellipse2D.Double(x, y, displayedDiameter, displayedDiameter));
+        g2d.setClip(new java.awt.geom.Ellipse2D.Double(x, y, ChessBoard.displayedDiameter, ChessBoard.displayedDiameter));
         g2d.setPaint(new GradientPaint(
                 x, y, new Color(255, 255, 255, 160),
-                x, y + displayedDiameter / 2f, new Color(255, 255, 255, 0)
+                x, y + ChessBoard.displayedDiameter / 2f, new Color(255, 255, 255, 0)
         ));
-        int highlightHeight = (int) (displayedDiameter * 0.55);
-        g2d.fillOval(x + displayedDiameter / 8, y,
-                (int) (displayedDiameter * 0.75), highlightHeight);
+        int highlightHeight = (int) (ChessBoard.displayedDiameter * 0.55);
+        g2d.fillOval(x + ChessBoard.displayedDiameter / 8, y,
+                (int) (ChessBoard.displayedDiameter * 0.75), highlightHeight);
         g2d.setClip(oldClip);
 
         // 5. 文字
-        Font font = getFont().deriveFont(Font.BOLD, displayedDiameter * 0.6f);
+        Font font = getFont().deriveFont(Font.BOLD, ChessBoard.displayedDiameter * 0.6f);
         g2d.setFont(font);
         FontMetrics fm = g2d.getFontMetrics();
         int textWidth = fm.stringWidth(piece.name);
@@ -315,17 +339,17 @@ public class PieceComponent extends JComponent {
         // 6.悬停和选中时高光
         if(isHover || isSelected){
             g2d.setColor(new Color(255, 255, 255, 98));
-            g2d.fillOval(x,y, displayedDiameter, displayedDiameter);
+            g2d.fillOval(x,y, ChessBoard.displayedDiameter, ChessBoard.displayedDiameter);
         }
 
         //在其他棋子的合法落子点显示黄色，在其他棋子的最近合法落子点显示绿色
         if(!green && yellow){
             g2d.setColor(new Color(255, 251, 134, 184));
-            g2d.fillOval(x,y,displayedDiameter,displayedDiameter);
+            g2d.fillOval(x,y,ChessBoard.displayedDiameter,ChessBoard.displayedDiameter);
         }
         if(green){
             g2d.setColor(new Color(180, 255, 149, 184));
-            g2d.fillOval(x,y,displayedDiameter,displayedDiameter);
+            g2d.fillOval(x,y,ChessBoard.displayedDiameter,ChessBoard.displayedDiameter);
         }
 
     }

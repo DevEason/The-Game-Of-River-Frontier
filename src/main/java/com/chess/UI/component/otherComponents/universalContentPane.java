@@ -139,14 +139,14 @@ public class universalContentPane extends JPanel {
             for (int y = 0; y < height; y += stripeHeight) {
                 g2d.setColor(colorList.get(index++));
                 if(forGame){
-                    g2d.fillRect(0, y, 200, stripeHeight);
-                    g2d.fillRect(1000, y, 200, stripeHeight);
+                    g2d.fillRect(0, y, 250, stripeHeight);
+                    g2d.fillRect(1050, y, 250, stripeHeight);
                 }else{
                     g2d.fillRect(0, y, width, stripeHeight);
                 }
             }
             //画棋盘
-            if(forGame) g2d.drawImage(chessBoard,200,0,this);
+            if(forGame) g2d.drawImage(chessBoard,250,0,this);
         }else if(skin == Data.AccountInfo.Skin.Grid_Background){
             // 画背景：从上到下颜色渐变
             GradientPaint gp = new GradientPaint(

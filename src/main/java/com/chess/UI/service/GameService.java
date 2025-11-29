@@ -18,27 +18,26 @@ public class GameService extends AbstractService{
     public void initPieces(Consumer<Piece> consumer){
         Piece.initPieces();
         for(Piece piece : Piece.pieceList){
-            consumer.accept(piece);
+            if(piece != Piece.Null_Piece) consumer.accept(piece);
         }
     }
 
     //所有棋子之间的通信
+    public static List<PieceInnerListener> listeners = new ArrayList<>();
     public interface PieceInnerListener{
         void toInActivate(PieceComponent source);
         void toActivate(PieceComponent source);
         void emptyColor();
         void emptyGreen();
     }
-    public static List<PieceInnerListener> listeners = new ArrayList<>();
 
     //棋子与ContentPane的通信[单向：棋子 → ContentPane]
+    public static PieceOuterListener gameContentPaneListener;
     public interface PieceOuterListener{
         void showValidPlace(Piece source);
         void showNearestValidPlace(Piece source, Point point);
         void stopShowing();
     }
-    public static PieceOuterListener gameContentPaneListener;
-
 
     //下面这些全都是关于棋局回放的方法
     public void displayOrPause(){
