@@ -86,8 +86,7 @@ public class PieceComponent extends JComponent {
                             if(universalContentPane.nearestValidPlace != Place.NULL_PLACE){
                                 //System.out.println("valid");
                                 setLocation(nearestValidPoint.x - ChessBoard.PIECE_RADIUS,nearestValidPoint.y - ChessBoard.PIECE_RADIUS);
-                                //更新 换方
-                                Piece.updateCurrentPieces();
+                                //换方
                                 changePiecesActivityByPart(piece.part);
                                 //更新位置参数
                                 pieceCenterX = nearestValidPoint.x;
@@ -100,15 +99,18 @@ public class PieceComponent extends JComponent {
                                 //记录
                                 Piece[][] pieces = Piece.copyCurrentPieces();
                                 GameRecord gameRecord = Data.data.listOfGameRecord.get(GameService.currentGameIndex);
-                                gameRecord.listOfNewPieces.add(pieces);
-                                gameRecord.listOfMove.add(new Move
-                                        (pieces, previousPlace, Place.copyPlace(piece.currentPlace)));
-                                System.out.println("move: " + gameRecord.listOfMove.getLast());
-                                Piece.updateCurrentPieces();//更新时机必须在记录完Move之后
-                                State state = State.checkState(pieces, piece.part);
-                                gameRecord.listOfState.add(state);
-                                System.out.println(state + "\n======");
-                                gameRecord.listOfPart.add(Part.getOpposite(piece.part));
+                                    gameRecord.listOfMove.add(new Move
+                                            (pieces, previousPlace, Place.copyPlace(piece.currentPlace))); //记录当前Move
+                                    System.out.println("move: " + gameRecord.listOfMove.getLast());
+                                    Piece.updateCurrentPieces();//当前棋盘更新时机必须在记录完Move之后
+
+                                    gameRecord.listOfNewPieces.add(Piece.copyCurrentPieces()); //记录当前Move之后的棋盘
+
+                                    State state = State.checkState(pieces, piece.part);
+                                    gameRecord.listOfState.add(state); //记录当前Move之后的棋局状态
+                                    System.out.println(state + "\n======");
+
+                                    gameRecord.listOfPart.add(Part.getOpposite(piece.part)); //记录下一步走子方
 
                                 //add listOfPieces
                                 //add listOfMove
@@ -236,10 +238,11 @@ public class PieceComponent extends JComponent {
                 thread.join();
                 //System.out.println(piece.ordinal() + "  " + piece.name + "  successfully close thread");
             }catch(InterruptedException e){
-                System.out.println(piece.name + " fail to close thread.  Error: \n" + e.getMessage());
+                System.out.println(piece.name() + " fail to close thread.  Error: \n" + e.getMessage());
             }
         }else{
-            System.out.println(piece.name + "  thread == null or !thread.isAlive()");
+            if(thread != null)
+                System.out.println(piece.name() + "  thread == null");
         }
     }
     public void addMouseLocationMonitor(Container parent){

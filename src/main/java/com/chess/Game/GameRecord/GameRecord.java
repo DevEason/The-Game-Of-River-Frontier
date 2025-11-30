@@ -82,7 +82,7 @@ public class GameRecord implements Serializable
                 "listOfMove: %s\n" +
                 "listOfPart: %s\n" +
                 "listOfState: %s \n" +
-                "listOfNewPieces: %s\n",
+                "listOfNewPieces: \n%s\n",
                 gameRecord.gameName,
                 gameRecord.gameID,
                 Data.data.listOfGameRecord.size(),
@@ -92,8 +92,24 @@ public class GameRecord implements Serializable
                 gameRecord.listOfMove,
                 gameRecord.listOfPart,
                 gameRecord.listOfState,
-                gameRecord.listOfNewPieces
+                gameRecord.listOfNewPieces == null ? "[]" : listOfNewPiecesToString(gameRecord.listOfNewPieces)
                 );
+    }
+
+    public String listOfNewPiecesToString(List<Piece[][]> pieces) {
+        StringBuilder sb = new StringBuilder();
+        int index = 0;
+        for (Piece[][] board : pieces) {
+            sb.append("Step ").append(index++).append(":\n");
+            for (Piece[] row : board) {
+                for (Piece piece : row) {
+                    sb.append(String.format("%-16s", piece == Piece.Null_Piece ? "____" : piece.name()));
+                }
+                sb.append("\n");
+            }
+            sb.append("\n");
+        }
+        return sb.toString();
     }
 
 }

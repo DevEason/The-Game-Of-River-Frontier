@@ -17,6 +17,7 @@ import static com.chess.UI.window.EntryWindow.getEntryWindow;
 
 public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
     private final String title;
+    private String nameToRegisterOrLogin = null;
     private final AbstractWindow<?> parent;
     private final int dialogHeight;
 
@@ -28,6 +29,22 @@ public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
         if (title.equals("登录")) dialogHeight = 300;
         if (title.equals("注册")) dialogHeight = 375;
         super(parent, title, new Dimension(500, dialogHeight), AccountService.class);
+        setCloseAction(_ ->{
+            closeDialog();
+            parent.openWindow();
+        });
+        initDialogContent();
+    }
+
+    public LoginOrRegisterDialog(AbstractWindow<?> parent, String title, String nameToRegisterOrLogin) {
+        int dialogHeight = 500;
+        this.title = title;
+        this.parent = parent;
+        this.dialogHeight = dialogHeight;
+        if (title.equals("登录")) dialogHeight = 300;
+        if (title.equals("注册")) dialogHeight = 375;
+        super(parent, title, new Dimension(500, dialogHeight), AccountService.class);
+        this.nameToRegisterOrLogin = nameToRegisterOrLogin;
         setCloseAction(_ ->{
             closeDialog();
             parent.openWindow();
@@ -60,7 +77,10 @@ public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
                 }
         );
         addComponent(this, "loginWindow.loginOrRegisterDialog.BetterTextField.login.enterUserName",
-                new BetterTextField(false), "cell 1 0, span 3 1, grow");
+                new BetterTextField(false), "cell 1 0, span 3 1, grow",
+                betterTextField -> {
+                    if(nameToRegisterOrLogin != null) betterTextField.setText(nameToRegisterOrLogin);
+                });
         addComponent(this, "loginWindow.loginOrRegisterDialog.BetterPasswordField.login.enterPassword",
                 new BetterPasswordField(false), "cell 1 1,span 3 1, grow");
         addComponent(this, "loginWindow.loginOrRegisterDialog.button.login",
@@ -70,10 +90,12 @@ public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
                         "loginWindow.loginOrRegisterDialog.BetterTextField.login.enterUserName")).getText();
                     String inputPassword = new String(((BetterPasswordField) getComponent(
                         "loginWindow.loginOrRegisterDialog.BetterPasswordField.login.enterPassword")).getPassword());
-                    if(service.loginJudge(inputUserName,inputPassword,this)){
-                        this.closeDialog();
-                        parent.hideWindow();
-                        getEntryWindow().openWindow();
+                    synchronized (DataManager.class){
+                        if(service.loginJudge(inputUserName,inputPassword,this)){
+                            this.closeDialog();
+                            parent.hideWindow();
+                            getEntryWindow().openWindow();
+                        }
                     }});
                 }
             );
@@ -104,7 +126,10 @@ public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
                 }
         );
         addComponent(this, "loginWindow.loginOrRegisterDialog.BetterTextField.register.enterUserName",
-                new BetterTextField(false), "cell 1 0, span 3 1, grow");
+                new BetterTextField(false), "cell 1 0, span 3 1, grow",
+                betterTextField -> {
+                    if(nameToRegisterOrLogin != null) betterTextField.setText(nameToRegisterOrLogin);
+                });
         addComponent(this, "loginWindow.loginOrRegisterDialog.BetterPasswordField.register.enterPassword",
                 new BetterPasswordField(false), "cell 1 1,span 3 1, grow");
         addComponent(this, "loginWindow.loginOrRegisterDialog.BetterPasswordField.register.enterPasswordAgain",
@@ -122,7 +147,9 @@ public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
                         this.closeDialog();
                         parent.hideWindow();
                         getEntryWindow().openWindow();
-                        DataManager.initData(inputUserName,password1);
+                        synchronized (DataManager.class){
+                            DataManager.initData(inputUserName,password1);
+                        }
                     }});
                 }
         );

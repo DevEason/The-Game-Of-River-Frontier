@@ -5,6 +5,7 @@ import com.chess.Game.Model.Place;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * <p> 1. {@code Move}是一个走子控制器，提供走子的方法,同时记录每一次走子
@@ -27,7 +28,7 @@ public class Move implements Serializable
     Place from;
     Place to;
     boolean isEat;
-    Piece atePiece = Piece.Null_Piece;
+    Piece eatenPiece = Piece.Null_Piece;
 
     //构造方法：
     public Move(Piece[][] pieces, Place from, Place to)
@@ -40,7 +41,7 @@ public class Move implements Serializable
             this.isEat = (pieces[to.x][to.y] != Piece.Null_Piece);
         }
         if(isEat){
-            this.atePiece = currentPieces[to.x][to.y];
+            this.eatenPiece = currentPieces[to.x][to.y];
         }
     }
 
@@ -49,7 +50,7 @@ public class Move implements Serializable
     {
         if(from.x >= 0 && from.y >= 0){
             if(isEat){
-                return currentPieces[from.x][from.y].name() + ": " + from + " -> " + to + "  eat " + atePiece.name();
+                return currentPieces[from.x][from.y].name() + ": " + from + " -> " + to + "  eat " + eatenPiece.name();
             }else{
                 return currentPieces[from.x][from.y].name() + ": " + from + " -> " + to;
             }
@@ -86,6 +87,16 @@ public class Move implements Serializable
         nextPieces[to.x][to.y] = piece;
         nextPieces[from.x][from.y] = Piece.Null_Piece;
         return nextPieces;
+    }
+
+    /**
+     * 根据Move列表，得到按先后顺序排列的被吃子列表
+     * @param listOfMove 走子列表
+     * @return 被吃子列表 (有序)
+     */
+    public static List<Piece> getEatenPieces(List<Move> listOfMove){
+        //如果所有元素都不满足filter的条件，就会返回一个空的List
+        return listOfMove.stream().filter(move -> move.isEat).map(move -> move.eatenPiece).toList();
     }
 
 }

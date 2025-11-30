@@ -12,9 +12,9 @@ import net.miginfocom.swing.MigLayout;
 import javax.swing.*;
 import java.awt.*;
 
-public class NameChangeDialog extends AbstractDialog<AccountService> {
+public class UserNameChangeDialog extends AbstractDialog<AccountService> {
     private final AbstractDialog<?> parent;
-    public NameChangeDialog(AbstractDialog<?> parent) {
+    public UserNameChangeDialog(AbstractDialog<?> parent) {
         super(parent, "更改用户名", new Dimension(500,300), AccountService.class);
         this.parent = parent;
         SwingUtilities.invokeLater(this::initDialogContent);
@@ -39,7 +39,10 @@ public class NameChangeDialog extends AbstractDialog<AccountService> {
                 }
         );
         addComponent(this,"entryWindow.accountDialog.nameChangeDialog.betterTextField.enterNewName",
-                new BetterTextField(true),"cell 1 0, span 2 1, grow");
+                new BetterTextField(true),"cell 1 0, span 2 1, grow",
+                betterTextField -> {
+                    betterTextField.setText(Data.data.accountInfo.user.userName);
+                });
         addComponent(this,"entryWindow.accountDialog.nameChangeDialog.betterPasswordField.enterPassword",
             new BetterPasswordField(true),"cell 1 1, span 2 1, grow");
         addComponent(this,"entryWindow.accountDialog.nameChangeDialog.betterButton.confirm",

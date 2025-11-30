@@ -180,4 +180,15 @@ public enum State
             }
         }
     }
+
+    /**
+     * 根据传入的State枚举类型判断游戏是否已结束
+     * @param state 游戏状态
+     * @return 游戏是否已结束
+     */
+    public static boolean isOver(State state){
+        return state == Red_Be_Checkmate || state == Black_Be_Checkmate ||
+               state == Red_Be_Stalemate || state == Black_Be_Stalemate ||
+               state == Draw;
+    }
 }

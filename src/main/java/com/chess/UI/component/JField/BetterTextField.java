@@ -2,11 +2,10 @@ package com.chess.UI.component.JField;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.image.BufferedImage;
 
 public class BetterTextField extends JTextField {
     private final boolean isTransParent;
-    private BufferedImage parentSnapshot;
+    //private BufferedImage parentSnapshot;
 
     public BetterTextField(boolean isTransParent) {
         this.isTransParent = isTransParent;
@@ -27,16 +26,17 @@ public class BetterTextField extends JTextField {
         if (isTransParent) {
             //设置组件为透明背景时，只能投射父容器的相应位置图像，而且只能用截图
             //避免重复创建BufferImage导致栈溢出
-            if (parentSnapshot == null) {
-                Component p = getParent();
-                parentSnapshot = new BufferedImage(
-                        p.getWidth(), p.getHeight(), BufferedImage.TYPE_INT_ARGB);
-                Graphics2D pg = parentSnapshot.createGraphics();
-                p.paint(pg);
-                pg.dispose();
-            }else {
-                g2.drawImage(parentSnapshot, -getX(), -getY(), null);
-            }
+//            if (parentSnapshot == null) {
+//                Component p = getParent();
+//                parentSnapshot = new BufferedImage(
+//                        p.getWidth(), p.getHeight(), BufferedImage.TYPE_INT_ARGB);
+//                Graphics2D pg = parentSnapshot.createGraphics();
+//                p.paint(pg);
+//                pg.dispose();
+//            }else {
+//                g2.drawImage(parentSnapshot, -getX(), -getY(), null);
+//            }
+            setOpaque(false);
             g2.setColor(new Color(97, 58, 35));
             g2.drawRoundRect(2, 2, getWidth()-4, getHeight()-4, 10, 10);
         }else {

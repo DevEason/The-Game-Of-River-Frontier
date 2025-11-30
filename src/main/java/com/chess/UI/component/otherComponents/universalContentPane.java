@@ -9,6 +9,7 @@ import java.awt.*;
 import java.awt.font.GlyphVector;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Rectangle2D;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,6 +30,8 @@ public class universalContentPane extends JPanel {
 
     private boolean forGame = false;
     private boolean seeHistory = false;
+
+    private BufferedImage snapShot;
 
     public static List<Place> validPlaces = null;
     public static Place nearestValidPlace = Place.NULL_PLACE;
@@ -134,18 +137,34 @@ public class universalContentPane extends JPanel {
         g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         if(skin == Data.AccountInfo.Skin.Wooden_Background){
             // 画木板桌面
-            int index = 0;
-            for (int y = 0; y < height; y += stripeHeight) {
-                g2d.setColor(colorList.get(index++));
-                if(forGame){
-                    g2d.fillRect(0, y, 250, stripeHeight);
-                    g2d.fillRect(1050, y, 250, stripeHeight);
-                }else{
-                    g2d.fillRect(0, y, width, stripeHeight);
+            if(forGame) {
+                if(snapShot == null){
+                    snapShot = new BufferedImage(250, height, BufferedImage.TYPE_INT_ARGB);
+                    Graphics2D snapShotG2d = snapShot.createGraphics();
+                    int index = 0;
+                    for (int y = 0; y < height; y += stripeHeight) {
+                        snapShotG2d.setColor(colorList.get(index++));
+                        snapShotG2d.fillRect(0, y, 250, stripeHeight);
+                    }
+                    snapShotG2d.dispose();
                 }
+                g2d.drawImage(snapShot,0,0,null);
+                g2d.drawImage(snapShot,1050,0,null);
+                //画棋盘
+                g2d.drawImage(chessBoard,250,0,this);
+            }else {
+                if(snapShot == null){
+                    snapShot = new BufferedImage(width,height,BufferedImage.TYPE_INT_ARGB);
+                    Graphics2D snapShotG2d = snapShot.createGraphics();
+                    int index = 0;
+                    for (int y = 0; y < height; y += stripeHeight) {
+                        snapShotG2d.setColor(colorList.get(index++));
+                        snapShotG2d.fillRect(0, y, width, stripeHeight);
+                    }
+                    snapShotG2d.dispose();
+                }
+                g2d.drawImage(snapShot,0,0,null);
             }
-            //画棋盘
-            if(forGame) g2d.drawImage(chessBoard,250,0,this);
         }else if(skin == Data.AccountInfo.Skin.Grid_Background){
             // 画背景：从上到下颜色渐变
             GradientPaint gp = new GradientPaint(
@@ -253,5 +272,15 @@ public class universalContentPane extends JPanel {
             ));
         }
         return colorList;
+    }
+
+    //如果只在外部用getParent().paint(snapShot.createGraphics())，
+    //就会递归并绘制所有子组件，无法实现只绘制父容器
+    //而getParent().paintComponent(snapShot.createGraphics())就能只绘制父容器
+    //但是paintComponent()只有protected访问权限，所以必须在此创建public方法
+    public BufferedImage snapMyself(){
+        BufferedImage snapShot = new BufferedImage(getWidth(), getHeight(), BufferedImage.TYPE_INT_ARGB);
+        paintComponent(snapShot.createGraphics());
+        return snapShot;
     }
 }

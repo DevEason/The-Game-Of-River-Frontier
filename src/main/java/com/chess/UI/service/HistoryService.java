@@ -1,8 +1,14 @@
 package com.chess.UI.service;
 
+import com.chess.Game.Data;
+import com.chess.Game.GameRecord.GameMode;
 import com.chess.Game.GameRecord.GameRecord;
+import com.chess.Game.GameRecord.State;
+import com.chess.UI.window.GameWindow;
 import com.chess.UI.window.HistoryWindow;
 
+import javax.swing.*;
+import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 
@@ -21,10 +27,25 @@ public class HistoryService extends AbstractService{
     }
 
     public void enterGame(GameRecord gameRecord){
-
+        if(State.isOver(gameRecord.listOfState.getLast())){
+            new GameWindow(GameMode.seeHistory,HistoryWindow.getHistoryWindow(), gameRecord).openWindow();
+        }else{
+            new GameWindow(gameRecord.gameMode,HistoryWindow.getHistoryWindow(), gameRecord).openWindow();
+        }
+        HistoryWindow.getHistoryWindow().hideWindow();
     }
 
     public void deleteRecord(GameRecord gameRecord){
-
+        UIManager.put("OptionPane.messageFont", new Font("微软雅黑", Font.PLAIN, 18));
+        UIManager.put("OptionPane.buttonFont", new Font("黑体", Font.BOLD,16));
+        int option = JOptionPane.showOptionDialog(HistoryWindow.getHistoryWindow(),
+                "确认删除\"" + gameRecord.gameName + "\"游戏记录吗？","提示",
+                JOptionPane.YES_NO_OPTION,JOptionPane.INFORMATION_MESSAGE, AccountService.icon,
+                new String[]{"确认删除", "取消"},"确认删除");
+        if(option == JOptionPane.YES_OPTION) {
+            Data.data.listOfGameRecord.removeIf(record -> record != null && record.gameID == gameRecord.gameID);
+            HistoryWindow.getHistoryWindow().refreshText();
+            HistoryWindow.getHistoryWindow().initRecordList();
+        }
     }
 }

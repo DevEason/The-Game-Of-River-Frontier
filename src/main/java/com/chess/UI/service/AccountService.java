@@ -3,19 +3,18 @@ package com.chess.UI.service;
 import com.chess.Game.Data;
 import com.chess.Game.DataManager;
 import com.chess.UI.dialog.AbstractDialog;
-import com.chess.UI.dialog.AccountDialog;
 import com.chess.UI.dialog.LoginOrRegisterDialog;
 import com.chess.UI.window.AbstractWindow;
 
 import javax.swing.*;
 import java.awt.*;
 import java.io.File;
-import java.util.Objects;
 
 public class AccountService extends AbstractService{
-    ImageIcon icon = new ImageIcon(new ImageIcon(Objects.requireNonNull(
-        getClass().getResource("/image/sad.png"))).
-        getImage().getScaledInstance(50,50,Image.SCALE_SMOOTH));
+    public static ImageIcon icon = new ImageIcon(Toolkit.getDefaultToolkit().
+            getImage(AccountService.class.getClassLoader().
+                    getResource("image/sad.png")).
+            getScaledInstance(50,50,Image.SCALE_SMOOTH));
 
     public boolean loginJudge(String userName, String password, AbstractDialog<?> parent){
         System.out.println("------对"+userName+"进行登录验证------");
@@ -27,7 +26,7 @@ public class AccountService extends AbstractService{
         System.out.println("确认用户名非空");
         if(!new File("user/"+userName).exists()) {
             System.out.println(userName+"用户不存在");
-            showTipDialog(userName+"不存在，请注册一个",new String[]{"注册","取消"},parent);
+            showTipDialog(userName+"不存在，请注册一个",new String[]{"注册","取消"},parent,userName);
             return false;
         }
         System.out.println(userName+"的文件夹存在");
@@ -72,7 +71,7 @@ public class AccountService extends AbstractService{
         System.out.println("确认用户名非空");
         if(new File("user/"+userName).exists()) {
             System.out.println(userName+"用户已存在，注册失败");
-            showTipDialog(userName+"已存在，请直接登录", new String[]{"登录","取消"},parent);
+            showTipDialog(userName+"已存在，请直接登录", new String[]{"登录","取消"},parent,userName);
             return false;
         }
         System.out.println("确认"+userName+"的文件夹不存在");
@@ -84,6 +83,8 @@ public class AccountService extends AbstractService{
         System.out.println("确认两次输入的密码相同");
         if(password1.isEmpty()){
             System.out.println("密码为空，正在让用户确认是否设置密码...");
+            UIManager.put("OptionPane.messageFont", new Font("微软雅黑", Font.PLAIN, 18));
+            UIManager.put("OptionPane.buttonFont", new Font("黑体", Font.BOLD,16));
             int option = JOptionPane.showOptionDialog(parent,
                     "密码为空，意味着任何人都能轻易登录你的账号，是否设置密码？","提示",
                     JOptionPane.YES_NO_OPTION,JOptionPane.INFORMATION_MESSAGE,
@@ -165,6 +166,8 @@ public class AccountService extends AbstractService{
                     System.out.println("新旧密码不同，正在验证新密码是否为空...");
                     if(inputNewPassword.isEmpty()){
                         System.out.println("密码为空，正在让用户确认是否设置密码...");
+                        UIManager.put("OptionPane.messageFont", new Font("微软雅黑", Font.PLAIN, 18));
+                        UIManager.put("OptionPane.buttonFont", new Font("黑体", Font.BOLD,16));
                         int option = JOptionPane.showOptionDialog(parent,
                                 "新密码为空，意味着任何人都能轻易登录你的账号，是否设置密码？","提示",
                                 JOptionPane.YES_NO_OPTION,JOptionPane.INFORMATION_MESSAGE,
@@ -200,6 +203,8 @@ public class AccountService extends AbstractService{
         System.out.println("----用户"+userName+"选择注销账户，正在验证密码----");
         if(inputPassword.equals(Data.data.accountInfo.user.password)){
             System.out.println("密码正确，正在让用户确认是否真的注销...");
+            UIManager.put("OptionPane.messageFont", new Font("微软雅黑", Font.PLAIN, 18));
+            UIManager.put("OptionPane.buttonFont", new Font("黑体", Font.BOLD,16));
             int option = JOptionPane.showOptionDialog(parent,
                     "注销后包括对战记录、棋力值在内的所有数据将被清除。是否真的要注销当前"+userName+"账户？","警告",
                     JOptionPane.YES_NO_OPTION,JOptionPane.INFORMATION_MESSAGE,
@@ -224,13 +229,27 @@ public class AccountService extends AbstractService{
         return false;
     }
 
-    private void showTipDialog(String message, String[] optionList, AbstractDialog<?> parent){
+    private static void showTipDialog(String message, String[] optionList, AbstractDialog<?> parent){
+        UIManager.put("OptionPane.messageFont", new Font("微软雅黑", Font.PLAIN, 18));
+        UIManager.put("OptionPane.buttonFont", new Font("黑体", Font.BOLD,16));
         int option = JOptionPane.showOptionDialog(parent,
                 message,"提示", JOptionPane.YES_NO_OPTION,JOptionPane.INFORMATION_MESSAGE,
                 icon, optionList,optionList[0]);
         if((optionList[0].equals("登录") || optionList[0].equals("注册"))&& option == JOptionPane.YES_OPTION){
             parent.closeDialog();
             new LoginOrRegisterDialog((AbstractWindow<?>) parent.getParent(),optionList[0]).openDialog();
+        }
+    }
+
+    private static void showTipDialog(String message, String[] optionList, AbstractDialog<?> parent, String nameToRegisterOrLogin){
+        UIManager.put("OptionPane.messageFont", new Font("微软雅黑", Font.PLAIN, 18));
+        UIManager.put("OptionPane.buttonFont", new Font("黑体", Font.BOLD,16));
+        int option = JOptionPane.showOptionDialog(parent,
+                message,"提示", JOptionPane.YES_NO_OPTION,JOptionPane.INFORMATION_MESSAGE,
+                icon, optionList,optionList[0]);
+        if((optionList[0].equals("登录") || optionList[0].equals("注册")) && option == JOptionPane.YES_OPTION){
+            parent.closeDialog();
+            new LoginOrRegisterDialog((AbstractWindow<?>) parent.getParent(),optionList[0], nameToRegisterOrLogin).openDialog();
         }
     }
 

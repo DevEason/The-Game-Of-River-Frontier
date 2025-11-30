@@ -2,8 +2,10 @@ package com.chess.UI.service;
 
 import com.chess.Game.Data;
 import com.chess.Game.GameRecord.*;
+import com.chess.Game.Model.ChessBoard;
 import com.chess.Game.Model.Part;
 import com.chess.Game.Model.Piece;
+import com.chess.Game.Model.Place;
 
 import java.awt.*;
 import java.time.LocalDateTime;
@@ -38,7 +40,33 @@ public class GameService extends AbstractService{
         gameRecord.listOfState.add(State.Red_To_Continue);
         gameRecord.listOfPart.add(Part.Red);
         gameRecord.listOfNewPieces.add(Piece.copyCurrentPieces());
-        gameRecord.listOfMove.add(Move.NULL_MOVE);
+    }
+    //恢复棋子原有布局
+    public void reinstatePieces(GameRecord gameRecord){
+        //活棋恢复上次棋盘位置
+        Piece[][] latestPieces = gameRecord.listOfNewPieces.getLast();
+        for (int i = 0; i < ChessBoard.RANGE_X; i++) {
+            for (int j = 0; j < ChessBoard.RANGE_Y; j++) {
+                Piece piece = latestPieces[i][j];
+                if(piece != Piece.Null_Piece){
+                    Point point = ChessBoard.convertPlaceToPoint(Place.of(i, j));
+                    piece.pieceComponent.setLocation(point.x - ChessBoard.PIECE_RADIUS, point.y - ChessBoard.PIECE_RADIUS);
+                    piece.pieceComponent.setSize(new Dimension(ChessBoard.PIECE_DIAMETER,ChessBoard.PIECE_DIAMETER));
+                    getWindow().add(piece.pieceComponent);
+                    piece.pieceComponent.addMouseLocationMonitor(getWindow());
+                    piece.pieceComponent.setActive(piece.part == gameRecord.listOfPart.getLast());
+                }
+            }
+        }
+        //死棋恢复上次墓碑位置
+        List<Piece> listOfEatenPieces = Move.getEatenPieces(gameRecord.listOfMove);
+        if(!listOfEatenPieces.isEmpty()){
+            listOfEatenPieces.forEach(piece ->{
+                getWindow().add(piece.pieceComponent);
+                piece.pieceComponent.setSize(new Dimension(ChessBoard.PIECE_DIAMETER,ChessBoard.PIECE_DIAMETER));
+                piece.pieceComponent.goDie();
+            });
+        }
     }
 
     //所有棋子之间的通信
