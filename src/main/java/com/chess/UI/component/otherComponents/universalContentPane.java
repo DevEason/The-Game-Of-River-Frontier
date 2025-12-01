@@ -1,17 +1,15 @@
 package com.chess.UI.component.otherComponents;
 
 import com.chess.Game.Data;
-import com.chess.Game.Model.ChessBoard;
-import com.chess.Game.Model.Piece;
-import com.chess.Game.Model.Place;
-import com.chess.Game.Model.Rule;
-import com.chess.UI.window.GameWindow;
+import com.chess.Game.Model.*;
+import com.chess.UI.service.GameService;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.font.GlyphVector;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Rectangle2D;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,7 +28,10 @@ public class universalContentPane extends JPanel {
 
     private ArrayList<Color> colorList;
 
-    private boolean forGame;
+    private boolean forGame = false;
+    private boolean seeHistory = false;
+
+    private BufferedImage snapShot;
 
     public static List<Place> validPlaces = null;
     public static Place nearestValidPlace = Place.NULL_PLACE;
@@ -62,7 +63,7 @@ public class universalContentPane extends JPanel {
     public universalContentPane(Data.AccountInfo.Skin skin, String text,
                                 String font, int textSize, int textHeight,
                                 int width, int height,
-                                int sideLength,int stripeHeight,boolean forGame) {
+                                int sideLength,int stripeHeight,boolean forGame,boolean seeHistory) {
         this.skin = skin;
         this.text = text;
         this.font = font;
@@ -76,16 +77,24 @@ public class universalContentPane extends JPanel {
             this.colorList = generateRandomWoodenColor(stripeHeight, height);
         }
         this.forGame = forGame;
+        this.seeHistory = seeHistory;
+        System.out.println(forGame);
         if(forGame){
-            Piece.initPieces();
-            GameWindow.gameContentPaneListener = new GameWindow.PieceOuterListener() {
+            GameService.gameContentPaneListener = new GameService.PieceOuterListener() {
                 @Override
                 public void showValidPlace(Piece source) {
                     validPlaces = source.role.rule.findAllValidPlace(Piece.currentPieces,source.part,source.currentPlace);
                     System.out.println("validPlaces: " + validPlaces);
                     repaint();
+                    if(validPlaces != null){
+                        for(Place p : validPlaces){
+                            Piece piece = Piece.currentPieces[p.x][p.y];
+                            if(piece != Piece.Null_Piece){
+                                piece.pieceComponent.changeColor(false,true);
+                            }
+                        }
+                    }
                 }
-
                 @Override
                 public void showNearestValidPlace(Piece source, Point point) {
                     Place nearestPlace = ChessBoard.convertPointToPlace(ChessBoard.getNearestGridPoint(point));
@@ -95,13 +104,23 @@ public class universalContentPane extends JPanel {
                     }else{
                         nearestValidPlace = Place.NULL_PLACE;
                     }
+                    if(nearestValidPlace != Place.NULL_PLACE){
+                        Piece piece = Piece.currentPieces[nearestValidPlace.x][nearestValidPlace.y];
+                        if(piece != Piece.Null_Piece){
+                            piece.pieceComponent.changeColor(true);
+                        }else{
+                            PieceComponent.notifyEmptyGreen();
+                        }
+                    }else{
+                        PieceComponent.notifyEmptyGreen();
+                    }
                 }
-
                 @Override
                 public void stopShowing(){
                     validPlaces = null;
                     nearestValidPlace = Place.NULL_PLACE;
                     repaint();
+                    PieceComponent.notifyEmptyColor();
                 }
             };
         }
@@ -118,18 +137,34 @@ public class universalContentPane extends JPanel {
         g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         if(skin == Data.AccountInfo.Skin.Wooden_Background){
             // 画木板桌面
-            int index = 0;
-            for (int y = 0; y < height; y += stripeHeight) {
-                g2d.setColor(colorList.get(index++));
-                if(forGame){
-                    g2d.fillRect(0, y, 200, stripeHeight);
-                    g2d.fillRect(1000, y, 200, stripeHeight);
-                }else{
-                    g2d.fillRect(0, y, width, stripeHeight);
+            if(forGame) {
+                if(snapShot == null){
+                    snapShot = new BufferedImage(250, height, BufferedImage.TYPE_INT_ARGB);
+                    Graphics2D snapShotG2d = snapShot.createGraphics();
+                    int index = 0;
+                    for (int y = 0; y < height; y += stripeHeight) {
+                        snapShotG2d.setColor(colorList.get(index++));
+                        snapShotG2d.fillRect(0, y, 250, stripeHeight);
+                    }
+                    snapShotG2d.dispose();
                 }
+                g2d.drawImage(snapShot,0,0,null);
+                g2d.drawImage(snapShot,1050,0,null);
+                //画棋盘
+                g2d.drawImage(chessBoard,250,0,this);
+            }else {
+                if(snapShot == null){
+                    snapShot = new BufferedImage(width,height,BufferedImage.TYPE_INT_ARGB);
+                    Graphics2D snapShotG2d = snapShot.createGraphics();
+                    int index = 0;
+                    for (int y = 0; y < height; y += stripeHeight) {
+                        snapShotG2d.setColor(colorList.get(index++));
+                        snapShotG2d.fillRect(0, y, width, stripeHeight);
+                    }
+                    snapShotG2d.dispose();
+                }
+                g2d.drawImage(snapShot,0,0,null);
             }
-            //画棋盘
-            if(forGame) g2d.drawImage(chessBoard,200,0,this);
         }else if(skin == Data.AccountInfo.Skin.Grid_Background){
             // 画背景：从上到下颜色渐变
             GradientPaint gp = new GradientPaint(
@@ -191,6 +226,36 @@ public class universalContentPane extends JPanel {
             g2d.setColor(new Color(180, 255, 149, 184));
             g2d.fillOval(p.x + 5 - ChessBoard.PIECE_RADIUS, p.y + 5 - ChessBoard.PIECE_RADIUS, displayedDiameter, displayedDiameter);
         }
+
+        if(forGame && !seeHistory){
+            Part part = Data.data.listOfGameRecord.get(GameService.currentGameIndex).listOfPart.getLast();
+            String text;
+            Color innerColor;
+            if(part == Part.Black){
+                text = "黑方落子";
+                innerColor = new Color(23, 22, 19);
+            }else{
+                text = "红方落子";
+                innerColor = new Color(180, 30, 30);
+            }
+            Shape textShape = new Font("黑体", Font.BOLD, 40).
+                    createGlyphVector(g2d.getFontRenderContext(), text).getOutline();
+
+            // 调整位置
+            Shape positionedText = AffineTransform.getTranslateInstance(1100, 50).
+                    createTransformedShape(textShape);
+
+            // 先描边再填充
+            // 描边
+            g2d.setStroke(new BasicStroke(3f));//粗细
+            g2d.setColor(Color.WHITE);
+            g2d.draw(positionedText);
+
+            // 内部填色
+            g2d.setColor(innerColor);
+            g2d.fill(positionedText);
+        }
+
         revalidate();
     }
 
@@ -207,5 +272,15 @@ public class universalContentPane extends JPanel {
             ));
         }
         return colorList;
+    }
+
+    //如果只在外部用getParent().paint(snapShot.createGraphics())，
+    //就会递归并绘制所有子组件，无法实现只绘制父容器
+    //而getParent().paintComponent(snapShot.createGraphics())就能只绘制父容器
+    //但是paintComponent()只有protected访问权限，所以必须在此创建public方法
+    public BufferedImage snapMyself(){
+        BufferedImage snapShot = new BufferedImage(getWidth(), getHeight(), BufferedImage.TYPE_INT_ARGB);
+        paintComponent(snapShot.createGraphics());
+        return snapShot;
     }
 }

@@ -5,6 +5,7 @@ import com.chess.Game.Model.Place;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * <p> 1. {@code Move}是一个走子控制器，提供走子的方法,同时记录每一次走子
@@ -21,30 +22,40 @@ public class Move implements Serializable
     @Serial
     private static final long serialVersionUID = 1L;
 
-    Piece[][] currentpieces;
+    public static Move NULL_MOVE = new Move(Piece.Null_Pieces,Place.NULL_PLACE,Place.NULL_PLACE);
+
+    Piece[][] currentPieces;
     Place from;
     Place to;
     boolean isEat;
+    Piece eatenPiece = Piece.Null_Piece;
 
     //构造方法：
     public Move(Piece[][] pieces, Place from, Place to)
     {
-        this.currentpieces = pieces;
+        this.currentPieces = pieces;
         this.from = from;
         this.to = to;
-        if (pieces[to.x][to.y] != null)
-        {
-            this.isEat = true;
-        } else
-        {
-            this.isEat = false;
+        if(from.x != Place.NULL_PLACE.x && from.y != Place.NULL_PLACE.y &&
+                to.x != Place.NULL_PLACE.x && to.y != Place.NULL_PLACE.y){
+            this.isEat = (pieces[to.x][to.y] != Piece.Null_Piece);
+        }
+        if(isEat){
+            this.eatenPiece = currentPieces[to.x][to.y];
         }
     }
 
     @Override
     public String toString()
     {
-        return currentpieces[from.x][from.y].name() + " " + from + " " + to;
+        if(from.x >= 0 && from.y >= 0){
+            if(isEat){
+                return currentPieces[from.x][from.y].name() + ": " + from + " -> " + to + "  eat " + eatenPiece.name();
+            }else{
+                return currentPieces[from.x][from.y].name() + ": " + from + " -> " + to;
+            }
+        }
+        return null;
     }
 
     /**
@@ -67,13 +78,25 @@ public class Move implements Serializable
     public static Piece[][] getNextPieces(Piece[][] currentPieces, Move move)
     {
         Piece[][] nextPieces = new Piece[9][10];
-        Piece piece = move.currentpieces[move.from.x][move.from.y];
+        for (int i = 0; i < 9; i++) {
+            System.arraycopy(currentPieces[i], 0, nextPieces[i], 0, 10);
+        }
+        Piece piece = move.currentPieces[move.from.x][move.from.y];
         Place from = move.from;
         Place to = move.to;
-        nextPieces = currentPieces;
         nextPieces[to.x][to.y] = piece;
-        nextPieces[from.x][from.y] = null;
+        nextPieces[from.x][from.y] = Piece.Null_Piece;
         return nextPieces;
+    }
+
+    /**
+     * 根据Move列表，得到按先后顺序排列的被吃子列表
+     * @param listOfMove 走子列表
+     * @return 被吃子列表 (有序)
+     */
+    public static List<Piece> getEatenPieces(List<Move> listOfMove){
+        //如果所有元素都不满足filter的条件，就会返回一个空的List
+        return listOfMove.stream().filter(move -> move.isEat).map(move -> move.eatenPiece).toList();
     }
 
 }

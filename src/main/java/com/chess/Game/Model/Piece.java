@@ -60,7 +60,7 @@ public enum Piece {
     Red_Solider4(Part.Red, "兵", Role.Soldier, Value.Soldier, Place.of(6,6)),
     Red_Solider5(Part.Red, "兵", Role.Soldier, Value.Soldier, Place.of(8,6)),
 
-    NULL_Piece(null,null,null,null,null);
+    Null_Piece(null,null,null,null,Place.NULL_PLACE);
 
     public final Part part;
     public final String name;
@@ -80,6 +80,15 @@ public enum Piece {
         initPieces();
     }
 
+    public static final Piece[][] Null_Pieces = new Piece[9][10];
+    static{
+        for (int i = 0; i < 9; i++) {
+            for (int j = 0; j < 10; j++) {
+                Null_Pieces[i][j] = Null_Piece;
+            }
+        }
+    }
+
     Piece(Part part, String name, Role role, Value value, Place defaultPlace){
         this.part = part;
         this.name = name;
@@ -94,11 +103,11 @@ public enum Piece {
         currentPieces = new Piece[9][10];
         for (int i = 0; i < 9; i++) {
             for (int j = 0; j < 10; j++) {
-                currentPieces[i][j] = NULL_Piece;
+                currentPieces[i][j] = Null_Piece;
             }
         }
         for(Piece piece : pieceList){
-            if(piece != NULL_Piece){
+            if(piece != Null_Piece & piece.currentPlace != Place.NULL_PLACE){
                 currentPieces[piece.currentPlace.x][piece.currentPlace.y] = piece;
             }
         }
@@ -108,13 +117,26 @@ public enum Piece {
         currentPieces = new Piece[9][10];
         for (int i = 0; i < 9; i++) {
             for (int j = 0; j < 10; j++) {
-                currentPieces[i][j] = NULL_Piece;
+                currentPieces[i][j] = Null_Piece;
             }
         }
         for(Piece piece : pieceList){
-            if(piece != NULL_Piece){
+            if(piece != Null_Piece){
                 currentPieces[piece.defaultPlace.x][piece.defaultPlace.y] = piece;
+                piece.currentPlace = piece.defaultPlace;
             }
         }
+    }
+
+    public static Piece[][] copyCurrentPieces() {
+        Piece[][] copy = new Piece[9][10];
+        for (int i = 0; i < 9; i++) {
+            System.arraycopy(currentPieces[i], 0, copy[i], 0, 10);
+        }
+        return copy;
+    }
+
+    public String toString(){
+        return part.toString()+name;
     }
 }

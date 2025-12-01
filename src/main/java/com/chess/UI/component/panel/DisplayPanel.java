@@ -11,7 +11,7 @@ import java.util.List;
 
 public class DisplayPanel extends AbstractPanel<GameService> {
     public DisplayPanel(){
-        super(new Dimension(200,200),GameService.class);
+        super(new Dimension(250,250),GameService.class);
         setLayout(new MigLayout("insets 0","10%[20%]10%[20%]10%[20%]10%","40%[20%]10%[20%]10%"));
         initPanelContent();
     }

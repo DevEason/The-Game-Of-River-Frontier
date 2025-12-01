@@ -12,7 +12,7 @@ import java.awt.*;
 //走子执行方法；
 //状态检查方法；
 //克隆方法；
-public class ChessBoard implements Cloneable {
+public class ChessBoard{
     /**
      * 棋盘X轴范围
      */
@@ -34,9 +34,13 @@ public class ChessBoard implements Cloneable {
      */
     public static final int PIECE_RADIUS = PIECE_DIAMETER / 2;
     /**
+     * 棋子绘图直径
+     */
+    public static final int displayedDiameter = ChessBoard.PIECE_DIAMETER - 8;
+    /**
      * Place(0,0)对应的x
      */
-    public static final int X_ORIGIN = 246;
+    public static final int X_ORIGIN = 296;
     /**
      * Place(0,0)对应的y
      */
@@ -44,7 +48,7 @@ public class ChessBoard implements Cloneable {
     /**
      * Place(8,9)对应的x
      */
-    public static final int X_FINAL = 1430;
+    public static final int X_FINAL = 1480;
     /**
      * Place(8,9)对应的y
      */
@@ -58,14 +62,40 @@ public class ChessBoard implements Cloneable {
      */
     public static final int GRID_HEIGHT = 79;
     /**
-     *
+     * 空Point
      */
-    public static Piece[][] currentSituation;
-
+    public static final Point NULL_POINT = new Point(-10,-10);
+    /**
+     * 红方墓碑位置（左上）
+     */
+    public static final Point[] redTomb = new Point[16];
+    static{
+        int initialX = 0; int initialY = 0;
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 5; j++) {
+                redTomb[i * 5 + j] = new Point(initialX + (displayedDiameter + 4) * i, initialY + (displayedDiameter + 4) * j);
+            }
+        }
+        redTomb[15] = new Point(1100, initialY + (int)((displayedDiameter + 4) * 4.5));
+    }
+    /**
+     * 黑方墓碑位置（左下）
+     */
+    public static final Point[] blackTomb = new Point[16];
+    static{
+        int initialX = 0; int initialY = 716;
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 5; j++) {
+                blackTomb[i * 5 + j] = new Point(initialX + (displayedDiameter + 4) * i, initialY - (displayedDiameter + 4) * j);
+            }
+        }
+        blackTomb[15] = new Point(1100, initialY - (int)((displayedDiameter + 4) * 4.5));
+    }
     /**
      * 根据所属Place位置得到棋子中心相应坐标
      */
     public static Point convertPlaceToPoint(Place place) {
+        if(place == null || place.x == Place.NULL_PLACE.x) return NULL_POINT;
         return new Point(X_ORIGIN + place.x * GRID_WIDTH,
                 Y_ORIGIN + place.y * GRID_HEIGHT);
     }
@@ -75,7 +105,7 @@ public class ChessBoard implements Cloneable {
      */
     public static Place convertPointToPlace(Point point){
         Point gridPoint = getNearestGridPoint(point);
-        if(gridPoint.x == -10) return Place.NULL_PLACE;
+        if(gridPoint.x == NULL_POINT.x) return Place.NULL_PLACE;
         return Place.of((point.x - X_ORIGIN) / GRID_WIDTH, (point.y - Y_ORIGIN) / GRID_HEIGHT);
     }
 
@@ -93,7 +123,7 @@ public class ChessBoard implements Cloneable {
         if(leftInterval > rightInterval)    x += GRID_WIDTH;
         if(upInterval > downInterval)       y += GRID_HEIGHT;
 
-        if(x < X_ORIGIN || x > X_FINAL || y < Y_ORIGIN || y > Y_FINAL) return new Point(-10,-10);
+        if(x < X_ORIGIN || x > X_FINAL || y < Y_ORIGIN || y > Y_FINAL) return NULL_POINT;
 
         return new Point(x,y);
     }

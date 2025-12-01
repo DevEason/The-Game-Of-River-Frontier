@@ -1,5 +1,6 @@
 package com.chess.Game;
 
+import com.chess.Game.GameRecord.GameMode;
 import com.chess.Game.GameRecord.GameRecord;
 
 import java.io.Serial;
@@ -80,5 +81,15 @@ public class Data implements Serializable {
             public String password;
             public int level = 0;  //棋力等级
         }
+    }
+
+    public static int getGameNum(GameMode gameMode){
+        int num = 0;
+        List<GameRecord> list = Data.data.listOfGameRecord;
+        if(list.isEmpty()) return 0;
+        for(GameRecord gameRecord : list){
+            if(gameRecord.gameMode == gameMode) num ++;
+        }
+        return num;
     }
 }

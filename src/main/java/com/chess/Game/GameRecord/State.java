@@ -11,17 +11,17 @@ import java.util.List;
 import static com.chess.Game.GameRecord.Move.getNextPieces;
 
 /**
- * {@code Result}枚举类合并到了{@code CurrentState}里面
- * 查看历史记录的时候，只需访问{@code CurrentState}就可以了
+ * {@code Result}枚举类合并到了{@code State}里面
+ * 查看历史记录的时候，只需访问{@code State}就可以了
  * 存储于{@code GameRecord}中
  * @author LWAN
  */
 public enum State
 {
-    Red_Be_Checked,
-    Red_Be_Checkmate,
-    Red_Be_Stalemate,
-    Red_To_Continue,
+    Red_Be_Checked,     //被将军
+    Red_Be_Checkmate,   //被将死
+    Red_Be_Stalemate,   //困毙
+    Red_To_Continue,    //可正常走子
     Black_Be_Checked,
     Black_Be_Checkmate,
     Black_Be_Stalemate,
@@ -107,20 +107,20 @@ public enum State
 
     /**
      * 判断当前棋局状态
-     * @param currentpieces 棋盘棋子情况
+     * @param currentPieces 棋盘棋子情况
      * @param previousPart 上一次落子的方
      * @return 当前棋局状态
      */
-    public static State checkState(Piece[][] currentpieces, Part previousPart)
+    public static State checkState(Piece[][] currentPieces, Part previousPart)
     {
-        List<Piece[][]> allPossibleNextPieces = getAllPossibleNextPieces(currentpieces, previousPart);
+        List<Piece[][]> allPossibleNextPieces = getAllPossibleNextPieces(currentPieces, previousPart);
 
         //红方走一步之后
         if (previousPart == Part.Red)
         {
             //黑方是否被将军
-            Place currentblackBossPlace = getBossPlace(currentpieces, Part.Black);
-            if (!isSafe(currentpieces, Part.Red, currentblackBossPlace))
+            Place currentblackBossPlace = getBossPlace(currentPieces, Part.Black);
+            if (!isSafe(currentPieces, Part.Red, currentblackBossPlace))
             {
                 //黑方是否被将死
                 for (int i = 0; i < allPossibleNextPieces.size(); i++)
@@ -151,8 +151,8 @@ public enum State
         else
         {
             //红方是否被将军
-            Place currentRedBossPlace = getBossPlace(currentpieces, Part.Red);
-            if (!isSafe(currentpieces, Part.Black, currentRedBossPlace))
+            Place currentRedBossPlace = getBossPlace(currentPieces, Part.Red);
+            if (!isSafe(currentPieces, Part.Black, currentRedBossPlace))
             {
                 //红方是否被将死
                 for (int i = 0; i < allPossibleNextPieces.size(); i++)
@@ -179,5 +179,16 @@ public enum State
                 return Red_Be_Stalemate;
             }
         }
+    }
+
+    /**
+     * 根据传入的State枚举类型判断游戏是否已结束
+     * @param state 游戏状态
+     * @return 游戏是否已结束
+     */
+    public static boolean isOver(State state){
+        return state == Red_Be_Checkmate || state == Black_Be_Checkmate ||
+               state == Red_Be_Stalemate || state == Black_Be_Stalemate ||
+               state == Draw;
     }
 }

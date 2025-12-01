@@ -1,6 +1,7 @@
 package com.chess.UI.dialog;
 
 import com.chess.Game.Data;
+import com.chess.Game.DataManager;
 import com.chess.UI.component.button.BetterButton;
 import com.chess.UI.component.otherComponents.universalContentPane;
 import com.chess.UI.service.AccountService;
@@ -40,7 +41,7 @@ public class AccountDialog extends AbstractDialog<AccountService> {
         addComponent(this,"entryWindow.accountDialog.button.changeName",
             new BetterButton("更改用户名"),"cell 0 1, grow",button ->{
                 button.addActionListener(_ -> {
-                    new NameChangeDialog(this).openDialog();
+                    new UserNameChangeDialog(this).openDialog();
             });
         });
         addComponent(this,"entryWindow.accountDialog.button.changePassword",
@@ -55,6 +56,10 @@ public class AccountDialog extends AbstractDialog<AccountService> {
                 closeDialog();
                 parent.hideWindow();
                 LoginWindow.getLoginWindow().openWindow();
+                synchronized (DataManager.class){
+                    DataManager.saveData();
+                    Data.data = new Data();
+                }
             });
         });
         addComponent(this,"entryWindow.accountDialog.button.changePassword",

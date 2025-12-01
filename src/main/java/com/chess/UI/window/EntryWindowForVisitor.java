@@ -23,7 +23,7 @@ public class EntryWindowForVisitor extends AbstractWindow<EntryService>{
             System.exit(0);
         });
         //初始化窗口组件
-        this.initWindowContent();
+        initWindowContent();
     }
 
     public static EntryWindowForVisitor getEntryWindowForVisitor(){
@@ -45,7 +45,7 @@ public class EntryWindowForVisitor extends AbstractWindow<EntryService>{
                 "cell 0 0, span 2 1, grow", button ->
             button.addActionListener(_ -> {
                this.hideWindow();
-               new GameWindow(GameMode.playWithMyself.toString(),false,this).openWindow();
+               new GameWindow(GameMode.playWithMyself,this,null).openWindow();
             })
         );
         //添加AI陪练按钮
@@ -54,7 +54,7 @@ public class EntryWindowForVisitor extends AbstractWindow<EntryService>{
                 "cell 0 1, span 2 1, grow",button ->
             button.addActionListener(_ -> {
                 this.hideWindow();
-                new GameWindow(GameMode.playWithAI.toString(),false,this).openWindow();
+                new GameWindow(GameMode.playWithAI,this,null).openWindow();
             })
         );
         //添加提示登录按钮

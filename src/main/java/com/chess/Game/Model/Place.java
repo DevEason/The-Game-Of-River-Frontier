@@ -41,12 +41,19 @@ public class Place implements Serializable {
      * @return 对应棋盘坐标对象
      */
     public static Place of(int x, int y) {
+        if (x < 0 || x >= ChessBoard.RANGE_X || y < 0 || y >= ChessBoard.RANGE_Y) {
+            return NULL_PLACE;
+        }
         return placePool[x][y];
     }
 
     @Override
     public String toString() {
         return "(" + x + "," + y + ")";
+    }
+
+    public static Place copyPlace(Place place){
+        return new Place(place.x, place.y);
     }
 
 }

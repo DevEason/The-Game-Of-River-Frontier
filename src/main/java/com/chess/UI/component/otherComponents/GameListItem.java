@@ -9,17 +9,20 @@ import java.util.function.Consumer;
 
 public class GameListItem extends JComponent {
     private final String name;
+    private final String gameMode;
     private final String time;
+    private final String state;
     private boolean mouseOver = false;
     private Runnable clickAction = () -> {};
 
     private final JPopupMenu popupMenu = new JPopupMenu();
 
-    public GameListItem(String name, String time) {
+    public GameListItem(String name, String gameMode, String time, String state) {
         this.name = name;
+        this.gameMode = gameMode;
         this.time = time;
-        this.setUI(new JListItemUI());
-        this.setPreferredSize(new Dimension(0, 50));
+        this.state = state;
+        this.setPreferredSize(new Dimension(0, 60));
         this.add(popupMenu);
         this.addMouseListener(new MouseAdapter() {
             @Override
@@ -52,24 +55,41 @@ public class GameListItem extends JComponent {
         consumer.accept(this.popupMenu);
     }
 
-    private class JListItemUI extends ComponentUI {
-        @Override
-        public void paint(Graphics g, JComponent c) {
-            if(mouseOver) {
-                g.setColor(new Color(255, 255, 255, 128));
-                g.fillRoundRect(5, 5, c.getWidth() - 10, c.getHeight() - 5, 10, 10);
-            }
-            g.setColor(hashColor(name.hashCode()));
-            g.fillRoundRect(10, 10, 35, 35, 10, 10);
-            g.setColor(Color.WHITE);
-            g.drawString(time, 50, 42);
-            Font font = g.getFont();
-            g.setFont(new Font(font.getName(), Font.PLAIN, 15));
-            g.drawString(name, 50, 22);
-            g.setColor(Color.WHITE);
-            g.setFont(new Font(font.getName(), Font.PLAIN, 20));
-            g.drawString(name.substring(0, 1), 20, 35);
+    @Override
+    protected void paintComponent(Graphics g){
+        //改用更为强大的Graphics2D来绘制
+        Graphics2D g2d = (Graphics2D) g.create();
+        //抗锯齿
+        g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+
+        if(mouseOver) {
+            g2d.setColor(new Color(134, 166, 255, 127));
+            g2d.fillRoundRect(5, 5, getWidth() - 10, getHeight() - 10, 10, 10);
         }
+        g2d.setColor(hashColor(time.hashCode()));
+        g2d.fillRoundRect(10, 15, 35, 32, 10, 10);
+
+        g2d.setColor(Color.BLACK);
+        g2d.setFont(new Font("黑体", Font.PLAIN, 22));
+        g2d.drawString(name, 55, 30);
+
+        g2d.setColor(new Color(14, 9, 41));
+        g2d.setFont(new Font("黑体", Font.PLAIN, 15));
+        g2d.drawString(gameMode, 280, 25);
+
+        g2d.setFont(new Font("黑体", Font.PLAIN, 15));
+        g2d.setColor(Color.BLACK);
+        g2d.drawString(time, 50, 50);
+
+        g2d.setColor(new Color(155, 115, 254));
+        g2d.setFont(new Font("黑体", Font.BOLD, 20));
+        g2d.drawString(state, 280, 50);
+
+        g2d.setStroke(new BasicStroke(0.5f));
+        g2d.setColor(new Color(33, 23, 10, 255));
+        g2d.drawRoundRect(5, 5, getWidth() - 10, getHeight() - 10, 10, 10);
     }
 
     /**
@@ -78,8 +98,9 @@ public class GameListItem extends JComponent {
      */
     private Color hashColor(int hashCode){
         Color[] colors = {Color.PINK, Color.ORANGE, new Color(0, 201, 87), new Color(160, 102, 211),
-                        new Color(227, 207, 87), new Color(221, 160, 221), new Color(51, 161, 210),
-                        new Color(46, 139, 87), new Color(252, 230, 201), new Color(128, 138, 135)};
+                        new Color(134, 166, 255), new Color(221, 160, 221), new Color(51, 161, 210),
+                        new Color(255, 227, 50), new Color(252, 230, 201), new Color(203, 189, 225),
+                        new Color(180, 255, 149), new Color(217, 255, 0), new Color(244, 159, 105)};
         int index = Math.abs(hashCode) % colors.length;
         return colors[index];
     }

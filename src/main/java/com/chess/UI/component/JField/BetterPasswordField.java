@@ -4,7 +4,6 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.image.BufferedImage;
 
 public class BetterPasswordField extends JPasswordField{
     private static final Image eyeOpen = Toolkit.getDefaultToolkit().
@@ -18,8 +17,8 @@ public class BetterPasswordField extends JPasswordField{
     private boolean seeOrigin = false;
     private boolean isHover = false;
     private final boolean isTransParent;
-    private BufferedImage parentSnapshot;
-    private boolean isFirstCast = true;
+    //private BufferedImage parentSnapshot;
+    //private boolean isFirstCast = true;
 
     public BetterPasswordField(boolean isTransParent) {
         this.isTransParent = isTransParent;
@@ -69,24 +68,24 @@ public class BetterPasswordField extends JPasswordField{
                 RenderingHints.VALUE_TEXT_ANTIALIAS_ON);//文字抗锯齿
         g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
                 RenderingHints.VALUE_INTERPOLATION_BILINEAR);//图像双线性插值抗锯齿
-        //画背景和边框
+        //画边框
         g2.setStroke(new BasicStroke(2f));
         if(isTransParent){
             //设置组件为透明背景时，只能投射父容器的相应位置图像，而且只能用截图
             //避免重复创建BufferImage导致栈溢出
-            if(isFirstCast){
-                if (parentSnapshot == null) {
-                    Component p = getParent();
-                    parentSnapshot = new BufferedImage(
-                            p.getWidth(), p.getHeight(), BufferedImage.TYPE_INT_ARGB);
-                    Graphics2D pg = parentSnapshot.createGraphics();
-                    p.paint(pg);
-                }else {
-                    g2.drawImage(parentSnapshot, -getX(), -getY(), null);
-                }
-                isFirstCast = false;
-            }
-
+//            if(isFirstCast){
+//                if (parentSnapshot == null) {
+//                    Component p = getParent();
+//                    parentSnapshot = new BufferedImage(
+//                            p.getWidth(), p.getHeight(), BufferedImage.TYPE_INT_ARGB);
+//                    Graphics2D pg = parentSnapshot.createGraphics();
+//                    p.paint(pg);
+//                }else {
+//                    g2.drawImage(parentSnapshot, -getX(), -getY(), null);
+//                }
+//                isFirstCast = false;
+//            }
+            setOpaque(false);
             g2.setColor(new Color(97, 58, 35));
             g2.drawRoundRect(2, 2, getWidth()-4, getHeight()-4, 10, 10);
         }else{
