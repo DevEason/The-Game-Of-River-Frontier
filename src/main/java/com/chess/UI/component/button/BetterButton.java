@@ -146,11 +146,18 @@ public class BetterButton extends JButton {
                 setToolTipText(toolTip1);
             }
             if((iconPath1.equals("/image/first.png") ||
-                iconPath1.equals("/image/previous.png")) &&
-            GameService.currentStep == 1){
+                    iconPath1.equals("/image/previous.png")) &&
+                    GameService.currentStep == 1){
                 g2d.setColor(new Color(255, 255, 255, 189));
                 g2d.fillRoundRect(2,2,getWidth()-2,getHeight()-6,10,10);
                 setToolTipText("当前已是第一步");
+            }
+            if((iconPath1.equals("/image/last.png") ||
+                    iconPath1.equals("/image/next.png")) &&
+                    GameService.currentStep == GameService.totalSteps){
+                g2d.setColor(new Color(255, 255, 255, 189));
+                g2d.fillRoundRect(2,2,getWidth()-2,getHeight()-6,10,10);
+                setToolTipText("当前已是最后一步");
             }
         }
     }

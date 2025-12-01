@@ -3,7 +3,6 @@ package com.chess.UI.window;
 import com.chess.Game.Data;
 import com.chess.Game.GameRecord.GameMode;
 import com.chess.UI.component.JField.BetterTextField;
-import com.chess.UI.component.button.BetterButton;
 import com.chess.UI.component.otherComponents.BetterScrollPane;
 import com.chess.UI.component.otherComponents.GameListItem;
 import com.chess.UI.component.otherComponents.universalContentPane;
@@ -14,7 +13,6 @@ import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.image.BufferedImage;
 
 import static com.chess.UI.window.EntryWindow.getEntryWindow;
 
@@ -65,7 +63,7 @@ public class HistoryWindow extends AbstractWindow<HistoryService> {
                     label.setForeground(Color.BLACK);
                 });
         addComponent(this, "historyWindow.label.selfPlay",
-                new JLabel("<html>自娱自乐<br>[总]</html>",
+                new JLabel("<html>自娱自乐</html>",
                         SwingConstants.CENTER), "cell 0 2, grow",
                 label -> {
                     label.setFont(new Font("黑体", Font.BOLD, 30));
@@ -127,14 +125,14 @@ public class HistoryWindow extends AbstractWindow<HistoryService> {
         listPanel.setLayout(new ListLayout());
         //获取游戏记录列表，开始装载
         Data.data.listOfGameRecord.stream()
-                .sorted((a, b) -> Integer.compare(b.gameID, a.gameID)) // 按gameID倒序排列
-                .filter(gameRecord -> gameRecord.gameName != null &&
+            .filter(gameRecord -> gameRecord.gameName != null &&
                         (gameRecord.gameName.contains(search) || gameRecord.gameMode.name().contains(search) ||
                                 gameRecord.startTime.toString().contains(search) ||
                                 gameRecord.listOfState.getLast().name().contains(search)))
+            .sorted((a, b) -> Integer.compare(b.gameID, a.gameID)) // 按gameID倒序排列
             .forEach(gameRecord ->      //GameListItem是自定义列表Item组件，很好看的
                     this.addComponent(listPanel, "historyWindow.scrollPanel.item."+ gameRecord.gameID,
-                         new GameListItem(gameRecord.gameName, gameRecord.gameMode.name(),
+                         new GameListItem(String.valueOf(gameRecord.gameID), gameRecord.gameName, gameRecord.gameMode.name(),
                                 gameRecord.startTime.toLocalDate().toString() + "  " +
                                         gameRecord.startTime.toLocalTime().withNano(0),
                                     gameRecord.listOfState.getLast().name()),

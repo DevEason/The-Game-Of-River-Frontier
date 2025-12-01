@@ -50,11 +50,14 @@ public class GameWindow extends AbstractWindow<GameService> {
         if(gameMode == GameMode.seeHistory){
             //如果是查看历史记录，肯定要传入非空的gameRecord，直接读取并还原棋局即可
             setLayout(new MigLayout("insets 0","1050[250]","[250]"));
-            addComponent(this,"gameWindow.panel.displayPanel",
-            new DisplayPanel(),"cell 0 0,grow");
+            addComponent(this,"gameWindow.panel.displayPanel", new DisplayPanel(),"cell 0 0,grow");
+            setTitle("查看历史：" + gameRecord.gameName);
+            GameService.totalSteps = gameRecord.listOfMove.size();
+
         }else{
             setLayout(null);
             if(gameRecord != null){ //gameRecord非空代表传入了历史游戏，此时需要恢复上次的棋局
+                setTitle("继续游戏：" + gameRecord.gameName);
                 //关键！PieceComponent就是靠下面这个索引来读取和存储gameRecord的
                 GameService.currentGameIndex = gameRecord.gameID;
                 service.reinstatePieces(gameRecord);
@@ -69,6 +72,7 @@ public class GameWindow extends AbstractWindow<GameService> {
                 });
                 //新建gameRecord并初始化
                 service.createNewGame(gameMode,0);
+                setTitle("新游戏：" + Data.data.listOfGameRecord.getLast().gameName);
             }
 
 

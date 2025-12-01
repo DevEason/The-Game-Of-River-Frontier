@@ -129,9 +129,13 @@ public enum Piece {
     }
 
     public static Piece[][] copyCurrentPieces() {
+        return copyPieces(currentPieces);
+    }
+
+    public static Piece[][] copyPieces(Piece[][] pieces){
         Piece[][] copy = new Piece[9][10];
         for (int i = 0; i < 9; i++) {
-            System.arraycopy(currentPieces[i], 0, copy[i], 0, 10);
+            System.arraycopy(pieces[i], 0, copy[i], 0, 10);
         }
         return copy;
     }

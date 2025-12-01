@@ -28,6 +28,21 @@ public enum State
     Black_To_Continue,
     Draw;
 
+    @Override
+    public String toString(){
+        return switch (this){
+            case Red_Be_Checked -> "红方被将军";
+            case Red_Be_Checkmate -> "红方被将死";
+            case Red_Be_Stalemate -> "红方被困毙";
+            case Red_To_Continue -> "红方落子";
+            case Black_Be_Checked -> "黑方被将军";
+            case Black_Be_Checkmate -> "黑方被将死";
+            case Black_Be_Stalemate -> "黑方被困毙";
+            case Black_To_Continue -> "黑方落子";
+            case Draw -> "平局";
+        };
+    }
+
     /**
      * 得到将帅的位置
      * @param pieces 棋盘棋子情况
@@ -46,7 +61,7 @@ public enum State
                 }
             }
         }
-        return null;
+        return Place.NULL_PLACE;
     }
 
     /**
@@ -114,6 +129,31 @@ public enum State
     public static State checkState(Piece[][] currentPieces, Part previousPart)
     {
         List<Piece[][]> allPossibleNextPieces = getAllPossibleNextPieces(currentPieces, previousPart);
+
+//        Part currentPart = Part.getOpposite(previousPart); // 当前要走棋的一方
+//        Place bossPlace = getBossPlace(currentPieces, currentPart); //将帅位置
+//        //注意：findAllValidPlace 必须已排除送将
+//        // 检查当前是否被将军（将/帅是否被敌方攻击）
+//        boolean inCheck = !isSafe(currentPieces, Part.getOpposite(currentPart), bossPlace);
+//        boolean hasLegalMove = !allPossibleNextPieces.isEmpty();
+//
+//        if (inCheck) {
+//            if (!hasLegalMove) {
+//                // 被将军且无合法走法 → 将死
+//                return (currentPart == Part.Red) ? Red_Be_Checkmate : Black_Be_Checkmate;
+//            } else {
+//                // 被将军但有合法走法 → 被将军
+//                return (currentPart == Part.Red) ? Red_Be_Checked : Black_Be_Checked;
+//            }
+//        } else {
+//            if (!hasLegalMove) {
+//                // 未被将军但无任何合法走法 → 困毙
+//                return (currentPart == Part.Red) ? Red_Be_Stalemate : Black_Be_Stalemate;
+//            } else {
+//                // 正常对局
+//                return (currentPart == Part.Red) ? Red_To_Continue : Black_To_Continue;
+//            }
+//        }
 
         //红方走一步之后
         if (previousPart == Part.Red)

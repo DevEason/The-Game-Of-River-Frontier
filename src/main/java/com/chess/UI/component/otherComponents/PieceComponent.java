@@ -33,7 +33,7 @@ public class PieceComponent extends JComponent {
     private int pieceCenterX = 0;
     private int pieceCenterY = 0;
     //父容器（GameWindow）
-    private Container parent;
+    //private Container parent;
     //线程
     private Thread thread;
     private volatile boolean running;
@@ -95,7 +95,7 @@ public class PieceComponent extends JComponent {
                                 piece.currentPlace = universalContentPane.nearestValidPlace;
                                 //吃子
                                 Piece p = Piece.currentPieces[piece.currentPlace.x][piece.currentPlace.y];
-                                if(p != Piece.Null_Piece) p.pieceComponent.goDie();
+                                if(p != Piece.Null_Piece) p.pieceComponent.goDie(true);
                                 //记录
                                 Piece[][] pieces = Piece.copyCurrentPieces();
                                 GameRecord gameRecord = Data.data.listOfGameRecord.get(GameService.currentGameIndex);
@@ -106,7 +106,7 @@ public class PieceComponent extends JComponent {
 
                                     gameRecord.listOfNewPieces.add(Piece.copyCurrentPieces()); //记录当前Move之后的棋盘
 
-                                    State state = State.checkState(pieces, piece.part);
+                                    State state = State.checkState(Piece.copyCurrentPieces(), piece.part);
                                     gameRecord.listOfState.add(state); //记录当前Move之后的棋局状态
                                     System.out.println(state + "\n======");
 
@@ -209,23 +209,27 @@ public class PieceComponent extends JComponent {
         new Thread(this::closeMouseLocationMonitor).start();
     }
     //被吃以后，棋子组件死亡，进入墓碑模式
-    public void goDie(){
+    public void goDie(boolean animation){
         alive = false;//死亡
         isActive = false;//失活
         piece.currentPlace = Place.NULL_PLACE;//位置记为空
         //把棋子移动到墓碑位置
         if(piece.part == Part.Red){
             if(piece.role == Role.Boss){
-                movePiece(getLocation(),ChessBoard.redTomb[15]);
+                if(animation) movePiece(getLocation(),ChessBoard.redTomb[15], 30);
+                else setLocation(ChessBoard.redTomb[15]);
             }else{
-                movePiece(getLocation(),ChessBoard.redTomb[deathRedIndex]);
+                if(animation) movePiece(getLocation(),ChessBoard.redTomb[deathRedIndex], 30);
+                else setLocation(ChessBoard.redTomb[deathRedIndex]);
             }
             deathRedIndex++;
         }else{
             if(piece.role == Role.Boss){
-                movePiece(getLocation(),ChessBoard.blackTomb[15]);
+                if(animation) movePiece(getLocation(),ChessBoard.blackTomb[15], 30);
+                else setLocation(ChessBoard.blackTomb[15]);
             }else{
-                movePiece(getLocation(),ChessBoard.blackTomb[deathBlackIndex]);
+                if(animation) movePiece(getLocation(),ChessBoard.blackTomb[deathBlackIndex], 30);
+                else setLocation(ChessBoard.blackTomb[deathBlackIndex]);
             }
             deathBlackIndex++;
         }
@@ -247,7 +251,6 @@ public class PieceComponent extends JComponent {
     }
     public void addMouseLocationMonitor(Container parent){
         running = true;
-        this.parent = parent;
         thread = new Thread(() -> {
             while(running){
                 if(isActive && isSelected){
@@ -300,8 +303,7 @@ public class PieceComponent extends JComponent {
         }
     }
 
-    private void movePiece(Point start, Point end){
-        int steps = 30;
+    private void movePiece(Point start, Point end, int steps){
         final int[] count = {0};
         Timer timer = new Timer(5, null);
         timer.addActionListener(_ ->{

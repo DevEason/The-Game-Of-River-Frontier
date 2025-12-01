@@ -64,6 +64,7 @@ public class EntryWindowForVisitor extends AbstractWindow<EntryService>{
             button.addActionListener(_ -> {
                 this.hideWindow();
                 getLoginWindowForVisitor().openWindow();
+                Data.data = new Data();
             })
         );
         //添加设置按钮

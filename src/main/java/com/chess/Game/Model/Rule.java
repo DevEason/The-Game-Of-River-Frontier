@@ -1,5 +1,8 @@
 package com.chess.Game.Model;
 
+import com.chess.Game.GameRecord.Move;
+import com.chess.Game.GameRecord.State;
+
 import java.util.ArrayList;
 import java.util.List;
 /**
@@ -50,7 +53,12 @@ public interface Rule
      * @param to 走棋后位置
      * @return 是否会造成将帅照面
      */
-    boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to);
+    default boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to){
+        Piece[][] nextPieces = Move.getNextPieces(pieces, new Move(pieces, from, to));
+        Place myBossPlace = State.getBossPlace(nextPieces, part);
+        Place enemyBossPlace = State.getBossPlace(nextPieces, Part.getOpposite(part));
+        return myBossPlace.x == enemyBossPlace.x && !hasBlock(nextPieces, myBossPlace, enemyBossPlace);
+    }
 
     /**
      * 对走子操作进行预先检查
@@ -62,17 +70,16 @@ public interface Rule
      */
     default boolean basicPreCheck(Piece[][] pieces, Part part, Place from, Place to)
     {
-
-        if (from.x == -1 || from.y == -1 || to.x == -1 || to.y == -1)
+        if (from == Place.NULL_PLACE || to == Place.NULL_PLACE)
         {
             return false;
-        } else if (pieces[from.x][from.y].name == null || pieces[from.x][from.y].part != part)
+        } else if (pieces[from.x][from.y] == Piece.Null_Piece || pieces[from.x][from.y].part != part)
         {
             return false;
         } else if (from.x == to.x && from.y == to.y)
         {
             return false;
-        } else if (getPlaceNature(pieces, part, to) == 1)
+        } else if (getPlaceNature(pieces, part, to) == MYPART)
         {
             return false;
         } else if (!isNextMoveInRange(pieces, part, from,to))
@@ -91,7 +98,7 @@ public interface Rule
      */
     default int getPlaceNature(Piece[][] pieces, Part part, Place place)
     {
-        if (pieces[place.x][place.y].name == null)
+        if (pieces[place.x][place.y] == Piece.Null_Piece)
         {
             return NULL;
         } else if (pieces[place.x][place.y].part == part)
@@ -135,7 +142,7 @@ public interface Rule
         {
             for (int y = Math.min(first.y, second.y) + 1; y < Math.max(first.y, second.y); y++)
             {
-                if (pieces[first.x][y].name != null)
+                if (pieces[first.x][y] != Piece.Null_Piece)
                 {
                     return true;
                 }
@@ -147,7 +154,7 @@ public interface Rule
         {
             for (int x = Math.min(first.x, second.x) + 1; x < Math.max(first.x, second.x); x++)
             {
-                if (pieces[x][first.y].name != null)
+                if (pieces[x][first.y] != Piece.Null_Piece)
                 {
                     return true;
                 }
