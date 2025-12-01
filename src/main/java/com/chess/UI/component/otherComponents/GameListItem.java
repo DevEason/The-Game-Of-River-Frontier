@@ -1,13 +1,13 @@
 package com.chess.UI.component.otherComponents;
 
 import javax.swing.*;
-import javax.swing.plaf.ComponentUI;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.function.Consumer;
 
 public class GameListItem extends JComponent {
+    private final String gameID;
     private final String name;
     private final String gameMode;
     private final String time;
@@ -17,12 +17,13 @@ public class GameListItem extends JComponent {
 
     private final JPopupMenu popupMenu = new JPopupMenu();
 
-    public GameListItem(String name, String gameMode, String time, String state) {
+    public GameListItem(String gameID, String name, String gameMode, String time, String state) {
+        this.gameID = gameID;
         this.name = name;
         this.gameMode = gameMode;
         this.time = time;
         this.state = state;
-        this.setPreferredSize(new Dimension(0, 60));
+        this.setPreferredSize(new Dimension(0, 80));
         this.add(popupMenu);
         this.addMouseListener(new MouseAdapter() {
             @Override
@@ -69,23 +70,27 @@ public class GameListItem extends JComponent {
             g2d.fillRoundRect(5, 5, getWidth() - 10, getHeight() - 10, 10, 10);
         }
         g2d.setColor(hashColor(time.hashCode()));
-        g2d.fillRoundRect(10, 15, 35, 32, 10, 10);
+        g2d.fillRoundRect(10, 25, 35, 35, 10, 10);
+
+        g2d.setColor(Color.WHITE);
+        g2d.setFont(new Font("黑体", Font.PLAIN, 22));
+        g2d.drawString(gameID, getCenterX(g2d,10,35,gameID), 50);
 
         g2d.setColor(Color.BLACK);
         g2d.setFont(new Font("黑体", Font.PLAIN, 22));
-        g2d.drawString(name, 55, 30);
+        g2d.drawString(name, 60, 35);
 
         g2d.setColor(new Color(14, 9, 41));
         g2d.setFont(new Font("黑体", Font.PLAIN, 15));
-        g2d.drawString(gameMode, 280, 25);
+        g2d.drawString(gameMode, 270, 30);
 
         g2d.setFont(new Font("黑体", Font.PLAIN, 15));
         g2d.setColor(Color.BLACK);
-        g2d.drawString(time, 50, 50);
+        g2d.drawString(time, 55, 60);
 
         g2d.setColor(new Color(155, 115, 254));
         g2d.setFont(new Font("黑体", Font.BOLD, 20));
-        g2d.drawString(state, 280, 50);
+        g2d.drawString(state, 250, 60);
 
         g2d.setStroke(new BasicStroke(0.5f));
         g2d.setColor(new Color(33, 23, 10, 255));
@@ -103,5 +108,9 @@ public class GameListItem extends JComponent {
                         new Color(180, 255, 149), new Color(217, 255, 0), new Color(244, 159, 105)};
         int index = Math.abs(hashCode) % colors.length;
         return colors[index];
+    }
+
+    private int getCenterX(Graphics gr, int start, int containerWidth, String text){
+        return start + (containerWidth - gr.getFontMetrics().stringWidth(text)) / 2;
     }
 }

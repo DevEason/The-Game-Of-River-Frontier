@@ -14,10 +14,9 @@ import java.util.List;
 import java.util.function.Consumer;
 
 public class GameService extends AbstractService{
-    public boolean isOver = true;
-    public boolean isStop = true;
-    public boolean display = false;
+    private boolean display = false;
     public static int currentStep = 1;
+    public static int totalSteps;
     public static int currentGameIndex;
 
     //棋子初始化方法
@@ -44,6 +43,7 @@ public class GameService extends AbstractService{
     //恢复棋子原有布局
     public void reinstatePieces(GameRecord gameRecord){
         //活棋恢复上次棋盘位置
+        //piece.currentPlace也要更新
         Piece[][] latestPieces = gameRecord.listOfNewPieces.getLast();
         for (int i = 0; i < ChessBoard.RANGE_X; i++) {
             for (int j = 0; j < ChessBoard.RANGE_Y; j++) {
@@ -55,6 +55,7 @@ public class GameService extends AbstractService{
                     getWindow().add(piece.pieceComponent);
                     piece.pieceComponent.addMouseLocationMonitor(getWindow());
                     piece.pieceComponent.setActive(piece.part == gameRecord.listOfPart.getLast());
+                    piece.currentPlace = Place.of(i, j);
                 }
             }
         }
@@ -64,9 +65,11 @@ public class GameService extends AbstractService{
             listOfEatenPieces.forEach(piece ->{
                 getWindow().add(piece.pieceComponent);
                 piece.pieceComponent.setSize(new Dimension(ChessBoard.PIECE_DIAMETER,ChessBoard.PIECE_DIAMETER));
-                piece.pieceComponent.goDie();
+                piece.pieceComponent.goDie(false);
+                piece.currentPlace = Place.NULL_PLACE;
             });
         }
+        Piece.updateCurrentPieces();
     }
 
     //所有棋子之间的通信
@@ -106,13 +109,14 @@ public class GameService extends AbstractService{
         else System.out.println("当前已经是第一步");
     }
     public void next(){
-        currentStep++;
+        if(currentStep < totalSteps) currentStep++;
+        else System.out.println("当前已经是最后一步");
     }
     public void first(){
         currentStep = 1;
     }
     public void last(){
-
+        currentStep = totalSteps;
     }
 
 }

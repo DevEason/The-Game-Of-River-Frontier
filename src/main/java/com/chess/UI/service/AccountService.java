@@ -220,6 +220,7 @@ public class AccountService extends AbstractService{
                 }else{
                     System.out.println("用户"+userName+"数据删除失败");
                 }
+                Data.data = new Data();
                 return true;
             }
         }else{

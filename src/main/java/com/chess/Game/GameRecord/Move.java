@@ -77,10 +77,7 @@ public class Move implements Serializable
      */
     public static Piece[][] getNextPieces(Piece[][] currentPieces, Move move)
     {
-        Piece[][] nextPieces = new Piece[9][10];
-        for (int i = 0; i < 9; i++) {
-            System.arraycopy(currentPieces[i], 0, nextPieces[i], 0, 10);
-        }
+        Piece[][] nextPieces = Piece.copyPieces(currentPieces);
         Piece piece = move.currentPieces[move.from.x][move.from.y];
         Place from = move.from;
         Place to = move.to;

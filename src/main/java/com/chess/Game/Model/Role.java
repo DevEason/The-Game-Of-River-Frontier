@@ -1,10 +1,11 @@
 package com.chess.Game.Model;
 
+import com.chess.Game.GameRecord.Move;
+import com.chess.Game.GameRecord.State;
+
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.chess.Game.GameRecord.State.getBossPlace;
-import static com.chess.Game.Model.Part.getOpposite;
 import static java.lang.Math.abs;
 
 /**
@@ -19,6 +20,7 @@ public enum Role
         @Override
         public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to)
         {
+            Piece[][] nextPieces = Move.getNextPieces(pieces,new Move(pieces, from, to));
             if (willCauseBossFaceBoss(pieces, part, from, to))
             {
                 return false;
@@ -27,11 +29,11 @@ public enum Role
             {
                 if (abs(from.x - to.x) == 1 && (from.y - to.y) == 0)
                 {
-                    return true;
+                    return State.isSafe(nextPieces, Part.getOpposite(part), to);
                 }
                 if (abs(from.y - to.y) == 1 && (from.x - to.x) == 0)
                 {
-                    return true;
+                    return State.isSafe(nextPieces, Part.getOpposite(part), to);
                 }
             }
             return false;
@@ -67,18 +69,13 @@ public enum Role
             return List.of();
         }
 
-        @Override
-        public boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to)
-        {
-            Place enemyBossPlace = getBossPlace(pieces, getOpposite(part));
-            if (to.x == enemyBossPlace.x
-                &&
-                !hasBlock(pieces, to, enemyBossPlace))
-            {
-                return true;
-            }
-            return false;
-        }
+//        @Override
+//        public boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to)
+//        {
+//            Place enemyBossPlace = getBossPlace(pieces, getOpposite(part));
+//            return to.x == enemyBossPlace.x &&
+//                    !hasBlock(pieces, to, enemyBossPlace);
+//        }
     }),
 
     //士：
@@ -88,6 +85,7 @@ public enum Role
         @Override
         public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to)
         {
+            Piece[][] nextPieces = Move.getNextPieces(pieces,new Move(pieces, from, to));
             if (willCauseBossFaceBoss(pieces, part, from, to))
             {
                 return false;
@@ -96,7 +94,7 @@ public enum Role
             {
                 if (abs(from.x - to.x) == 1 && abs(from.y - to.y) == 1)
                 {
-                    return true;
+                    return State.isSafe(nextPieces, Part.getOpposite(part), State.getBossPlace(pieces, part));
                 }
             }
             return false;
@@ -132,19 +130,15 @@ public enum Role
             return List.of();
         }
 
-        @Override
-        public boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to)
-        {
-            Place myBossPlace = getBossPlace(pieces, part);
-            Place enemyBossPlace = getBossPlace(pieces, getOpposite(part));
-            if (!hasBlock(pieces, from, myBossPlace)
-                &&
-                !hasBlock(pieces, from, enemyBossPlace))
-            {
-                return true;
-            }
-            return false;
-        }
+//        @Override
+//        public boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to)
+//        {
+//            Place myBossPlace = getBossPlace(pieces, part);
+//            Place enemyBossPlace = getBossPlace(pieces, getOpposite(part));
+//            return !hasBlock(pieces, from, myBossPlace)
+//                    &&
+//                    !hasBlock(pieces, from, enemyBossPlace);
+//        }
     }),
 
     //象：
@@ -154,6 +148,7 @@ public enum Role
         @Override
         public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to)
         {
+            Piece[][] nextPieces = Move.getNextPieces(pieces,new Move(pieces, from, to));
             if (willCauseBossFaceBoss(pieces, part, from, to))
             {
                 return false;
@@ -166,7 +161,7 @@ public enum Role
                     &&
                     legNature == 0)
                 {
-                    return true;
+                    return State.isSafe(nextPieces, Part.getOpposite(part), State.getBossPlace(pieces, part));
                 }
             }
             return false;
@@ -202,19 +197,15 @@ public enum Role
             return result;
         }
 
-        @Override
-        public boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to)
-        {
-            Place myBossPlace = getBossPlace(pieces, part);
-            Place enemyBossPlace = getBossPlace(pieces, getOpposite(part));
-            if (!hasBlock(pieces, from, myBossPlace)
-                &&
-                !hasBlock(pieces, from, enemyBossPlace))
-            {
-                return true;
-            }
-            return false;
-        }
+//        @Override
+//        public boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to)
+//        {
+//            Place myBossPlace = getBossPlace(pieces, part);
+//            Place enemyBossPlace = getBossPlace(pieces, getOpposite(part));
+//            return !hasBlock(pieces, from, myBossPlace)
+//                    &&
+//                    !hasBlock(pieces, from, enemyBossPlace);
+//        }
     }),
 
     //马：
@@ -224,6 +215,7 @@ public enum Role
         @Override
         public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to)
         {
+            Piece[][] nextPieces = Move.getNextPieces(pieces,new Move(pieces, from, to));
             if (willCauseBossFaceBoss(pieces, part, from, to))
             {
                 return false;
@@ -238,7 +230,7 @@ public enum Role
                     &&
                     eyeNature == 0)
                 {
-                    return true;
+                    return State.isSafe(nextPieces, Part.getOpposite(part), State.getBossPlace(pieces, part));
                 }
                 return false;
             }
@@ -260,19 +252,15 @@ public enum Role
             return result;
         }
 
-        @Override
-        public boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to)
-        {
-            Place myBossPlace = getBossPlace(pieces, part);
-            Place enemyBossPlace = getBossPlace(pieces, getOpposite(part));
-            if (!hasBlock(pieces, from, myBossPlace)
-                    &&
-                    !hasBlock(pieces, from, enemyBossPlace))
-            {
-                return true;
-            }
-            return false;
-        }
+//        @Override
+//        public boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to)
+//        {
+//            Place myBossPlace = getBossPlace(pieces, part);
+//            Place enemyBossPlace = getBossPlace(pieces, getOpposite(part));
+//            return !hasBlock(pieces, from, myBossPlace)
+//                    &&
+//                    !hasBlock(pieces, from, enemyBossPlace);
+//        }
     }),
 
     //车：
@@ -282,6 +270,7 @@ public enum Role
         @Override
         public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to)
         {
+            Piece[][] nextPieces = Move.getNextPieces(pieces,new Move(pieces, from, to));
             if (willCauseBossFaceBoss(pieces, part, from, to))
             {
                 return false;
@@ -290,7 +279,7 @@ public enum Role
             {
                 if (!hasBlock(pieces, from, to))
                 {
-                    return true;
+                    return State.isSafe(nextPieces, Part.getOpposite(part), State.getBossPlace(pieces, part));
                 }
             }
             return false;
@@ -314,24 +303,6 @@ public enum Role
             return result;
         }
 
-        @Override
-        public boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to)
-        {
-            Place myBossPlace = getBossPlace(pieces, part);
-            Place enemyBossPlace = getBossPlace(pieces, Part.getOpposite(part));
-            if (myBossPlace.x != enemyBossPlace.x)
-            {
-                return false;
-            } else if ((!hasBlock(pieces, from, myBossPlace))
-                        &&
-                        (!hasBlock(pieces, from, enemyBossPlace))
-                        &&
-                        (from.x - to.x != 0))
-            {
-                return true;
-            }
-            return false;
-        }
     }),
 
     //炮：
@@ -341,6 +312,8 @@ public enum Role
         @Override
         public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to)
         {
+            Piece[][] nextPieces = Move.getNextPieces(pieces,new Move(pieces, from, to));
+            Place bossPlace = State.getBossPlace(pieces, part);
             if (willCauseBossFaceBoss(pieces, part, from, to))
             {
                 return false;
@@ -349,13 +322,13 @@ public enum Role
             {
                 if (!hasBlock(pieces, from, to) && getPlaceNature(pieces, part, to) == 0)
                 {
-                    return true;
+                    return State.isSafe(nextPieces, Part.getOpposite(part), bossPlace);
                 }
                 if (getPlaceNature(pieces, part, to) == -1
                     &&
                     hasOneBlock(pieces, from, to))
                 {
-                    return true;
+                    return State.isSafe(nextPieces, Part.getOpposite(part), bossPlace);
                 }
             }
             return false;
@@ -379,24 +352,13 @@ public enum Role
             return result;
         }
 
-        @Override
-        public boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to)
-        {
-            Place myBossPlace = getBossPlace(pieces, part);
-            Place enemyBossPlace = getBossPlace(pieces, Part.getOpposite(part));
-            if (myBossPlace.x != enemyBossPlace.x)
-            {
-                return false;
-            } else if ((!hasBlock(pieces, from, myBossPlace))
-                    &&
-                    (!hasBlock(pieces, from, enemyBossPlace))
-                    &&
-                    (from.x - to.x != 0))
-            {
-                return true;
-            }
-            return false;
-        }
+//        @Override
+//        public boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to)
+//        {
+//            Place myBossPlace = getBossPlace(pieces, part);
+//            Place enemyBossPlace = getBossPlace(pieces, Part.getOpposite(part));
+//            return myBossPlace.x == enemyBossPlace.x;
+//        }
 
         /**
          * 判断两位置间是否只有一个棋子
@@ -418,7 +380,7 @@ public enum Role
                 int blockNumber = 0;
                 for (int y = Math.min(first.y, second.y) + 1; y < Math.max(first.y, second.y); y++)
                 {
-                    if (pieces[first.x][y].name != null)
+                    if (pieces[first.x][y] != Piece.Null_Piece)
                     {
                         blockNumber++;
                     }
@@ -437,7 +399,7 @@ public enum Role
                 int blockNumber = 0;
                 for (int x = Math.min(first.x, second.x) + 1; x < Math.max(first.x, second.x); x++)
                 {
-                    if (pieces[x][first.y].name != null)
+                    if (pieces[x][first.y] != Piece.Null_Piece)
                     {
                         blockNumber++;
                     }
@@ -458,11 +420,12 @@ public enum Role
     //兵、卒：
     Soldier(new Rule()
     {
-
         //兵走子：只能向前一步，过河后可以左右走
         @Override
         public boolean checkValidity(Piece[][] pieces, Part part, Place from, Place to)
         {
+            Piece[][] nextPieces = Move.getNextPieces(pieces,new Move(pieces, from, to));
+            Place bossPlace = State.getBossPlace(pieces, part);
             if (willCauseBossFaceBoss(pieces, part, from, to))
             {
                 return false;
@@ -477,7 +440,7 @@ public enum Role
                     {
                         if (from.y - to.y == 1 && from.x == to.x)
                         {
-                            return true;
+                            return State.isSafe(nextPieces, Part.getOpposite(part), bossPlace);
                         } else
                         {
                             return false;
@@ -488,10 +451,10 @@ public enum Role
                     {
                         if (from.y - to.y == 1 && from.x == to.x)
                         {
-                            return true;
+                            return State.isSafe(nextPieces, Part.getOpposite(part), bossPlace);
                         } else if (abs(from.x - to.x) == 1 && from.y == to.y)
                         {
-                            return true;
+                            return State.isSafe(nextPieces, Part.getOpposite(part), bossPlace);
                         } else
                         {
                             return false;
@@ -506,7 +469,7 @@ public enum Role
                     {
                         if (from.y - to.y == -1 && from.x == to.x)
                         {
-                            return true;
+                            return State.isSafe(nextPieces, Part.getOpposite(part), bossPlace);
                         } else
                         {
                             return false;
@@ -517,10 +480,10 @@ public enum Role
                     {
                         if (from.y - to.y == -1 && from.x == to.x)
                         {
-                            return true;
+                            return State.isSafe(nextPieces, Part.getOpposite(part), bossPlace);
                         } else if (abs(from.x - to.x) == 1 && from.y == to.y)
                         {
-                            return true;
+                            return State.isSafe(nextPieces, Part.getOpposite(part), bossPlace);
                         } else
                         {
                             return false;
@@ -561,59 +524,54 @@ public enum Role
             return result;
         }
 
-        @Override
-        public boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to)
-        {
-            Place myBossPlace = getBossPlace(pieces, part);
-            Place enemyBossPlace = getBossPlace(pieces, Part.getOpposite(part));
-            if (myBossPlace.x != enemyBossPlace.x)
-            {
-                return false;
-            }
-            //红方兵
-            if (part == Part.Red)
-            {
-                //未过河
-                if (from.y >= 5 && from.y <= 9)
-                {
-                    return false;
-                }
-                //已过河
-                else if (from.y >= 0 && from.y <= 4)
-                {
-                    if ((!hasBlock(pieces, from, myBossPlace))
-                        &&
-                        (!hasBlock(pieces, from, enemyBossPlace))
-                        &&
-                        (from.x - to.x != 0))
-                    {
-                        return true;
-                    }
-                }
-            }
-            //黑方兵
-            if (part == Part.Black)
-            {
-                //未过河
-                if (from.y >= 0 && from.y <= 4)
-                {
-                    return false;
-                }
-                //已过河
-                else if (from.y >= 5 && from.y <= 9)
-                {
-                    if ((!hasBlock(pieces, from, myBossPlace))
-                            &&
-                            (!hasBlock(pieces, from, enemyBossPlace))
-                            &&
-                            (from.x - to.x != 0))
-                    {
-                        return true;
-                    }
-                }
-            }
-            return false;
-        }
+//        @Override
+//        public boolean willCauseBossFaceBoss(Piece[][] pieces, Part part, Place from, Place to)
+//        {
+//            Place myBossPlace = getBossPlace(pieces, part);
+//            Place enemyBossPlace = getBossPlace(pieces, Part.getOpposite(part));
+//            if (myBossPlace.x != enemyBossPlace.x) {
+//                return false;
+//            }
+//            //红方兵
+//            if (part == Part.Red)
+//            {
+//                //未过河
+//                if (from.y >= 5 && from.y <= 9)
+//                {
+//                    return false;
+//                }
+//                //已过河
+//                else if (from.y >= 0 && from.y <= 4)
+//                {
+//                    if ((!hasBlock(pieces, from, myBossPlace))
+//                            &&
+//                            (!hasBlock(pieces, from, enemyBossPlace))
+//                            &&
+//                            (from.x - to.x != 0)) {
+//                        return true;
+//                    }
+//                }
+//            }
+//            //黑方兵
+//            if (part == Part.Black)
+//            {
+//                //未过河
+//                if (from.y >= 0 && from.y <= 4)
+//                {
+//                    return false;
+//                }
+//                //已过河
+//                else if (from.y >= 5 && from.y <= 9)
+//                {
+//                    return (!hasBlock(pieces, from, myBossPlace))
+//                            &&
+//                            (!hasBlock(pieces, from, enemyBossPlace))
+//                            &&
+//                            (from.x - to.x != 0);
+//                }
+//            }
+//            return false;
+//        }
     });
 
     public final Rule rule;

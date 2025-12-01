@@ -20,7 +20,6 @@ public enum GameMode
             case playOnWebsite -> "联机游戏";
             case seeHistory -> "历史对战";
             case test -> "测试";
-            default -> "中国象棋欢迎你~";
         };
     }
 }

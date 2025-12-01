@@ -44,6 +44,9 @@ public class HistoryService extends AbstractService{
                 new String[]{"确认删除", "取消"},"确认删除");
         if(option == JOptionPane.YES_OPTION) {
             Data.data.listOfGameRecord.removeIf(record -> record != null && record.gameID == gameRecord.gameID);
+            Data.data.listOfGameRecord.forEach(record -> {
+                record.gameID = Data.data.listOfGameRecord.indexOf(record);
+            });
             HistoryWindow.getHistoryWindow().refreshText();
             HistoryWindow.getHistoryWindow().initRecordList();
         }

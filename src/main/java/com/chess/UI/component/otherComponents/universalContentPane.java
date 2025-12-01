@@ -1,6 +1,7 @@
 package com.chess.UI.component.otherComponents;
 
 import com.chess.Game.Data;
+import com.chess.Game.GameRecord.State;
 import com.chess.Game.Model.*;
 import com.chess.UI.service.GameService;
 
@@ -229,20 +230,19 @@ public class universalContentPane extends JPanel {
 
         if(forGame && !seeHistory){
             Part part = Data.data.listOfGameRecord.get(GameService.currentGameIndex).listOfPart.getLast();
+            State state = Data.data.listOfGameRecord.get(GameService.currentGameIndex).listOfState.getLast();
             String text;
             Color innerColor;
             if(part == Part.Black){
-                text = "黑方落子";
                 innerColor = new Color(23, 22, 19);
             }else{
-                text = "红方落子";
                 innerColor = new Color(180, 30, 30);
             }
             Shape textShape = new Font("黑体", Font.BOLD, 40).
-                    createGlyphVector(g2d.getFontRenderContext(), text).getOutline();
+                    createGlyphVector(g2d.getFontRenderContext(), state.toString()).getOutline();
 
             // 调整位置
-            Shape positionedText = AffineTransform.getTranslateInstance(1100, 50).
+            Shape positionedText = AffineTransform.getTranslateInstance(1070, 50).
                     createTransformedShape(textShape);
 
             // 先描边再填充
