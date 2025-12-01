@@ -34,7 +34,7 @@ public class GameRecord implements Serializable
     public int aiDepth;
 
     public List<Move> listOfMove;
-    public List<Piece[][]> listOfNewPieces;
+    public List<Piece[][]> listOfPieces;
     public List<Part> listOfPart;
     public List<State> listOfState;
 
@@ -47,7 +47,7 @@ public class GameRecord implements Serializable
         this.aiDepth = aiDepth;
 
         this.listOfMove = new ArrayList<>();
-        this.listOfNewPieces = new ArrayList<>();
+        this.listOfPieces = new ArrayList<>();
         this.listOfPart = new ArrayList<>();
         this.listOfState = new ArrayList<>();
     }
@@ -61,13 +61,8 @@ public class GameRecord implements Serializable
     public void addMove(Piece[][] currentPieces, Move move)
     {
         listOfMove.add(move);
-        listOfNewPieces.add(Move.getNextPieces(currentPieces, move));
+        listOfPieces.add(Move.getNextPieces(currentPieces, move));
     }
-
-    /**
-     * 判断
-     */
-
 
     @Override
     public String toString(){
@@ -92,7 +87,7 @@ public class GameRecord implements Serializable
                 gameRecord.listOfMove,
                 gameRecord.listOfPart,
                 gameRecord.listOfState,
-                gameRecord.listOfNewPieces == null ? "[]" : listOfNewPiecesToString(gameRecord.listOfNewPieces)
+                gameRecord.listOfPieces == null ? "[]" : listOfNewPiecesToString(gameRecord.listOfPieces)
                 );
     }
 
