@@ -104,12 +104,6 @@ public class HistoryWindow extends AbstractWindow<HistoryService> {
                     label.setFont(new Font("黑体", Font.BOLD, 30));
                     label.setForeground(Color.BLACK);
                 });
-//        addComponent(this, "historyWindow.button.testSeeHistory",
-//                new BetterButton("测试查看历史"), "cell 0 5, grow",
-//                button -> button.addActionListener(_ -> {
-//                    this.hideWindow();
-//                    new GameWindow(GameMode.seeHistory,this).openWindow();;
-//                }));
         addComponent(this,"historyWindow.betterTextField.searchField",
                 new BetterTextField(true),"cell 2 0, grow",
                 field -> field.addKeyListener(service.refreshListAdapter()));

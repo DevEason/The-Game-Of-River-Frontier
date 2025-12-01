@@ -28,13 +28,14 @@ public class GameWindow extends AbstractWindow<GameService> {
             if(gameMode == GameMode.seeHistory){
                 HistoryWindow.getHistoryWindow().openWindow();
             }else {
-//                if(gameRecord != null){ //说明是从中途开始下棋的
-//                }else{ //是从头开始下棋的
-//                }
+                if(gameRecord != null){
+                    //说明是从中途开始下棋的，需要更新HistoryWindow中显示的棋局情况
+                    HistoryWindow.getHistoryWindow().initWindowContent();
+                }
                 parent.openWindow();
-                service.initPieces(piece -> {
-                    piece.pieceComponent.refreshPiece();
-                });
+                service.initPieces(piece ->
+                    piece.pieceComponent.refreshPiece()
+                );
                 System.out.println(Data.data.listOfGameRecord.get(GameService.currentGameIndex));
             }
         });

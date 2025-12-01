@@ -231,7 +231,6 @@ public class universalContentPane extends JPanel {
         if(forGame && !seeHistory){
             Part part = Data.data.listOfGameRecord.get(GameService.currentGameIndex).listOfPart.getLast();
             State state = Data.data.listOfGameRecord.get(GameService.currentGameIndex).listOfState.getLast();
-            String text;
             Color innerColor;
             if(part == Part.Black){
                 innerColor = new Color(23, 22, 19);
