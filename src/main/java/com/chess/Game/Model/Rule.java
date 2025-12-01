@@ -180,4 +180,39 @@ public interface Rule
         }
         return result;
     }
+
+    /**
+     * 返回不合法原因
+     * @param pieces 棋盘棋子情况
+     * @param part 当前棋手势力方
+     * @param from  当前棋子在棋盘坐标位置
+     * @param to 目标位置
+     * @return 不合法原因
+     */
+    default public String report(Piece[][] pieces, Part part, Place from, Place to)
+    {
+        if (from.x == -1 || from.y == -1 || to.x == -1 || to.y == -1)
+        {
+            return "同志，你出界了";
+        } else if (pieces[from.x][from.y].name == null || pieces[from.x][from.y].part != part)
+        {
+            return "动你自己的棋";
+        } else if (from.x == to.x && from.y == to.y)
+        {
+            return "不能原地踏步哟";
+        } else if (getPlaceNature(pieces, part, to) == 1)
+        {
+            return "喜欢自己吃自己吗？";
+        } else if (!isNextMoveInRange(pieces, part, from,to))
+        {
+            return "好好看自己能走的范围";
+        } else if (willCauseBossFaceBoss(pieces, part, from, to))
+        {
+            return "这样会导致将帅照面哦";
+        } else
+        {
+            Piece selectedPiece = pieces[from.x][from.y];
+            return selectedPiece.name + "不能这么走哦";
+        }
+    }
 }
