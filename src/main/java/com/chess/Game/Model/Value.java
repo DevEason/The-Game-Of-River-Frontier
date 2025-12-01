@@ -86,7 +86,7 @@ public enum Value {
     public final int originValue;
 
     //占位分数组
-    final int[] placeValue;
+    public final int[] placeValue;
 
     Value(int originValue, int[] placeValue) {
         this.originValue = originValue;

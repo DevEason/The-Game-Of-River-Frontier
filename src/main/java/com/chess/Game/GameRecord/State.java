@@ -121,6 +121,14 @@ public enum State
     }
 
     /**
+     * 判断是否是和棋
+     * @param currentPieces 棋盘棋子情况
+     * @param gameRecord 当前棋局记录
+     * @param nextPart 下一步落子方
+     * return 是否是和棋
+     */
+
+    /**
      * 判断当前棋局状态
      * @param currentPieces 棋盘棋子情况
      * @param previousPart 上一次落子的方
