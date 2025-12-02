@@ -127,12 +127,11 @@ public class BetterButton extends JButton {
         }
         //其次是纯图标的情况
         else {
-            //如果两个图标都存在，就需要在按钮点击时切换图标
-            if(iconImage2 != null && selected) {
-                g2d.drawImage(iconImage2, -1, -1, this);
+            g2d.drawImage(iconImage1, -1, -1, this);
+            if(iconPath1.equals("/image/display.png") && iconPath2.equals("/image/pause.png")){
+                if(GameService.display) g2d.drawImage(iconImage2, -1, -1, this);
+                else g2d.drawImage(iconImage1, -1, -1, this);
             }
-            //集成了一个图标以及两个图标的情况
-            else g2d.drawImage(iconImage1, -1, -1, this);
             //鼠标悬停时添加半透明蒙版
             if(mouseHover && !((iconPath1.equals("/image/first.png") ||
                     iconPath1.equals("/image/previous.png")) &&

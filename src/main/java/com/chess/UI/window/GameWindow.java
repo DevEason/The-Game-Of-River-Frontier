@@ -5,6 +5,7 @@ import com.chess.Game.GameRecord.GameMode;
 import com.chess.Game.GameRecord.GameRecord;
 import com.chess.Game.Model.Part;
 import com.chess.Game.Model.Piece;
+import com.chess.UI.component.button.BetterButton;
 import com.chess.UI.component.otherComponents.universalContentPane;
 import com.chess.UI.component.panel.DisplayPanel;
 import com.chess.UI.service.GameService;
@@ -86,6 +87,10 @@ public class GameWindow extends AbstractWindow<GameService> {
                 service.createNewGame(gameMode,0);//该方法已初始化GameService.currentGameIndex和GameService.currentStep
                 setTitle("新游戏：" + Data.data.listOfGameRecord.getLast().gameName);
             }
+            addComponent(this,"gameWindow.button.regret", new BetterButton("悔棋", "/image/regret.png"),
+                    new Point(1200, 740), betterButton -> {
+                        betterButton.addActionListener(_ -> service.regret());
+                    });
         }
 
     }

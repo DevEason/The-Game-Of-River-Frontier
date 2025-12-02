@@ -10,7 +10,6 @@ import com.chess.UI.component.otherComponents.PieceComponent;
 import com.chess.UI.component.panel.DisplayPanel;
 import com.chess.UI.window.GameWindow;
 
-import javax.swing.*;
 import java.awt.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -18,7 +17,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 public class GameService extends AbstractService{
-    private boolean display = false;
+    public static boolean display = false;
     public static int currentStep = 0;
     public static int totalSteps;
     public static int currentGameIndex;
@@ -165,12 +164,16 @@ public class GameService extends AbstractService{
         void stopShowing();
         void update();
     }
-    //下面这些全都是关于棋局回放控件的方法
     //切换自动播放/暂停自动播放
-    public void displayOrPause(){
+    public void autoDisplayOrPause(){
         display = !display;
         if (display) display(true, displayForward);
-        else isAutoDisplay = false;
+        else {
+            isAutoDisplay = false;
+            synchronized(this){
+                this.notifyAll();
+            }
+        }
     }
     //上一步（有动画）
     public void previous(){
@@ -198,9 +201,18 @@ public class GameService extends AbstractService{
     }
     //跳转到指定回合
     public void turnToTargetStep(int targetStep){
-        if(targetStep >= 0 && targetStep <= totalSteps){
-            currentStep = targetStep;
-            reinstatePieces(gameRecord, targetStep);
+        if(isAutoDisplay){
+            autoDisplayOrPause();
+            if(targetStep >= 0 && targetStep <= totalSteps){
+                currentStep = targetStep;
+                reinstatePieces(gameRecord, targetStep);
+            }
+            autoDisplayOrPause();
+        }else{
+            if(targetStep >= 0 && targetStep <= totalSteps){
+                currentStep = targetStep;
+                reinstatePieces(gameRecord, targetStep);
+            }
         }
     }
     //(自动)播放
@@ -214,22 +226,29 @@ public class GameService extends AbstractService{
                 while (isAutoDisplay){
                     if(displayOrientation == displayForward && currentStep < totalSteps){
                         Move move = gameRecord.listOfMove.get(currentStep);
+                        currentStep ++;
+                        ((DisplayPanel)gameWindow.getComponent(
+                                "gameWindow.panel.displayPanel")).notifyStepChange();
                         movePieceAndUpdatePlace(move, displayForward, 2, () -> {
                             try { Thread.sleep(300); } catch (InterruptedException _) {}
                         });
-                        currentStep ++;
                     }else if(displayOrientation == displayBackward && currentStep > 0){
                         Move prevoiusMove = gameRecord.listOfMove.get(currentStep - 1);
+                        currentStep --;
+                        ((DisplayPanel)gameWindow.getComponent(
+                                "gameWindow.panel.displayPanel")).notifyStepChange();
                         movePieceAndUpdatePlace(prevoiusMove, displayBackward, 2, () -> {
                             try { Thread.sleep(300); } catch (InterruptedException _) {}
                         });
-                        currentStep --;
                     }else{
                         isAutoDisplay = false;
+                        display = false;
+                        ((DisplayPanel)gameWindow.getComponent(
+                                "gameWindow.panel.displayPanel")).notifyStepChange();
                     }
-                    ((DisplayPanel)gameWindow.getComponent(
-                            "gameWindow.panel.displayPanel")).notifyStepChange();
-                    try {Thread.sleep(1200);} catch (InterruptedException _) {}
+                    synchronized (this) {
+                        try {this.wait(1200);} catch (InterruptedException _) {}
+                    }
                 }
             }).start();
         }else{
@@ -241,6 +260,10 @@ public class GameService extends AbstractService{
                 movePieceAndUpdatePlace(previousMove, displayBackward, 2, null);
             }
         }
+    }
+    //悔棋
+    public void regret(){
+
     }
 
 }

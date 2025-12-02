@@ -226,6 +226,9 @@ public class PieceComponent extends JComponent {
     //关闭旧的鼠标位置监听与棋子跟随线程
     public void closeMouseLocationMonitor(){
         running = false;
+        synchronized(this){
+            this.notifyAll();
+        }
         if(thread != null && thread.isAlive()) {
             try {
                 thread.join();
@@ -251,11 +254,9 @@ public class PieceComponent extends JComponent {
                     //实时更新最近合法点为绿色高亮
                     GameService.gameContentPaneListener.showNearestValidPlace(this.piece,new Point(pieceCenterX,pieceCenterY));
                 }
-                //防止CPU过载
-                try {
-                    Thread.sleep(10);
-                } catch (InterruptedException e) {
-                    throw new RuntimeException(e);
+                //防止CPU过载，同时避免忙等待，可被中断/唤醒
+                synchronized (this) {
+                    try {this.wait(10);} catch (InterruptedException _) {}
                 }
             }
         });

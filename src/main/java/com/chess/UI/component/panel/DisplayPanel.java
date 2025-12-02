@@ -35,7 +35,7 @@ public class DisplayPanel extends AbstractPanel<GameService> {
         addComponent("gameWindow.displayPanel.button.display",
             new BetterButton(null,"/image/display.png","/image/pause.png","点击暂停","点击播放"),
             "cell 1 1, grow", button -> {
-                    button.addActionListener(_ -> service.displayOrPause());
+                    button.addActionListener(_ -> service.autoDisplayOrPause());
                     addStepChangeListener(this::repaint);
             });
         addComponent("gameWindow.displayPanel.button.previous",
