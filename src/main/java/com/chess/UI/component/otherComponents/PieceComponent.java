@@ -26,7 +26,6 @@ public class PieceComponent extends JComponent {
     private boolean green = false;
     //操作是否响应
     private boolean isActive = true;
-    private boolean alive = true;
     //位置参数
     private int selectedX = 0;
     private int selectedY = 0;
@@ -151,13 +150,13 @@ public class PieceComponent extends JComponent {
             }
             @Override
             public void toActivate(Piece source) {
-                if(alive) {
+                if(piece.isAlive()) {
                     isActive = true;
                 }
             }
             @Override
             public void changeActivityByPart(Part part){
-                if(alive){
+                if(piece.isAlive()){
                     if(part == piece.part){
                         isHover = false;
                         isActive = false;
@@ -168,6 +167,7 @@ public class PieceComponent extends JComponent {
             }
             @Override
             public void emptyColor(){
+                isSelected = false;
                 changeColor(false,false);
             }
             @Override
@@ -189,7 +189,6 @@ public class PieceComponent extends JComponent {
     }
     //每次结束游戏后调用，让棋子组件更新状态
     public void refreshPiece(){
-        alive = true;
         isActive = true;
         isSelected = false;
         deathBlackIndex = 0;
@@ -199,7 +198,6 @@ public class PieceComponent extends JComponent {
     }
     //被吃以后，棋子组件死亡，进入墓碑模式
     public void goDie(boolean animation){
-        alive = false;//死亡
         isActive = false;//失活
         piece.currentPlace = Place.NULL_PLACE;//位置记为空
         //把棋子移动到墓碑位置
@@ -293,7 +291,7 @@ public class PieceComponent extends JComponent {
     }
     //棋子移动的动画
     public void movePieceWithAnimation(Point start, Point end, int stepLength, Runnable onFinish){
-        if(piece.currentPlace !=  Place.NULL_PLACE) getParent().setComponentZOrder(PieceComponent.this, 0);
+        if(piece.isAlive()) getParent().setComponentZOrder(PieceComponent.this, 0);
         new Thread(() -> {
             int steps = (int) start.distance(end) / stepLength;
             for (int i = 0; i < steps; i++) {
@@ -304,6 +302,9 @@ public class PieceComponent extends JComponent {
                 if (i == steps - 1) setLocation(end);
                 try{ Thread.sleep(1);
                 } catch (InterruptedException _) {}
+            }
+            if(piece.isAlive()){
+                changePiecesActivityByPart(Part.getOpposite(GameService.gameRecord.listOfPart.get(GameService.currentStep)));
             }
             if (onFinish != null) {
                 try{ Thread.sleep(200);

@@ -86,7 +86,6 @@ public class universalContentPane extends JPanel {
                 @Override
                 public void showValidPlace(Piece source) {
                     validPlaces = source.role.rule.findAllValidPlace(Piece.currentPieces,source.part,source.currentPlace);
-                    System.out.println("validPlaces: " + validPlaces);
                     repaint();
                     if(validPlaces != null){
                         for(Place p : validPlaces){

@@ -92,7 +92,7 @@ public class GameRecord implements Serializable
                 );
     }
 
-    public String listOfPiecesToString(List<Piece[][]> pieces) {
+    public static String listOfPiecesToString(List<Piece[][]> pieces) {
         StringBuilder sb = new StringBuilder();
         int index = 0;
         for (Piece[][] board : pieces) {

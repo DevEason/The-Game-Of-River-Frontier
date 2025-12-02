@@ -107,7 +107,7 @@ public enum Piece {
             }
         }
         for(Piece piece : pieceList){
-            if(piece != Null_Piece & piece.currentPlace != Place.NULL_PLACE){
+            if(piece != Null_Piece & piece.isAlive()){
                 currentPieces[piece.currentPlace.x][piece.currentPlace.y] = piece;
             }
         }
@@ -138,6 +138,10 @@ public enum Piece {
             System.arraycopy(pieces[i], 0, copy[i], 0, 10);
         }
         return copy;
+    }
+
+    public boolean isAlive(){
+        return currentPlace != Place.NULL_PLACE;
     }
 
     public String toString(){

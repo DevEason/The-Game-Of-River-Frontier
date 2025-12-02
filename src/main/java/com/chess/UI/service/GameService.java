@@ -73,6 +73,7 @@ public class GameService extends AbstractService{
                 Piece piece = targetPieces[i][j];
                 if(piece != Piece.Null_Piece){
                     addLivingPieceAndSetBounds(i, j, piece);
+                    piece.pieceComponent.setActive(piece.part == gameRecord.listOfPart.get(targetStep));
                 }
             }
         }
@@ -95,7 +96,8 @@ public class GameService extends AbstractService{
         PieceComponent.deathRedIndex = 0;
         PieceComponent.deathBlackIndex = 0;
         if(targetStep > 0){
-            List<Piece> listOfEatenPieces = Move.getEatenPieces(gameRecord.listOfMove.subList(0, targetStep - 1));
+            List<Piece> listOfEatenPieces = new ArrayList<>(Move.getEatenPieces(gameRecord.listOfMove.subList(0, targetStep - 1)));
+            if(targetStep == 1) listOfEatenPieces.add(Move.getEatenPieces(List.of(gameRecord.listOfMove.getFirst())).getFirst());
             if(!listOfEatenPieces.isEmpty()){
                 listOfEatenPieces.forEach(piece ->{
                     if (piece.pieceComponent.getParent() != gameWindow) {
@@ -112,29 +114,28 @@ public class GameService extends AbstractService{
         Piece piece = Move.getMovingPiece(move);
         if(moveOrientation == displayForward){
             Place target = move.to;
-            //gameWindow.setComponentZOrder(piece.pieceComponent, gameWindow.getComponentCount() - 1);
+            piece.currentPlace = target;
             piece.pieceComponent.movePieceWithAnimation(piece.pieceComponent.getLocation(),
                     PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(target)),
                     stepLength, () -> {
-                        piece.currentPlace = target;
                         if(move.isEat){
                             move.eatenPiece.pieceComponent.goDie(true);
                         }
                     });
         }else if(moveOrientation == displayBackward){
             Place target = move.from;
+            piece.currentPlace = target;
             piece.pieceComponent.movePieceWithAnimation(
                     piece.pieceComponent.getLocation(),
                     PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(target)),
                     stepLength, () -> {
-                        piece.currentPlace = target;
                         if(move.isEat){
                             PieceComponent eatenPieceComponent = move.eatenPiece.pieceComponent;
+                            move.eatenPiece.currentPlace = move.to;
                             eatenPieceComponent.movePieceWithAnimation(
                                     eatenPieceComponent.getLocation(),
                                     PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(move.to)),
                                     4, null);
-                            move.eatenPiece.currentPlace = move.to;
                             if (move.eatenPiece.part == Part.Red) {
                                 PieceComponent.deathRedIndex--;
                             } else {
@@ -166,6 +167,7 @@ public class GameService extends AbstractService{
     }
     //切换自动播放/暂停自动播放
     public void autoDisplayOrPause(){
+        emptyChessAndBoardColor();
         display = !display;
         if (display) display(true, displayForward);
         else {
@@ -177,6 +179,7 @@ public class GameService extends AbstractService{
     }
     //上一步（有动画）
     public void previous(){
+        emptyChessAndBoardColor();
         if(currentStep > 0) {
             display(false, displayBackward);
             currentStep--;
@@ -184,6 +187,7 @@ public class GameService extends AbstractService{
     }
     //下一步（有动画）
     public void next(){
+        emptyChessAndBoardColor();
         if(currentStep < totalSteps){
             display(false, displayForward);
             currentStep++;
@@ -191,16 +195,19 @@ public class GameService extends AbstractService{
     }
     //第一步（直接跳转）
     public void first(){
+        emptyChessAndBoardColor();
         currentStep = 0;
         reinstatePieces(gameRecord, 0);
     }
     //最后一步（直接跳转）
     public void last(){
+        emptyChessAndBoardColor();
         currentStep = totalSteps;
         reinstatePieces(gameRecord, totalSteps);
     }
     //跳转到指定回合
     public void turnToTargetStep(int targetStep){
+        emptyChessAndBoardColor();
         if(isAutoDisplay){
             autoDisplayOrPause();
             if(targetStep >= 0 && targetStep <= totalSteps){
@@ -215,6 +222,11 @@ public class GameService extends AbstractService{
             }
         }
     }
+    //清空棋子和棋盘的颜色提示
+    public static void emptyChessAndBoardColor(){
+        gameContentPaneListener.stopShowing();
+        PieceComponent.notifyEmptyColor();
+    }
     //(自动)播放
     private static final int displayForward = 1;
     private static final int displayBackward = -1;
@@ -224,6 +236,7 @@ public class GameService extends AbstractService{
             isAutoDisplay = true;
             new Thread(() -> {
                 while (isAutoDisplay){
+                    emptyChessAndBoardColor();
                     if(displayOrientation == displayForward && currentStep < totalSteps){
                         Move move = gameRecord.listOfMove.get(currentStep);
                         currentStep ++;
