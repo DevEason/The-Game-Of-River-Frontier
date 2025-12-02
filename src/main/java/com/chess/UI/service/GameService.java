@@ -62,7 +62,8 @@ public class GameService extends AbstractService{
             }
         }
         //死棋恢复上次墓碑位置
-        addDeadPieceAndSetBounds(gameRecord, gameRecord.listOfMove.size() + 1);
+        if(gameRecord.listOfMove.isEmpty()) addDeadPieceAndSetBounds(gameRecord, 0);
+        else addDeadPieceAndSetBounds(gameRecord, gameRecord.listOfMove.size() - 1);
         Piece.updateCurrentPieces();
     }
     //跳转到棋局的指定回合，但是不要恢复棋子的活性(用于回放)，同时维护并更新piece.currentPlace和Piece.currentPieces
@@ -97,7 +98,7 @@ public class GameService extends AbstractService{
         PieceComponent.deathBlackIndex = 0;
         if(targetStep > 0){
             List<Piece> listOfEatenPieces = new ArrayList<>(Move.getEatenPieces(gameRecord.listOfMove.subList(0, targetStep - 1)));
-            if(targetStep == 1) listOfEatenPieces.add(Move.getEatenPieces(List.of(gameRecord.listOfMove.getFirst())).getFirst());
+            if(!listOfEatenPieces.isEmpty()) listOfEatenPieces.add(Move.getEatenPieces(List.of(gameRecord.listOfMove.getFirst())).getFirst());
             if(!listOfEatenPieces.isEmpty()){
                 listOfEatenPieces.forEach(piece ->{
                     if (piece.pieceComponent.getParent() != gameWindow) {
