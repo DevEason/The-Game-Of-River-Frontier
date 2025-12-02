@@ -128,7 +128,9 @@ public class BetterButton extends JButton {
         //其次是纯图标的情况
         else {
             //如果两个图标都存在，就需要在按钮点击时切换图标
-            if(selected && iconImage2 != null) g2d.drawImage(iconImage2, -1, -1, this);
+            if(iconImage2 != null && selected) {
+                g2d.drawImage(iconImage2, -1, -1, this);
+            }
             //集成了一个图标以及两个图标的情况
             else g2d.drawImage(iconImage1, -1, -1, this);
             //鼠标悬停时添加半透明蒙版
@@ -147,7 +149,7 @@ public class BetterButton extends JButton {
             }
             if((iconPath1.equals("/image/first.png") ||
                     iconPath1.equals("/image/previous.png")) &&
-                    GameService.currentStep == 1){
+                    GameService.currentStep == 0){
                 g2d.setColor(new Color(255, 255, 255, 189));
                 g2d.fillRoundRect(2,2,getWidth()-2,getHeight()-6,10,10);
                 setToolTipText("当前已是第一步");

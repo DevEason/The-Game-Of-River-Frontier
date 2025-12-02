@@ -1,6 +1,7 @@
 package com.chess.UI.component.otherComponents;
 
 import com.chess.Game.Data;
+import com.chess.Game.GameRecord.GameRecord;
 import com.chess.Game.GameRecord.State;
 import com.chess.Game.Model.*;
 import com.chess.UI.service.GameService;
@@ -123,6 +124,10 @@ public class universalContentPane extends JPanel {
                     repaint();
                     PieceComponent.notifyEmptyColor();
                 }
+                @Override
+                public void update(){
+                    repaint();
+                }
             };
         }
         setLayout(null);
@@ -227,10 +232,21 @@ public class universalContentPane extends JPanel {
             g2d.setColor(new Color(180, 255, 149, 184));
             g2d.fillOval(p.x + 5 - ChessBoard.PIECE_RADIUS, p.y + 5 - ChessBoard.PIECE_RADIUS, displayedDiameter, displayedDiameter);
         }
-
-        if(forGame && !seeHistory){
-            Part part = Data.data.listOfGameRecord.get(GameService.currentGameIndex).listOfPart.getLast();
-            State state = Data.data.listOfGameRecord.get(GameService.currentGameIndex).listOfState.getLast();
+        //写上当前状态
+        if(forGame){
+            GameRecord gameRecord = Data.data.listOfGameRecord.get(GameService.currentGameIndex);
+            Part part;
+            State state;
+            int textY;
+            if(!seeHistory){
+                part = gameRecord.listOfPart.getLast();
+                state = gameRecord.listOfState.getLast();
+                textY = 50;
+            }else{
+                part = gameRecord.listOfPart.get(GameService.currentStep);
+                state = gameRecord.listOfState.get(GameService.currentStep);
+                textY = 290;
+            }
             Color innerColor;
             if(part == Part.Black){
                 innerColor = new Color(23, 22, 19);
@@ -241,7 +257,7 @@ public class universalContentPane extends JPanel {
                     createGlyphVector(g2d.getFontRenderContext(), state.toString()).getOutline();
 
             // 调整位置
-            Shape positionedText = AffineTransform.getTranslateInstance(1070, 50).
+            Shape positionedText = AffineTransform.getTranslateInstance(1070, textY).
                     createTransformedShape(textShape);
 
             // 先描边再填充
@@ -253,6 +269,12 @@ public class universalContentPane extends JPanel {
             // 内部填色
             g2d.setColor(innerColor);
             g2d.fill(positionedText);
+        }
+        //写上当前步骤
+        if(forGame && !seeHistory){
+            g2d.setFont(new Font("黑体", Font.PLAIN, 25));
+            g2d.setColor(Color.DARK_GRAY);
+            g2d.drawString(String.valueOf(GameService.currentStep), 1250, 70);
         }
 
         revalidate();

@@ -32,6 +32,7 @@ public class GameRecord implements Serializable
     public GameTimeOfTwoSides gameTimeOfTwoSides;
     public GameMode gameMode;
     public int aiDepth;
+    public int displayStep = -1;
 
     public List<Move> listOfMove;
     public List<Piece[][]> listOfPieces;
@@ -77,7 +78,7 @@ public class GameRecord implements Serializable
                 "listOfMove: %s\n" +
                 "listOfPart: %s\n" +
                 "listOfState: %s \n" +
-                "listOfNewPieces: \n%s\n",
+                "listOfPieces: \n%s\n",
                 gameRecord.gameName,
                 gameRecord.gameID,
                 Data.data.listOfGameRecord.size(),
@@ -87,11 +88,11 @@ public class GameRecord implements Serializable
                 gameRecord.listOfMove,
                 gameRecord.listOfPart,
                 gameRecord.listOfState,
-                gameRecord.listOfPieces == null ? "[]" : listOfNewPiecesToString(gameRecord.listOfPieces)
+                gameRecord.listOfPieces == null ? "[]" : listOfPiecesToString(gameRecord.listOfPieces)
                 );
     }
 
-    public String listOfNewPiecesToString(List<Piece[][]> pieces) {
+    public String listOfPiecesToString(List<Piece[][]> pieces) {
         StringBuilder sb = new StringBuilder();
         int index = 0;
         for (Piece[][] board : pieces) {

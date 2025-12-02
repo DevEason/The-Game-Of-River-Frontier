@@ -14,6 +14,11 @@ public class AbstractPanel <R extends AbstractService> extends JPanel {
     //当前面板所有的组件表，方便业务层快速获取对应组件
     private final Map<String, Component> componentMap = new HashMap<>();
 
+    @SuppressWarnings("unchecked")
+    public final <T extends Component> T getComponent(String componentName){
+        return (T) componentMap.get(componentName);
+    }
+
     protected <T extends Component> void addComponent(String name, T component, String constrains, Consumer<T> consumer){
         if(consumer != null)
             consumer.accept(component);

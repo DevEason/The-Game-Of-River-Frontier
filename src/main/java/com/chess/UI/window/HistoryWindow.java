@@ -126,11 +126,7 @@ public class HistoryWindow extends AbstractWindow<HistoryService> {
             .sorted((a, b) -> Integer.compare(b.gameID, a.gameID)) // 按gameID倒序排列
             .forEach(gameRecord ->      //GameListItem是自定义列表Item组件，很好看的
                     this.addComponent(listPanel, "historyWindow.scrollPanel.item."+ gameRecord.gameID,
-                         new GameListItem(String.valueOf(gameRecord.gameID), gameRecord.gameName, gameRecord.gameMode.name(),
-                                gameRecord.startTime.toLocalDate().toString() + "  " +
-                                        gameRecord.startTime.toLocalTime().withNano(0),
-                                    gameRecord.listOfState.getLast().name()),
-                            null, item -> {
+                         new GameListItem(gameRecord), null, item -> {
                     item.setClickAction(() -> service.enterGame(gameRecord));
                     item.configurePopupMenu(menu -> {
                         JMenuItem deleteRecord = new JMenuItem("删除该记录");
