@@ -98,16 +98,14 @@ public class GameService extends AbstractService{
         PieceComponent.deathBlackIndex = 0;
         if(targetStep > 0){
             List<Piece> listOfEatenPieces = new ArrayList<>(Move.getEatenPieces(gameRecord.listOfMove.subList(0, targetStep - 1)));
-            if(!listOfEatenPieces.isEmpty()) listOfEatenPieces.add(Move.getEatenPieces(List.of(gameRecord.listOfMove.getFirst())).getFirst());
-            if(!listOfEatenPieces.isEmpty()){
-                listOfEatenPieces.forEach(piece ->{
-                    if (piece.pieceComponent.getParent() != gameWindow) {
-                        piece.pieceComponent.setSize(new Dimension(ChessBoard.PIECE_DIAMETER,ChessBoard.PIECE_DIAMETER));
-                        gameWindow.add(piece.pieceComponent);
-                    }
-                    piece.pieceComponent.goDie(false);//goDie方法就已经有更新currentPlace了
-                });
-            }
+            if(listOfEatenPieces.isEmpty()) listOfEatenPieces.add(Move.getEatenPieces(List.of(gameRecord.listOfMove.getFirst())).getFirst());
+            listOfEatenPieces.forEach(piece -> {
+                if (piece.pieceComponent.getParent() != gameWindow) {
+                    piece.pieceComponent.setSize(new Dimension(ChessBoard.PIECE_DIAMETER, ChessBoard.PIECE_DIAMETER));
+                    gameWindow.add(piece.pieceComponent);
+                }
+                piece.pieceComponent.goDie(false);//goDie方法就已经有更新currentPlace了
+            });
         }
     }
     //开启棋子移动的动画并更新棋子位置信息
@@ -173,8 +171,8 @@ public class GameService extends AbstractService{
         if (display) display(true, displayForward);
         else {
             isAutoDisplay = false;
-            synchronized(this){
-                this.notifyAll();
+            synchronized(GameService.class){
+                GameService.class.notifyAll();
             }
         }
     }
@@ -260,8 +258,8 @@ public class GameService extends AbstractService{
                         ((DisplayPanel)gameWindow.getComponent(
                                 "gameWindow.panel.displayPanel")).notifyStepChange();
                     }
-                    synchronized (this) {
-                        try {this.wait(1200);} catch (InterruptedException _) {}
+                    synchronized (GameService.class) {
+                        try {GameService.class.wait(1200);} catch (InterruptedException _) {}
                     }
                 }
             }).start();

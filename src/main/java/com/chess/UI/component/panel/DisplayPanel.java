@@ -11,7 +11,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class DisplayPanel extends AbstractPanel<GameService> {
-    public DisplayPanel(){
+    private static DisplayPanel displayPanel = new DisplayPanel();
+    public static DisplayPanel getDisplayPanel(){
+        return displayPanel;
+    }
+    private DisplayPanel(){
         super(new Dimension(240,240),GameService.class);
         setLayout(new MigLayout("insets 0","10%[20%]10%[20%]10%[20%]10%","10%[20%]10%[20%]10%[20%]10%"));
         initPanelContent();
@@ -75,6 +79,11 @@ public class DisplayPanel extends AbstractPanel<GameService> {
             });
         });
         setOpaque(false);
+    }
+
+    public void clickDisplayButton(){
+        service.autoDisplayOrPause();
+        addStepChangeListener(this::repaint);
     }
 
     @Override

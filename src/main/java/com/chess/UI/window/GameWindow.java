@@ -25,6 +25,8 @@ public class GameWindow extends AbstractWindow<GameService> {
         this.parent = parent;
         setCloseAction(_ -> {
             this.hideWindow();
+            parent.openWindow();
+            service.initPieces(piece -> piece.pieceComponent.refreshPiece());
             if(gameMode != GameMode.seeHistory){
                 if(gameRecord != null){
                     //说明是从中途开始下棋的，需要更新HistoryWindow中显示的棋局情况
@@ -34,11 +36,10 @@ public class GameWindow extends AbstractWindow<GameService> {
             }else{
                 //要保存当前播放到哪一步
                 gameRecord.displayStep = GameService.currentStep;
+                if(GameService.display) {
+                    DisplayPanel.getDisplayPanel().clickDisplayButton();
+                }
             }
-            parent.openWindow();
-            service.initPieces(piece ->
-                    piece.pieceComponent.refreshPiece()
-            );
         });
         initWindowContent();
     }
@@ -60,8 +61,8 @@ public class GameWindow extends AbstractWindow<GameService> {
                     null,null,0,0,1300,837,0,1,
                     true,true));
             service.reinstatePieces(gameRecord, GameService.currentStep);
-            addComponent(this,"gameWindow.panel.displayPanel", new DisplayPanel(),
-                    new Point(1050, 0), new Dimension(240, 240), null);
+            addComponent(this,"gameWindow.panel.displayPanel", DisplayPanel.getDisplayPanel(),
+                    new Point(1050, 0), new Dimension(240, 240), DisplayPanel::notifyStepChange);
         }else{
             setLayout(null);
             setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
