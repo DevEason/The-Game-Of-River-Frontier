@@ -103,10 +103,8 @@ public class PieceComponent extends JComponent {
                                             (pieces, previousPlace, Place.copyPlace(piece.currentPlace))); //记录当前Move
                                     System.out.println("move: " + gameRecord.listOfMove.getLast());
                                     Piece.updateCurrentPieces();//当前棋盘更新时机必须在记录完Move之后
-
-                                    gameRecord.listOfNewPieces.add(Piece.copyCurrentPieces()); //记录当前Move之后的棋盘
-
-                                    State state = State.checkState(Piece.copyCurrentPieces(), piece.part);
+                                    gameRecord.listOfPieces.add(Piece.copyCurrentPieces()); //记录当前Move之后的棋盘
+                                    State state = State.checkState(Piece.copyCurrentPieces(), piece.part, gameRecord);
                                     gameRecord.listOfState.add(state); //记录当前Move之后的棋局状态
                                     System.out.println(state + "\n======");
 
@@ -123,7 +121,10 @@ public class PieceComponent extends JComponent {
                             } else {
                                 //走子不合法
                                 //调用报告不合法原因的方法
-                                System.out.println("invalid");
+                                //System.out.println("invalid");
+                                Point nearestPoint = ChessBoard.getNearestGridPoint(new Point(pieceCenterX,pieceCenterY));
+                                Place to = ChessBoard.convertPointToPlace(nearestPoint);
+                                System.out.println(piece.role.rule.report(Piece.copyCurrentPieces(), piece.part, piece.currentPlace, to));
                                 Point p = ChessBoard.convertPlaceToPoint(piece.currentPlace);
                                 setLocation(p.x - ChessBoard.PIECE_RADIUS, p.y - ChessBoard.PIECE_RADIUS);
                                 repaint();

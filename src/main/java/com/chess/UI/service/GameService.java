@@ -38,13 +38,13 @@ public class GameService extends AbstractService{
         GameRecord gameRecord = Data.data.listOfGameRecord.getLast();
         gameRecord.listOfState.add(State.Red_To_Continue);
         gameRecord.listOfPart.add(Part.Red);
-        gameRecord.listOfNewPieces.add(Piece.copyCurrentPieces());
+        gameRecord.listOfPieces.add(Piece.copyCurrentPieces());
     }
     //恢复棋子原有布局
     public void reinstatePieces(GameRecord gameRecord){
         //活棋恢复上次棋盘位置
         //piece.currentPlace也要更新
-        Piece[][] latestPieces = gameRecord.listOfNewPieces.getLast();
+        Piece[][] latestPieces = gameRecord.listOfPieces.getLast();
         for (int i = 0; i < ChessBoard.RANGE_X; i++) {
             for (int j = 0; j < ChessBoard.RANGE_Y; j++) {
                 Piece piece = latestPieces[i][j];

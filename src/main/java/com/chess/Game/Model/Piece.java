@@ -2,6 +2,7 @@ package com.chess.Game.Model;
 
 import com.chess.UI.component.otherComponents.PieceComponent;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**

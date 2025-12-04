@@ -37,6 +37,8 @@ public class GameRecord implements Serializable
     public List<Piece[][]> listOfPieces;
     public List<Part> listOfPart;
     public List<State> listOfState;
+    public int Red_Be_CheckedNumber;
+    public int Black_Be_CheckedNumber;
 
     public GameRecord(String gameName, int gameID, LocalDateTime startTime, GameTimeOfTwoSides gameTimeOfTwoSides, GameMode gameMode, int aiDepth) {
         this.gameName = gameName;
@@ -49,7 +51,10 @@ public class GameRecord implements Serializable
         this.listOfMove = new ArrayList<>();
         this.listOfPieces = new ArrayList<>();
         this.listOfPart = new ArrayList<>();
+        this.listOfPart.add(Part.Red);
         this.listOfState = new ArrayList<>();
+        this.Red_Be_CheckedNumber = 0;
+        this.Black_Be_CheckedNumber = 0;
     }
 
     //功能较小，可以弃用
