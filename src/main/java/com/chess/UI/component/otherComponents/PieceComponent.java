@@ -124,7 +124,7 @@ public class PieceComponent extends JComponent {
                                 //System.out.println("invalid");
                                 Point nearestPoint = ChessBoard.getNearestGridPoint(new Point(pieceCenterX,pieceCenterY));
                                 Place to = ChessBoard.convertPointToPlace(nearestPoint);
-                                System.out.println(piece.role.rule.report(Piece.copyCurrentPieces(), piece.part, piece.currentPlace, to));
+                                //System.out.println(piece.role.rule.report(Piece.copyCurrentPieces(), piece.part, piece.currentPlace, to));
                                 Point p = ChessBoard.convertPlaceToPoint(piece.currentPlace);
                                 setLocation(p.x - ChessBoard.PIECE_RADIUS, p.y - ChessBoard.PIECE_RADIUS);
                                 repaint();
