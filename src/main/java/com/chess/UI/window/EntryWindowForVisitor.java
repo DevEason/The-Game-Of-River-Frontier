@@ -4,7 +4,7 @@ import com.chess.Game.Data;
 import com.chess.Game.GameRecord.GameMode;
 import com.chess.UI.component.button.BetterButton;
 import com.chess.UI.component.otherComponents.universalContentPane;
-import com.chess.UI.dialog.SettingDialog;
+import com.chess.UI.dialog.DialogForSetting.SettingDialog;
 import com.chess.UI.service.EntryService;
 import net.miginfocom.swing.MigLayout;
 

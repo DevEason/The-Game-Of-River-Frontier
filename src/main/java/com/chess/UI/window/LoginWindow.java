@@ -3,7 +3,7 @@ package com.chess.UI.window;
 import com.chess.Game.Data;
 import com.chess.UI.component.button.BetterButton;
 import com.chess.UI.component.otherComponents.universalContentPane;
-import com.chess.UI.dialog.LoginOrRegisterDialog;
+import com.chess.UI.dialog.DialogForAccount.LoginOrRegisterDialog;
 import com.chess.UI.service.AccountService;
 import net.miginfocom.swing.MigLayout;
 

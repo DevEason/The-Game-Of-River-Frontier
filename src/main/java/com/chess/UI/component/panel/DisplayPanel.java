@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class DisplayPanel extends AbstractPanel<GameService> {
-    private static DisplayPanel displayPanel = new DisplayPanel();
+    private static final DisplayPanel displayPanel = new DisplayPanel();
     public static DisplayPanel getDisplayPanel(){
         return displayPanel;
     }

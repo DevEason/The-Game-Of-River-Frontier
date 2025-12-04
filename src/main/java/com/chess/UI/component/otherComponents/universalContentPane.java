@@ -80,7 +80,6 @@ public class universalContentPane extends JPanel {
         }
         this.forGame = forGame;
         this.seeHistory = seeHistory;
-        System.out.println(forGame);
         if(forGame){
             GameService.gameContentPaneListener = new GameService.PieceOuterListener() {
                 @Override

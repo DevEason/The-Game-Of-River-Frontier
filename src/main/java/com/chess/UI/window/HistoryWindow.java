@@ -6,7 +6,7 @@ import com.chess.UI.component.JField.BetterTextField;
 import com.chess.UI.component.otherComponents.BetterScrollPane;
 import com.chess.UI.component.otherComponents.GameListItem;
 import com.chess.UI.component.otherComponents.universalContentPane;
-import com.chess.UI.dialog.GameNameChangeDialog;
+import com.chess.UI.dialog.DialogForAccount.GameNameChangeDialog;
 import com.chess.UI.layout.ListLayout;
 import com.chess.UI.service.HistoryService;
 import net.miginfocom.swing.MigLayout;
