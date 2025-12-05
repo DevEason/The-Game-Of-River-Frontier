@@ -1,5 +1,6 @@
 package com.chess.Game.GameRecord;
 
+import com.chess.Game.Data;
 import com.chess.Game.Model.Part;
 import com.chess.Game.Model.Piece;
 import com.chess.Game.Model.Place;
@@ -27,6 +28,8 @@ public enum State
     Black_Be_Stalemate,
     Black_To_Continue,
     Draw;
+
+    public static boolean bothAgreeToDraw;
 
     @Override
     public String toString(){
@@ -121,12 +124,94 @@ public enum State
     }
 
     /**
+     * 获取剩余的棋子
+     * @param pieces 当前棋盘
+     * @return 剩余的棋子列表
+     */
+    public static List<Piece> getRestPieces(Piece[][] pieces)
+    {
+        List<Piece> restPieces = new ArrayList<>();
+        for (int x = 0; x < pieces.length; x++)
+        {
+            for (int y = 0; y < pieces[x].length; y++)
+            {
+                if (pieces[x][y] != Piece.Null_Piece)
+                {
+                    restPieces.add(pieces[x][y]);
+                }
+            }
+        }
+        return restPieces;
+    }
+
+    /**
+     * 判断某一方是否有进攻棋子
+     * @param currentPieces 棋盘棋子情况
+     * return 是否有进攻棋子
+     */
+    public static boolean hasAttackPiece(Piece[][] currentPieces)
+    {
+        List<Piece> restPieces = getRestPieces(currentPieces);
+        for (Piece piece : restPieces)
+        {
+            if (piece.role.equals(Role.Soldier) || piece.role.equals(Role.Horse)
+                || piece.role.equals(Role.Car) || piece.role.equals(Role.Cannon))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * 判断是否是和棋
      * @param currentPieces 棋盘棋子情况
      * @param gameRecord 当前棋局记录
-     * @param nextPart 下一步落子方
      * return 是否是和棋
      */
+    public static boolean isDraw(Piece[][] currentPieces, GameRecord gameRecord)
+    {
+        if (bothAgreeToDraw)
+        {
+            return true;
+        }
+        List<Piece[][]> listOfPieces = gameRecord.listOfPieces;
+        List<Part> listOfPart = gameRecord.listOfPart;
+        Part currentPart = listOfPart.getLast();
+        List<State> listOfState = gameRecord.listOfState;
+        int samePiecesCount = 0;
+        for (int i = 0; i < listOfPieces.size() - 1; i++)
+        {
+            Piece[][] selectedPieces = listOfPieces.get(i);
+            Part selectedPart = listOfPart.get(i);
+            if (selectedPieces.equals(currentPieces) && selectedPart.equals(currentPart))
+            {
+                samePiecesCount++;
+            }
+            if (samePiecesCount == 3)
+            {
+                return true;
+            }
+        }
+        //无进攻子
+        if (!hasAttackPiece(currentPieces))
+        {
+            return true;
+        }
+        //单马或单炮
+        if (getRestPieces(currentPieces).size() == 3)
+        {
+            List<Piece> restPieces = getRestPieces(currentPieces);
+            for (Piece piece : restPieces)
+            {
+                if (piece.role.equals(Role.Horse) || piece.role.equals(Role.Cannon))
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
 
     /**
      * 判断当前棋局状态
@@ -134,7 +219,7 @@ public enum State
      * @param previousPart 上一次落子的方
      * @return 当前棋局状态
      */
-    public static State checkState(Piece[][] currentPieces, Part previousPart)
+    public static State checkState(Piece[][] currentPieces, Part previousPart, GameRecord gameRecord)
     {
         List<Piece[][]> allPossibleNextPieces = getAllPossibleNextPieces(currentPieces, previousPart);
 
@@ -162,7 +247,11 @@ public enum State
 //                return (currentPart == Part.Red) ? Red_To_Continue : Black_To_Continue;
 //            }
 //        }
-
+        //和棋
+        if (isDraw(currentPieces, gameRecord))
+        {
+            return Draw;
+        }
         //红方走一步之后
         if (previousPart == Part.Red)
         {
@@ -177,7 +266,14 @@ public enum State
                     Place nextBlackBossPlace = getBossPlace(nextPieces, Part.Black);
                     if (isSafe(nextPieces, Part.Red, nextBlackBossPlace))
                     {
-                        return Black_Be_Checked;
+                        if (gameRecord.Black_Be_CheckedNumber == 2)
+                        {
+                            return Draw;
+                        } else
+                        {
+                            gameRecord.Black_Be_CheckedNumber++;
+                            return Black_Be_Checked;
+                        }
                     }
                 }
                 return Black_Be_Checkmate;
@@ -209,7 +305,14 @@ public enum State
                     Place nextRedBossPlace = getBossPlace(nextPieces, Part.Red);
                     if (isSafe(nextPieces, Part.Black, nextRedBossPlace))
                     {
-                        return Red_Be_Checked;
+                        if (gameRecord.Red_Be_CheckedNumber == 2)
+                        {
+                            return Draw;
+                        } else
+                        {
+                            gameRecord.Red_Be_CheckedNumber++;
+                            return Red_Be_Checked;
+                        }
                     }
                 }
                 return Red_Be_Checkmate;

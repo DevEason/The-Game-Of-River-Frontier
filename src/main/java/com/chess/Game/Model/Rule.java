@@ -5,6 +5,9 @@ import com.chess.Game.GameRecord.State;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static com.chess.Game.Model.Place.NULL_PLACE;
+
 /**
  * 只是接口，具体实现在{@code Role}
  * @author LWAN
@@ -70,7 +73,7 @@ public interface Rule
      */
     default boolean basicPreCheck(Piece[][] pieces, Part part, Place from, Place to)
     {
-        if (from == Place.NULL_PLACE || to == Place.NULL_PLACE)
+        if (from == NULL_PLACE || to == NULL_PLACE)
         {
             return false;
         } else if (pieces[from.x][from.y] == Piece.Null_Piece || pieces[from.x][from.y].part != part)
@@ -189,22 +192,41 @@ public interface Rule
     }
 
     /**
-     * 返回不合法原因
+     * 报告选子不合法原因
      * @param pieces 棋盘棋子情况
      * @param part 当前棋手势力方
      * @param from  当前棋子在棋盘坐标位置
-     * @param to 目标位置
      * @return 不合法原因
      */
-    default public String report(Piece[][] pieces, Part part, Place from, Place to)
+    default public String reportFromMistake(Piece[][] pieces, Part part, Place from)
     {
-        if (from.x == -1 || from.y == -1 || to.x == -1 || to.y == -1)
+        if (from.equals(NULL_PLACE))
         {
             return "同志，你出界了";
-        } else if (pieces[from.x][from.y].name == null || pieces[from.x][from.y].part != part)
+        } else if (pieces[from.x][from.y].name == null)
         {
-            return "动你自己的棋";
-        } else if (from.x == to.x && from.y == to.y)
+            return "擦亮你的眼睛!";
+        } else if (pieces[from.x][from.y].part != part)
+        {
+            return "动你自己的棋!";
+        }
+        return null;
+    }
+
+    /**
+     * 报告落子不合法原因
+     * @param pieces 棋盘棋子情况
+     * @param part 当前棋手势力方
+     * @param from 走棋前位置
+     * @param to 落子坐标位置
+     * @return 不合法原因
+     */
+    default public String reportToMistake(Piece[][] pieces, Part part, Place from, Place to)
+    {
+        if (to.equals(NULL_PLACE))
+        {
+            return "同志，你出界了";
+        } else if (from.equals(to))
         {
             return "不能原地踏步哟";
         } else if (getPlaceNature(pieces, part, to) == 1)

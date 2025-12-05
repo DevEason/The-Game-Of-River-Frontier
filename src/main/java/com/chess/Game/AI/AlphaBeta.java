@@ -1,12 +1,12 @@
 package com.chess.Game.AI;
 
+import com.chess.Game.GameRecord.GameRecord;
 import com.chess.Game.GameRecord.Move;
 import com.chess.Game.GameRecord.State;
 import com.chess.Game.Model.Part;
 import com.chess.Game.Model.Piece;
 import com.chess.Game.Model.Place;
 import com.chess.Game.Model.Role;
-import com.chess.Game.Model.Value;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +24,7 @@ public class AlphaBeta
      * @param depth 搜索深度
      * @return 最佳走法
      */
-    public static Move search(Piece[][] pieces, Part part, int depth)
+    public static Move search(Piece[][] pieces, Part part, int depth, GameRecord gameRecord)
     {
         Part previousPart = Part.getOpposite(part);
         int alpha = NEG_INF;
@@ -33,7 +33,7 @@ public class AlphaBeta
         List<Move> moves = generateMoves(pieces, part);
         for (Move m : moves) {
             Piece[][] next = Move.getNextPieces(pieces, m);
-            int score = alphaBeta(next, depth - 1, alpha, beta, Part.getOpposite(part), part);
+            int score = alphaBeta(next, depth - 1, alpha, beta, Part.getOpposite(part), part, gameRecord);
             if (score > alpha) {
                 alpha = score;
                 best = m;
@@ -47,31 +47,31 @@ public class AlphaBeta
      * @param depth 搜索深度
      * @param alpha 剪枝阈值
      * @param beta 剪枝阈值
-     * @param activePart 当前方
+     * @param currentPart 当前方
      * @param previousPart 前方
      * @return 估值
      */
-    private static int alphaBeta(Piece[][] pieces, int depth, int alpha, int beta, Part activePart, Part previousPart)
+    private static int alphaBeta(Piece[][] pieces, int depth, int alpha, int beta, Part currentPart, Part previousPart, GameRecord gameRecord)
     {
-        State state = State.checkState(pieces, previousPart);
+        State state = State.checkState(pieces, previousPart, gameRecord);
         if (depth == 0 || State.isOver(state))
         {
-            return evaluate(pieces, activePart, state);
+            return evaluate(pieces, currentPart, state);
         }
-        List<Move> moves = generateMoves(pieces, activePart);
+        List<Move> moves = generateMoves(pieces, currentPart);
         if (moves.isEmpty())
         {
             // 无子可走
-            return evaluate(pieces, activePart, state);
+            return evaluate(pieces, currentPart, state);
         }
-        boolean maximizing = true; // 始终以当前 activePart 视角最大化
+        boolean maximizing = true; // 始终以当前 currentPart 视角最大化
         if (maximizing)
         {
             int value = NEG_INF;
             for (Move m : moves)
             {
                 Piece[][] next = Move.getNextPieces(pieces, m);
-                int child = alphaBeta(next, depth - 1, alpha, beta, Part.getOpposite(activePart), activePart);
+                int child = alphaBeta(next, depth - 1, alpha, beta, Part.getOpposite(currentPart), currentPart, gameRecord);
                 value = Math.max(value, child);
                 alpha = Math.max(alpha, value);
                 if (alpha >= beta) break;
@@ -83,7 +83,7 @@ public class AlphaBeta
             for (Move m : moves)
             {
                 Piece[][] next = Move.getNextPieces(pieces, m);
-                int child = alphaBeta(next, depth - 1, alpha, beta, Part.getOpposite(activePart), activePart);
+                int child = alphaBeta(next, depth - 1, alpha, beta, Part.getOpposite(currentPart), currentPart, gameRecord);
                 value = Math.min(value, child);
                 beta = Math.min(beta, value);
                 if (alpha >= beta) break;
