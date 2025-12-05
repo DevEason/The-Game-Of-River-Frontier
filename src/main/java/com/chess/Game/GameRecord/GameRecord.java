@@ -52,7 +52,6 @@ public class GameRecord implements Serializable
         this.listOfMove = new ArrayList<>();
         this.listOfPieces = new ArrayList<>();
         this.listOfPart = new ArrayList<>();
-        this.listOfPart.add(Part.Red);
         this.listOfState = new ArrayList<>();
         this.Red_Be_CheckedNumber = 0;
         this.Black_Be_CheckedNumber = 0;
@@ -111,6 +110,17 @@ public class GameRecord implements Serializable
                     sb.append(String.format("%-16s", piece == Piece.Null_Piece ? "____" : piece.name()));
                 }
                 sb.append("\n");
+            }
+            sb.append("\n");
+        }
+        return sb.toString();
+    }
+
+    public static String PiecesToString(Piece[][] pieces){
+        StringBuilder sb = new StringBuilder();
+        for (Piece[] row : pieces) {
+            for (Piece piece : row) {
+                sb.append(String.format("%-16s", piece == Piece.Null_Piece ? "____" : piece.name()));
             }
             sb.append("\n");
         }

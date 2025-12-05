@@ -1,12 +1,12 @@
 package com.chess.UI.component.otherComponents;
 
 import com.chess.Game.Data;
+import com.chess.Game.GameRecord.GameMode;
 import com.chess.Game.GameRecord.GameRecord;
 import com.chess.Game.GameRecord.Move;
 import com.chess.Game.GameRecord.State;
 import com.chess.Game.Model.*;
 import com.chess.UI.service.GameService;
-import com.chess.UI.window.GameWindow;
 
 import javax.swing.*;
 import java.awt.*;
@@ -71,7 +71,7 @@ public class PieceComponent extends JComponent {
                         isSelected = !isSelected;
                         if (isSelected) {
                             //如果左键选中
-                            GameService.tipLabel.setText("");
+                            if(GameService.tipLabel != null) GameService.tipLabel.setText("");
                             selectedX = e.getX();
                             selectedY = e.getY();
                             getParent().setComponentZOrder(PieceComponent.this, 0);//置顶
@@ -116,7 +116,7 @@ public class PieceComponent extends JComponent {
                                 Point nearestPoint = ChessBoard.getNearestGridPoint(new Point(pieceCenterX,pieceCenterY));
                                 Place to = ChessBoard.convertPointToPlace(nearestPoint);
                                 String reason = piece.role.rule.reportToMistake(Piece.copyCurrentPieces(), piece.part, piece.currentPlace, to);
-                                GameService.tipLabel.setText(reason);
+                                if(GameService.tipLabel != null) GameService.tipLabel.setText(reason);
                                 System.out.println("invalid: " + reason);
                                 //棋子移动到原来位置
                                 Point p = ChessBoard.convertPlaceToPoint(piece.currentPlace);

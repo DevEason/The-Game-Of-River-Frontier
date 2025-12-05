@@ -23,7 +23,7 @@ public class CreateRoomDialog extends AbstractDialog<WebsiteService> {
         initCreateRoomDialog();
     }
     private void initCreateRoomDialog(){
-        setContentPane(new universalContentPane(Data.AccountInfo.Skin.Grid_Background,
+        setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
                 "创建房间", "黑体", 25, 50, 600, 500, 30, 1));
         setLayout(new MigLayout("insets 0", "10%[10%]5%[15%]15%[15%]5%[15%]10%", "20%[15%]10%[15%]5%[15%]5%[10%]5%"));
         addComponent(this, "createRoomDialog.label.ip",

@@ -39,6 +39,7 @@ public class GameWindow extends AbstractWindow<GameService> {
                 if(GameService.display) {
                     DisplayPanel.getDisplayPanel().clickDisplayButton();
                 }
+                GameService.emptyChessAndBoardColor();
             }
         });
         initWindowContent();
@@ -71,6 +72,7 @@ public class GameWindow extends AbstractWindow<GameService> {
             if(gameRecord != null){ //gameRecord非空代表传入了历史游戏，此时需要恢复上次的棋局
                 setTitle("继续游戏：" + gameRecord.gameName);
                 //关键！PieceComponent就是靠下面这个索引来读取和存储gameRecord的
+                GameService.gameRecord = gameRecord;
                 GameService.currentGameIndex = gameRecord.gameID;
                 GameService.currentStep = gameRecord.listOfMove.size();
                 GameService.gameWindow = this;

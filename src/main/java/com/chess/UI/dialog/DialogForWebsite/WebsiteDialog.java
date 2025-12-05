@@ -25,6 +25,7 @@ public class WebsiteDialog extends AbstractDialog<WebsiteService> {
                 new BetterButton("创建房间", "/image/createRoom.png"),
                 "cell 0 0, grow", betterButton -> {
                     betterButton.addActionListener(_ -> {
+                        closeDialog();
                         new CreateRoomDialog(this).openDialog();
                     });
                 });
@@ -32,6 +33,7 @@ public class WebsiteDialog extends AbstractDialog<WebsiteService> {
                 new BetterButton("加入房间", "/image/joinRoom.png"),
                 "cell 0 1, grow", betterButton -> {
                     betterButton.addActionListener(_ -> {
+                        closeDialog();
                         new JoinRoomDialog(this).openDialog();
                     });
                 });

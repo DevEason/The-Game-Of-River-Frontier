@@ -1,6 +1,7 @@
 package com.chess.UI.service;
 
 import com.chess.Game.Data;
+import com.chess.Game.GameRecord.Move;
 import com.chess.UI.dialog.DialogForWebsite.CreateRoomDialog;
 import com.chess.UI.dialog.DialogForWebsite.JoinRoomDialog;
 
@@ -8,6 +9,7 @@ import javax.swing.*;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.io.Serializable;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -25,6 +27,7 @@ public class WebsiteService extends AbstractService {
     private Socket socketForHost;
     private ObjectInputStream hostInputStream;
     private ObjectOutputStream hostOutputStream;
+    private boolean hostMsgRcvThreadRunning = false;
 
     private boolean attemptingToJoin = false;
     private boolean succeedInJoin = false;
@@ -33,6 +36,7 @@ public class WebsiteService extends AbstractService {
     private Socket socketForClient;
     private ObjectInputStream clientInputStream;
     private ObjectOutputStream clientOutputStream;
+    private boolean clientMsgRcvThreadRunning = false;
 
     private final int port = 8088;
     private String opponentIP;
@@ -69,6 +73,7 @@ public class WebsiteService extends AbstractService {
                     try{
                         this.socketForHost = serverSocket.accept();//如果对方没有加入，我们就会一直阻塞在这一行
                         //只要上一行完成，就代表连接成功；如果连接失败，就会抛出IOException
+                        System.out.println("成功连接对手");
                         //状态管理
                         succeedInConnect = true;
                         opponentIP = socketForHost.getInetAddress().getHostAddress();
@@ -76,10 +81,10 @@ public class WebsiteService extends AbstractService {
                         hostOutputStream = new ObjectOutputStream(socketForHost.getOutputStream());
                         hostOutputStream.flush();
                         hostInputStream = new ObjectInputStream(socketForHost.getInputStream());
-                        System.out.println("成功连接对手：" + opponentIP);
+                        System.out.println("成功建立通信，对手IP：" + opponentIP);
                         //启动通信(按照收发时序规则，客户端先发后收)
-                        sendMessageToClient(Data.data.accountInfo.user.userName);
-                        opponentName = (String) receiveMessageFromClient();
+                        sendChatToClient(Data.data.accountInfo.user.userName);
+                        opponentName = (String) Objects.requireNonNull(receiveMessageFromClient()).message;
                     }catch(IOException e){
                         succeedInConnect = false;
                         System.out.println("连接对手失败");
@@ -88,6 +93,15 @@ public class WebsiteService extends AbstractService {
                     //更新UI提示
                     connectThreadRunning = false;
                     synchronized (CreateRoomDialog.class){ CreateRoomDialog.class.notifyAll(); }
+                    //持续向客户端发送心跳
+                    new Thread(() -> {
+                        while (! socketForHost.isClosed()){
+                            sendHeartBeatToClient();
+                            try{Thread.sleep(3000);} catch (InterruptedException e) {
+                                throw new RuntimeException(e);
+                            }
+                        }
+                    }).start();
                 }catch (IOException e){
                     succeedInCreate = false;
                     attemptingToCreate = false;
@@ -109,30 +123,13 @@ public class WebsiteService extends AbstractService {
         opponentIP = null;
         synchronized (CreateRoomDialog.class){ CreateRoomDialog.class.notifyAll(); }
         synchronized (CreateRoomDialog.class){ CreateRoomLabel.setText("取消"); }
-        if(hostInputStream != null){
-            try{
-                hostInputStream.close();
-                hostInputStream = null;
-                System.out.println("close hostInputStream Successfully");
-            } catch (IOException e){
-                e.printStackTrace();
-            }
-        }
-        if(hostOutputStream != null){
-            try{
-                hostOutputStream.close();
-                hostOutputStream = null;
-                System.out.println("close hostOutputStream successfully");
-            }catch (IOException e){
-                e.printStackTrace();
-            }
-        }
         if(serverSocket != null && !serverSocket.isClosed()){
             try{
                 serverSocket.close();
                 serverSocket = null;
                 System.out.println("close serverSocket Successfully");
             }catch (IOException e){
+                System.out.println("fail to close serverSocket");
                 e.printStackTrace();
             }
         }
@@ -142,9 +139,31 @@ public class WebsiteService extends AbstractService {
                 socketForHost = null;
                 System.out.println("close socketForHost Successfully");
             }catch (IOException e){
+                System.out.println("fail to close socketForHost");
                 e.printStackTrace();
             }
         }
+        if(hostInputStream != null){
+            try{
+                hostInputStream.close();
+                hostInputStream = null;
+                System.out.println("close hostInputStream Successfully");
+            } catch (IOException e){
+                System.out.println("fail to close hostInputStream");
+                e.printStackTrace();
+            }
+        }
+        if(hostOutputStream != null){
+            try{
+                hostOutputStream.close();
+                hostOutputStream = null;
+                System.out.println("close hostOutputStream successfully");
+            }catch (IOException e){
+                System.out.println("fail to close hostOutputStream");
+                e.printStackTrace();
+            }
+        }
+
     }
 
     //加入房间
@@ -181,12 +200,13 @@ public class WebsiteService extends AbstractService {
                     clientInputStream = new ObjectInputStream(socketForClient.getInputStream());
                     System.out.println("成功加入房间");
                     //启动通信(按照收发时序规则，客户端先收后发)
-                    opponentName = (String) receiveMessageFromHost();
-                    sendMessageToHost(Data.data.accountInfo.user.userName);
+                    opponentName = (String) Objects.requireNonNull(receiveMessageFromHost()).message;
+                    sendChatToHost(Data.data.accountInfo.user.userName);
                     System.out.println("成功建立通信");
                     //更新UI提示
                     joinThreadRunning = false;
                     synchronized (JoinRoomDialog.class){ JoinRoomDialog.class.notifyAll(); }
+                    startHostMsgRcvThread();
                 }catch (IOException e){
                     succeedInJoin = false;
                     attemptingToJoin = false;
@@ -206,12 +226,23 @@ public class WebsiteService extends AbstractService {
         joinThreadRunning = false;
         synchronized (JoinRoomDialog.class){ JoinRoomDialog.class.notifyAll(); }
         synchronized (JoinRoomDialog.class){ JoinRoomLabel.setText("取消"); }
+        if(socketForClient != null && !socketForClient.isClosed()){
+            try{
+                socketForClient.close();
+                socketForClient = null;
+                System.out.println("close socketForClient for client Successfully");
+            } catch (IOException e) {
+                System.out.println("fail to close socketForClient");
+                e.printStackTrace();
+            }
+        }
         if(clientInputStream != null){
             try{
                 clientInputStream.close();
                 clientInputStream = null;
                 System.out.println("close clientInputStream Successfully");
             } catch (IOException e){
+                System.out.println("fail to close clientInputStream");
                 e.printStackTrace();
             }
         }
@@ -221,25 +252,19 @@ public class WebsiteService extends AbstractService {
                 clientOutputStream = null;
                 System.out.println("close clientOutputStream successfully");
             }catch (IOException e){
+                System.out.println("fail to close clientOutputStream");
                 e.printStackTrace();
             }
         }
-        if(socketForClient != null && !socketForClient.isClosed()){
-            try{
-                socketForClient.close();
-                socketForClient = null;
-                System.out.println("close socketForClient for client Successfully");
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        }
+
     }
 
     //通信功能
-    private void sendMessageToClient(Object message){
+    //服务端
+    private void sendChatToClient(String chat){
         if(hostOutputStream != null){
             try{
-                hostOutputStream.writeObject(message);
+                hostOutputStream.writeObject(new Message(Message.Type.CHAT, chat));
                 hostOutputStream.flush();
             }catch(IOException e){
                 System.out.println("服务端发送信息失败");
@@ -247,10 +272,34 @@ public class WebsiteService extends AbstractService {
             }
         }
     }
-    private Object receiveMessageFromClient(){
+    private void sendHeartBeatToClient(){
+        if(hostOutputStream != null){
+            try{
+                hostOutputStream.writeObject(new Message(
+                        Message.Type.HEARTBEAT, "HostAlive"));
+                hostOutputStream.flush();
+            }catch(IOException e){
+                System.out.println("服务端心跳发送失败");
+                e.printStackTrace();
+            }
+        }
+    }
+    private void sendMoveToClient(Move move){
+        if(hostOutputStream != null){
+            try{
+                hostOutputStream.writeObject(new Message(
+                        Message.Type.MOVE, move));
+                hostOutputStream.flush();
+            }catch(IOException e){
+                System.out.println("服务端移动发送失败");
+                e.printStackTrace();
+            }
+        }
+    }
+    private Message receiveMessageFromClient(){
         if(hostInputStream != null){
             try{
-                return hostInputStream.readObject();
+                return (Message) hostInputStream.readObject();
             }catch(IOException | ClassNotFoundException e){
                 System.out.println("从客户端接收信息失败");
                 e.printStackTrace();
@@ -259,10 +308,34 @@ public class WebsiteService extends AbstractService {
         }
         return null;
     }
-    private void sendMessageToHost(Object message){
+    private void startHostMsgRcvThread(){
+        hostMsgRcvThreadRunning = true;
+        new Thread(() -> {
+            while(hostMsgRcvThreadRunning) {
+                Message message = receiveMessageFromHost();
+                if (message != null) {
+                    switch (message.type) {
+                        case Message.Type.HEARTBEAT:
+
+                            break;
+                        case Message.Type.MOVE:
+
+                            break;
+                        case Message.Type.CHAT:
+
+                            break;
+                        default:
+                            break;
+                    }
+                }
+            }
+        }).start();
+    }
+    //客户端
+    private void sendChatToHost(String chat){
         if(clientOutputStream != null){
             try{
-                clientOutputStream.writeObject(message);
+                clientOutputStream.writeObject(new Message(Message.Type.CHAT, chat));
                 clientOutputStream.flush();
             }catch(IOException e){
                 System.out.println("客户端发送信息失败");
@@ -270,10 +343,33 @@ public class WebsiteService extends AbstractService {
             }
         }
     }
-    private Object receiveMessageFromHost(){
+    private void sendHeartBeatToHost(){
+        if(clientOutputStream != null){
+            try{
+                clientOutputStream.writeObject(new Message(
+                        Message.Type.HEARTBEAT, "ClientAlive"));
+                clientOutputStream.flush();
+            }catch(IOException e){
+                System.out.println("客户端发送信息失败");
+                e.printStackTrace();
+            }
+        }
+    }
+    private void sendMoveToHost(Move move){
+        if(clientOutputStream != null){
+            try{
+                clientOutputStream.writeObject(new Message(Message.Type.MOVE, move));
+                clientOutputStream.flush();
+            }catch(IOException e){
+                System.out.println("客户端发送信息失败");
+                e.printStackTrace();
+            }
+        }
+    }
+    private Message receiveMessageFromHost(){
         if(clientInputStream != null){
             try{
-                return clientInputStream.readObject();
+                return (Message) clientInputStream.readObject();
             }catch(IOException | ClassNotFoundException e){
                 System.out.println("从服务端接收信息失败");
                 e.printStackTrace();
@@ -312,10 +408,6 @@ public class WebsiteService extends AbstractService {
         JoinRoomLabel = jLabel;
     }
 
-    public boolean isSucceedInCreate(){
-        return succeedInCreate;
-    }
-
     public boolean isSucceedInConnect(){
         return succeedInConnect;
     }
@@ -324,15 +416,20 @@ public class WebsiteService extends AbstractService {
         return succeedInJoin;
     }
 
-    public ServerSocket getServerSocket() {
-        return serverSocket;
-    }
+    //信息类型
+    public static class Message implements Serializable {
+        public enum Type implements Serializable{
+            HEARTBEAT,     // 连接情况心跳检测
+            MOVE,          // 落子/走子
+            CHAT           // 文本消息
+        }
 
-    public Socket getSocketForHost(){
-        return socketForHost;
-    }
+        public final Type type;
+        public final Object message;
 
-    public Socket getSocketForClient() {
-        return socketForClient;
+        public Message(Type type, Object message) {
+            this.type = type;
+            this.message = message;
+        }
     }
 }
