@@ -76,6 +76,7 @@ public class GameWindow extends AbstractWindow<GameService> {
                 GameService.gameWindow = this;
                 service.reinstatePieces(gameRecord);
             }else{ //如果传入了null，就代表要开始新游戏
+                GameService.currentStep = 0;
                 //初始化棋子位置
                 service.initPieces(piece -> {
                     if(piece != Piece.Null_Piece){
@@ -88,9 +89,18 @@ public class GameWindow extends AbstractWindow<GameService> {
                 service.createNewGame(gameMode,0);//该方法已初始化GameService.currentGameIndex和GameService.currentStep
                 setTitle("新游戏：" + Data.data.listOfGameRecord.getLast().gameName);
             }
-            addComponent(this,"gameWindow.button.regret", new BetterButton("悔棋", "/image/regret.png"),
-                    new Point(1200, 740), betterButton -> {
-                        betterButton.addActionListener(_ -> service.regret());
+            if(gameMode != GameMode.playOnWebsite){
+                addComponent(this,"gameWindow.button.regret",
+                        new BetterButton("悔棋", 20, 50, "/image/regret.png", 20),
+                        new Point(1160, 740), new Dimension(100,40), betterButton -> {
+                            betterButton.addActionListener(_ -> service.regret());
+                        });
+            }
+            addComponent(this, "gameWindow.JLabel.tips", new JLabel("", SwingConstants.CENTER),
+                    new Point(1060, 95), new Dimension(220,40), label -> {
+                        label.setFont(new Font("黑体", Font.BOLD, 20));
+                        label.setForeground(new Color(103, 42, 17));
+                        service.initTipLabel(label);
                     });
         }
 

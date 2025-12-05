@@ -13,6 +13,7 @@ public class BetterButton extends JButton {
     private String toolTip1 = null;
     private String toolTip2 = null;
     private int textX = 0;
+    private int fontSize = 30;
     private int ImageHeight = 50;
     private String iconPath1 = null;
     private Image iconImage1;
@@ -24,6 +25,16 @@ public class BetterButton extends JButton {
     public BetterButton(String text, String iconPath1){
         this.text = text;
         this.iconPath1 = iconPath1;
+        iconImage1 = Objects.requireNonNull(getImageIcon(iconPath1)).getImage();
+        initBetterButton();
+    }
+
+    public BetterButton(String text, int fontSize, int textX, String iconPath1, int imageHeight){
+        this.text = text;
+        this.fontSize = fontSize;
+        this.textX = textX;
+        this.iconPath1 = iconPath1;
+        this.ImageHeight = imageHeight;
         iconImage1 = Objects.requireNonNull(getImageIcon(iconPath1)).getImage();
         initBetterButton();
     }
@@ -111,7 +122,7 @@ public class BetterButton extends JButton {
             }
             //取字
             g2d.setColor(Color.BLACK);
-            g2d.setFont(new Font("黑体", Font.BOLD, 30));
+            g2d.setFont(new Font("黑体", Font.BOLD, fontSize));
             //文字居中
             FontMetrics fm = g2d.getFontMetrics();
             if (textX == 0) textX = (getWidth() - fm.stringWidth(text)) / 2;
@@ -119,10 +130,10 @@ public class BetterButton extends JButton {
             g2d.drawString(text, textX, y);
             //图标
             if (iconPath1 != null) {
-                g2d.drawImage(iconImage1, 15, 5, this);
+                g2d.drawImage(iconImage1, 15, (getHeight() - ImageHeight) / 2, this);
             }
             if (iconPath2 != null) {
-                g2d.drawImage(iconImage2, 510, 5, this);
+                g2d.drawImage(iconImage2, 510, (getHeight() - ImageHeight) / 2, this);
             }
         }
         //其次是纯图标的情况

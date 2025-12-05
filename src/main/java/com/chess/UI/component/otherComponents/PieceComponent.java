@@ -6,6 +6,7 @@ import com.chess.Game.GameRecord.Move;
 import com.chess.Game.GameRecord.State;
 import com.chess.Game.Model.*;
 import com.chess.UI.service.GameService;
+import com.chess.UI.window.GameWindow;
 
 import javax.swing.*;
 import java.awt.*;
@@ -70,6 +71,7 @@ public class PieceComponent extends JComponent {
                         isSelected = !isSelected;
                         if (isSelected) {
                             //如果左键选中
+                            GameService.tipLabel.setText("");
                             selectedX = e.getX();
                             selectedY = e.getY();
                             getParent().setComponentZOrder(PieceComponent.this, 0);//置顶
@@ -80,7 +82,7 @@ public class PieceComponent extends JComponent {
                             Point nearestValidPoint = ChessBoard.convertPlaceToPoint(universalContentPane.nearestValidPlace);
                             //走子合法
                             if(universalContentPane.nearestValidPlace != Place.NULL_PLACE){
-                                //System.out.println("valid");
+                                System.out.println("valid");
                                 setLocation(nearestValidPoint.x - ChessBoard.PIECE_RADIUS,nearestValidPoint.y - ChessBoard.PIECE_RADIUS);
                                 //换方
                                 changePiecesActivityByPart(piece.part);
@@ -110,14 +112,17 @@ public class PieceComponent extends JComponent {
                                     gameRecord.listOfPart.add(Part.getOpposite(piece.part)); //记录下一步走子方
                             } else {
                                 //走子不合法
-                                //调用报告不合法原因的方法
-                                //System.out.println("invalid");
-                                //Point nearestPoint = ChessBoard.getNearestGridPoint(new Point(pieceCenterX,pieceCenterY));
-                                //Place to = ChessBoard.convertPointToPlace(nearestPoint);
-                                //System.out.println(piece.role.rule.report(Piece.copyCurrentPieces(), piece.part, piece.currentPlace, to));
+                                //显示不合法原因
+                                Point nearestPoint = ChessBoard.getNearestGridPoint(new Point(pieceCenterX,pieceCenterY));
+                                Place to = ChessBoard.convertPointToPlace(nearestPoint);
+                                String reason = piece.role.rule.reportToMistake(Piece.copyCurrentPieces(), piece.part, piece.currentPlace, to);
+                                GameService.tipLabel.setText(reason);
+                                System.out.println("invalid: " + reason);
+                                //棋子移动到原来位置
                                 Point p = ChessBoard.convertPlaceToPoint(piece.currentPlace);
                                 setLocation(p.x - ChessBoard.PIECE_RADIUS, p.y - ChessBoard.PIECE_RADIUS);
                                 repaint();
+                                //切换棋子状态
                                 changePiecesActivityBySelected(true);
                                 changePiecesActivityByPart(Part.getOpposite(piece.part));
                             }

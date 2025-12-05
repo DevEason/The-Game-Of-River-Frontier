@@ -74,26 +74,30 @@ public class GameRecord implements Serializable
     public String toString(){
         GameRecord gameRecord = Data.data.listOfGameRecord.get(GameService.currentGameIndex);
         return String.format(
-                "currentGameName: %s\n" +
-                "currentGameID: %d\n" +
-                "totalGameNumbers: %d\n" +
-                "startTime: %s\n" +
-                "GameMode: %s\n" +
-                "aiDepth: %d\n" +
-                "listOfMove: %s\n" +
-                "listOfPart: %s\n" +
-                "listOfState: %s \n" +
-                "listOfPieces: \n%s\n",
+                """
+                ===
+                currentGameName: %s
+                currentGameID: %d
+                totalGameNumbers: %d
+                startTime: %s
+                GameMode: %s
+                aiDepth: %d
+                listOfMove: %s
+                listOfPart: %s
+                listOfState: %s\s
+                """,
+                //"listOfPieces: \n%s\n",
                 gameRecord.gameName,
                 gameRecord.gameID,
                 Data.data.listOfGameRecord.size(),
-                gameRecord.startTime,
+                gameRecord.startTime.toLocalDate() + " " +
+                        gameRecord.startTime.toLocalTime().withNano(0).toString(),
                 gameRecord.gameMode,
                 gameRecord.aiDepth,
                 gameRecord.listOfMove,
                 gameRecord.listOfPart,
-                gameRecord.listOfState,
-                gameRecord.listOfPieces == null ? "[]" : listOfPiecesToString(gameRecord.listOfPieces)
+                gameRecord.listOfState
+                //gameRecord.listOfPieces == null ? "[]" : listOfPiecesToString(gameRecord.listOfPieces)
                 );
     }
 

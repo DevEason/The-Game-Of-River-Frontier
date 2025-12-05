@@ -10,6 +10,7 @@ import com.chess.UI.component.otherComponents.PieceComponent;
 import com.chess.UI.component.panel.DisplayPanel;
 import com.chess.UI.window.GameWindow;
 
+import javax.swing.*;
 import java.awt.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -23,6 +24,7 @@ public class GameService extends AbstractService{
     public static int currentGameIndex;
     public static GameRecord gameRecord;
     public static GameWindow gameWindow;
+    public static JLabel tipLabel;
 
     //棋子初始化方法
     public void initPieces(Consumer<Piece> consumer){
@@ -41,9 +43,9 @@ public class GameService extends AbstractService{
                 gameMode, AIDepth));
         currentGameIndex = Data.data.listOfGameRecord.size() - 1;
         currentStep = 0;
-        GameRecord gameRecord = Data.data.listOfGameRecord.getLast();
+        gameRecord = Data.data.listOfGameRecord.getLast();
         gameRecord.listOfState.add(State.Red_To_Continue);
-        gameRecord.listOfPart.add(Part.Red);
+        //gameRecord.listOfPart.add(Part.Red);
         gameRecord.listOfPieces.add(Piece.copyCurrentPieces());
     }
     //恢复棋子原有布局并设置活性(用于恢复未结束棋局)，同时维护并更新piece.currentPlace和Piece.currentPieces
@@ -275,7 +277,17 @@ public class GameService extends AbstractService{
     }
     //悔棋
     public void regret(){
-
+        if(currentStep >= 1){
+            previous();
+            gameRecord.listOfMove.removeLast();
+            gameRecord.listOfPart.removeLast();
+            gameRecord.listOfState.removeLast();
+            gameRecord.listOfPieces.removeLast();
+        }
+    }
+    //走子错误提示
+    public void initTipLabel(JLabel label){
+        tipLabel = label;
     }
 
 }
