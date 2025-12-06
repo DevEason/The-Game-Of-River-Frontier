@@ -7,6 +7,7 @@ import com.chess.Game.GameRecord.Move;
 import com.chess.Game.GameRecord.State;
 import com.chess.Game.Model.*;
 import com.chess.UI.service.GameService;
+import com.chess.UI.service.WebsiteService;
 
 import javax.swing.*;
 import java.awt.*;
@@ -82,10 +83,7 @@ public class PieceComponent extends JComponent {
                             Point nearestValidPoint = ChessBoard.convertPlaceToPoint(universalContentPane.nearestValidPlace);
                             //走子合法
                             if(universalContentPane.nearestValidPlace != Place.NULL_PLACE){
-                                System.out.println("valid");
                                 setLocation(nearestValidPoint.x - ChessBoard.PIECE_RADIUS,nearestValidPoint.y - ChessBoard.PIECE_RADIUS);
-                                //换方
-                                changePiecesActivityByPart(piece.part);
                                 //更新位置参数
                                 pieceCenterX = nearestValidPoint.x;
                                 pieceCenterY = nearestValidPoint.y;
@@ -110,6 +108,12 @@ public class PieceComponent extends JComponent {
                                     System.out.println(state + "\n======");
 
                                     gameRecord.listOfPart.add(Part.getOpposite(piece.part)); //记录下一步走子方
+                                //换方
+                                if(GameService.gameRecord.gameMode == GameMode.playWithMyself) changePiecesActivityByPart(piece.part);
+                                else {
+                                    inActivateAllPieces();
+                                    WebsiteService.getService().sendMoveToOtherSide(gameRecord.listOfMove.getLast());
+                                }
                             } else {
                                 //走子不合法
                                 //显示不合法原因
@@ -151,7 +155,13 @@ public class PieceComponent extends JComponent {
         GameService.listeners.add(new GameService.PieceInnerListener() {
             //控制其中一个棋子选中后其他棋子都无相应，从根本上杜绝一次移动多个棋子的行为
             @Override
-            public void toInActivate(Piece source) {
+            public void toInActivateAll(){
+                isActive = false;
+                isHover = false;
+                repaint();
+            }
+            @Override
+            public void toInActivateExceptMe(Piece source) {
                 if(piece != source) {
                     isActive = false;
                 }
@@ -275,8 +285,14 @@ public class PieceComponent extends JComponent {
             if(toActivate){
                 listener.toActivate(piece);
             }else{
-                listener.toInActivate(piece);
+                listener.toInActivateExceptMe(piece);
             }
+        }
+    }
+    //让所有棋子失去相应（用于AI和联网）
+    private void inActivateAllPieces(){
+        for (GameService.PieceInnerListener listener : GameService.listeners) {
+            listener.toInActivateAll();
         }
     }
     //根据走子方设置相应/不响应

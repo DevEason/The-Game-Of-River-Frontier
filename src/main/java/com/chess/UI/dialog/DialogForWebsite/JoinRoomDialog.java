@@ -78,6 +78,7 @@ public class JoinRoomDialog extends AbstractDialog<WebsiteService> {
                 new BetterButton(null, "/image/goNext.png", 0, 15), "cell 3 4, grow",
                 betterButton -> betterButton.addActionListener(_ -> {
                     if(getService().isSucceedInJoin()){
+                        this.closeDialog();
                         new ChoosePartDialog(this, Side.CLIENT).openDialog();
                     }
                 }));

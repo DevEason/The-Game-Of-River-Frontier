@@ -272,7 +272,7 @@ public class universalContentPane extends JPanel {
         if(forGame && !seeHistory){
             g2d.setFont(new Font("黑体", Font.PLAIN, 25));
             g2d.setColor(Color.DARK_GRAY);
-            g2d.drawString(String.valueOf(GameService.currentStep), 1250, 70);
+            g2d.drawString(String.valueOf(GameService.currentStep), 1250, 75);
         }
 
         revalidate();

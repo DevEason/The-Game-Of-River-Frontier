@@ -22,6 +22,7 @@ public class GameService extends AbstractService{
     public static int currentStep = 0;
     public static int totalSteps;
     public static int currentGameIndex;
+    public static Part myPart = null;
     public static GameRecord gameRecord;
     public static GameWindow gameWindow;
     public static JLabel tipLabel;
@@ -47,6 +48,18 @@ public class GameService extends AbstractService{
         gameRecord.listOfState.add(State.Red_To_Continue);
         gameRecord.listOfPart.add(Part.Red);
         gameRecord.listOfPieces.add(Piece.copyCurrentPieces());
+    }
+    //根据一个Move对象来更新所有棋子和状态(用于联网和AI)
+    public static void updatePieceAndRecord(Move move){
+        currentStep++;
+        movePieceAndUpdatePlace(move, displayForward, 2, null);
+        gameRecord.listOfMove.add(move);
+        gameRecord.listOfPieces.add(Piece.copyCurrentPieces());
+        gameRecord.listOfState.add(State.checkState(Piece.copyCurrentPieces(), gameRecord.listOfPart.getLast(), gameRecord));
+        gameRecord.listOfPart.add(Part.getOpposite(gameRecord.listOfPart.getLast()));
+        for(Piece piece : Piece.pieceList){
+            if(piece != Piece.Null_Piece) piece.pieceComponent.setActive(piece.part == myPart && piece.isAlive());
+        }
     }
     //恢复棋子原有布局并设置活性(用于恢复未结束棋局)，同时维护并更新piece.currentPlace和Piece.currentPieces
     public void reinstatePieces(GameRecord gameRecord){
@@ -112,7 +125,7 @@ public class GameService extends AbstractService{
         }
     }
     //开启棋子移动的动画并更新棋子位置信息
-    private void movePieceAndUpdatePlace(Move move, int moveOrientation, int stepLength, Runnable onFinish){
+    private static void movePieceAndUpdatePlace(Move move, int moveOrientation, int stepLength, Runnable onFinish){
         Piece piece = Move.getMovingPiece(move);
         if(moveOrientation == displayForward){
             Place target = move.to;
@@ -155,7 +168,8 @@ public class GameService extends AbstractService{
     //所有棋子之间的通信
     public static List<PieceInnerListener> listeners = new ArrayList<>();
     public interface PieceInnerListener{
-        void toInActivate(Piece source);
+        void toInActivateAll();
+        void toInActivateExceptMe(Piece source);
         void toActivate(Piece source);
         void changeActivityByPart(Part part);
         void emptyColor();

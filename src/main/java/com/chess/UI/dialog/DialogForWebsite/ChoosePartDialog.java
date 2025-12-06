@@ -1,12 +1,15 @@
 package com.chess.UI.dialog.DialogForWebsite;
 
 import com.chess.Game.Data;
+import com.chess.Game.GameRecord.GameMode;
 import com.chess.Game.Model.Part;
 import com.chess.UI.component.button.BetterButton;
 import com.chess.UI.component.otherComponents.universalContentPane;
 import com.chess.UI.dialog.AbstractDialog;
 import com.chess.UI.service.WebsiteService;
 import com.chess.UI.service.WebsiteService.Side;
+import com.chess.UI.window.EntryWindow;
+import com.chess.UI.window.GameWindow;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
@@ -16,9 +19,15 @@ import static com.chess.UI.service.WebsiteService.getService;
 
 public class ChoosePartDialog extends AbstractDialog<WebsiteService> {
     private final Side side;
+    private final AbstractDialog<?> parent;
     public ChoosePartDialog(AbstractDialog parent, Side side){
         super(parent, "选择势力", new Dimension(500, 400), WebsiteService.class);
         this.side = side;
+        this.parent = parent;
+        setCloseAction(_ -> {
+            this.closeDialog();
+            parent.openDialog();
+        });
         initChoosePartDialog();
     }
     private void initChoosePartDialog(){
@@ -64,7 +73,12 @@ public class ChoosePartDialog extends AbstractDialog<WebsiteService> {
         addComponent(this, "choosePartDialog.BetterButton.next",
                 new BetterButton(null, "/image/goNext.png", 0, 15), "cell 3 4, grow",
                 betterButton -> betterButton.addActionListener(_ -> {
-                    getService().checkAndLaunch();
+                    if(getService().checkPart()){
+                        this.closeDialog();
+                        parent.closeDialog();
+                        EntryWindow.getEntryWindow().hideWindow();
+                        new GameWindow(GameMode.playOnWebsite, this, null, getService().getMyPart()).openWindow();
+                    }
                 }));
     }
 

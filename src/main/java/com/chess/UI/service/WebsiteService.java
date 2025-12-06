@@ -2,6 +2,7 @@ package com.chess.UI.service;
 
 import com.chess.Game.Data;
 import com.chess.Game.GameRecord.Move;
+import com.chess.Game.GameRecord.State;
 import com.chess.Game.Model.Part;
 import com.chess.UI.dialog.DialogForWebsite.CreateRoomDialog;
 import com.chess.UI.dialog.DialogForWebsite.JoinRoomDialog;
@@ -48,8 +49,10 @@ public class WebsiteService extends AbstractService {
     private JLabel myPartLabel;
     private JLabel enemyPartLabel;
     private JLabel choosePartTipJLabel;
+    private JLabel gameWindowHearBeatTip;
     private Part myPart;
     private Part enemyPart;
+    private Side side;
 
     //创建房间
     public void createRoom(){
@@ -339,9 +342,10 @@ public class WebsiteService extends AbstractService {
                     switch (msg.type) {
                         case HEARTBEAT:
                             System.out.print("\rreceive ClientAlive " + beatCount++ + "  ");
+                            if(gameWindowHearBeatTip != null) gameWindowHearBeatTip.setText("对方心跳：" + beatCount);
                             new Thread(() -> {
                                 synchronized (clientHeartBeatLock) {
-                                    try {clientHeartBeatLock.wait(2000);} catch (InterruptedException e) {throw new RuntimeException(e);}
+                                    try {clientHeartBeatLock.wait(1000);} catch (InterruptedException e) {throw new RuntimeException(e);}
                                 }
                                 sendHeartBeatToClient();
                             }).start();
@@ -350,11 +354,13 @@ public class WebsiteService extends AbstractService {
                             handlePartChooseMsg(msg);
                             break;
                         case MOVE:
-
+                            GameService.updatePieceAndRecord((Move)msg.message);
+                            break;
                     }
                 }else{
                     CreateRoomLabel.setText("对方已中断连接，已自动关闭房间");
                     choosePartTipJLabel.setText("对方已中断连接，已自动退出房间");
+                    if(gameWindowHearBeatTip != null) gameWindowHearBeatTip.setText("对方已中断连接，即认输，你赢了");
                     System.out.println("客户端已中断连接，即将自动关闭房间");
                     giveUpCreateRoom();
                     break;
@@ -435,9 +441,10 @@ public class WebsiteService extends AbstractService {
                         case HEARTBEAT :
                             //向服务端发送心跳
                             System.out.print("\rreceive HostAlive " + beatCount++ + "  ");
+                            if(gameWindowHearBeatTip != null) gameWindowHearBeatTip.setText("对方心跳：" + beatCount);
                             new Thread(() -> {
                                 synchronized (clientHeartBeatLock) {
-                                    try {clientHeartBeatLock.wait(2000);} catch (InterruptedException e) {throw new RuntimeException(e);}
+                                    try {clientHeartBeatLock.wait(1000);} catch (InterruptedException e) {throw new RuntimeException(e);}
                                 }
                                 sendHeartBeatToHost();
                             }).start();
@@ -446,11 +453,13 @@ public class WebsiteService extends AbstractService {
                             handlePartChooseMsg(msg);
                             break;
                         case MOVE:
-
+                            GameService.updatePieceAndRecord((Move)msg.message);
+                            break;
                     }
                 }else{
                     JoinRoomLabel.setText("对方已中断连接，已自动退出房间");
                     choosePartTipJLabel.setText("对方已中断连接，已自动退出房间");
+                    if(gameWindowHearBeatTip != null) gameWindowHearBeatTip.setText("对方已中断连接");
                     System.out.println("服务端已中断连接，即将自动退出房间");
                     giveUpJoinRoom();
                     break;
@@ -459,10 +468,19 @@ public class WebsiteService extends AbstractService {
         }).start();
     }
 
-
+    //通用通信
+    public void sendChatToOtherSide(String chat){
+        if(side == Side.HOST) sendChatToClient(chat);
+        else sendChatToHost(chat);
+    }
+    public void sendMoveToOtherSide(Move move){
+        if(side == Side.HOST) sendMoveToClient(move);
+        else sendMoveToHost(move);
+    }
     //选择势力
     public void choosePart(Side side, Part part){
         myPart = part;
+        this.side = side;
         if(myPart == Part.Red) myPartLabel.setText("<html>我方：<font color='red'>红方</font></html>");
         else myPartLabel.setText("<html>我方：<font color='black'>黑方</font></html>");
         if(side == Side.HOST){
@@ -475,6 +493,7 @@ public class WebsiteService extends AbstractService {
     public void randomPart(Side side){
         myPart = Part.values()[(int)(Math.random() * 2)];
         enemyPart = Part.getOpposite(myPart);
+        this.side = side;
         if(myPart == Part.Red) {
             myPartLabel.setText("<html>我方：<font color='red'>红方</font></html>");
             enemyPartLabel.setText("<html>对方：<font color='black'>黑方</font></html>");
@@ -490,36 +509,43 @@ public class WebsiteService extends AbstractService {
         }
     }
 
-    public void checkAndLaunch(){
+    public boolean checkPart(){
         if(myPart == enemyPart){
             choosePartTipJLabel.setText("双方选择的势力不能相同");
+            return false;
         }else{
             choosePartTipJLabel.setText("");
-
+            return true;
         }
     }
 
     private void handlePartChooseMsg(Message msg) {
         switch ((String)msg.message) {
             case "choose Red" -> {
-                enemyPartLabel.setText("<html>对方：<font color='red'>红方</font></html>");
+                if(enemyPartLabel != null) enemyPartLabel.setText("<html>对方：<font color='red'>红方</font></html>");
                 enemyPart = Part.Red;
             }
             case "choose Black" -> {
-                enemyPartLabel.setText("<html>对方：<font color='black'>黑方</font></html>");
+                if(enemyPartLabel != null) enemyPartLabel.setText("<html>对方：<font color='black'>黑方</font></html>");
                 enemyPart = Part.Black;
             }
             case "random choose Red" -> {
                 enemyPart = Part.Red;
                 myPart = Part.Black;
-                enemyPartLabel.setText("<html>对方：<font color='red'>红方</font></html>");
-                myPartLabel.setText("<html>我方：<font color='black'>黑方</font></html>");
+                if(enemyPartLabel != null) enemyPartLabel.setText("<html>对方：<font color='red'>红方</font></html>");
+                if(myPartLabel != null) myPartLabel.setText("<html>我方：<font color='black'>黑方</font></html>");
             }
             case "random choose Black" -> {
                 enemyPart = Part.Black;
                 myPart = Part.Red;
-                enemyPartLabel.setText("<html>对方：<font color='black'>黑方</font></html>");
-                myPartLabel.setText("<html>我方：<font color='red'>红方</font></html>");
+                if(enemyPartLabel != null) enemyPartLabel.setText("<html>对方：<font color='black'>黑方</font></html>");
+                if(myPartLabel != null) myPartLabel.setText("<html>我方：<font color='red'>红方</font></html>");
+            }
+            case "surrender" -> {
+                if(enemyPart == Part.Red) GameService.gameRecord.listOfState.add(State.Red_Surrender);
+                else GameService.gameRecord.listOfState.add(State.Black_Surrender);
+                GameService.gameContentPaneListener.update();
+                GameService.listeners.forEach(GameService.PieceInnerListener::toInActivateAll);
             }
         }
     }
@@ -565,12 +591,20 @@ public class WebsiteService extends AbstractService {
         choosePartTipJLabel = jLabel;
     }
 
+    public void initGammeWindowHeartBeatTip(JLabel jLabel){
+        gameWindowHearBeatTip = jLabel;
+    }
+
     public boolean isSucceedInConnect(){
         return succeedInConnect;
     }
 
     public boolean isSucceedInJoin(){
         return succeedInJoin;
+    }
+
+    public Part getMyPart(){
+        return myPart;
     }
 
     //信息类型

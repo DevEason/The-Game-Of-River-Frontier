@@ -27,7 +27,9 @@ public enum State
     Black_Be_Checkmate,
     Black_Be_Stalemate,
     Black_To_Continue,
-    Draw;
+    Draw,               //平局
+    Red_Surrender,      //投降
+    Black_Surrender;
 
     public static boolean bothAgreeToDraw;
 
@@ -43,6 +45,8 @@ public enum State
             case Black_Be_Stalemate -> "黑方被困毙";
             case Black_To_Continue -> "黑方落子";
             case Draw -> "平局";
+            case Red_Surrender -> "红方投降";
+            case Black_Surrender -> "黑方投降";
         };
     }
 
@@ -340,6 +344,6 @@ public enum State
     public static boolean isOver(State state){
         return state == Red_Be_Checkmate || state == Black_Be_Checkmate ||
                state == Red_Be_Stalemate || state == Black_Be_Stalemate ||
-               state == Draw;
+               state == Draw || state == Red_Surrender || state == Black_Surrender;
     }
 }

@@ -1,7 +1,5 @@
 package com.chess.Game.Audio;
 
-import com.chess.Game.Data;
-
 import javax.sound.sampled.*;
 import java.io.File;
 

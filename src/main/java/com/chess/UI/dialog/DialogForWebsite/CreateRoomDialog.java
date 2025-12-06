@@ -71,6 +71,7 @@ public class CreateRoomDialog extends AbstractDialog<WebsiteService> {
                 new BetterButton(null, "/image/goNext.png", 0, 15), "cell 3 3, grow", betterButton -> {
                     betterButton.addActionListener(_ -> {
                         if(getService().isSucceedInConnect()){
+                            this.closeDialog();
                             new ChoosePartDialog(this, Side.HOST).openDialog();
                         }
                     });

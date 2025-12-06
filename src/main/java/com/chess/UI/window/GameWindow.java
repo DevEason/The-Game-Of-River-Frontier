@@ -3,12 +3,16 @@ package com.chess.UI.window;
 import com.chess.Game.Data;
 import com.chess.Game.GameRecord.GameMode;
 import com.chess.Game.GameRecord.GameRecord;
+import com.chess.Game.GameRecord.State;
 import com.chess.Game.Model.Part;
 import com.chess.Game.Model.Piece;
 import com.chess.UI.component.button.BetterButton;
 import com.chess.UI.component.otherComponents.universalContentPane;
 import com.chess.UI.component.panel.DisplayPanel;
+import com.chess.UI.dialog.AbstractDialog;
+import com.chess.UI.service.AccountService;
 import com.chess.UI.service.GameService;
+import com.chess.UI.service.WebsiteService;
 
 import javax.swing.*;
 import java.awt.*;
@@ -16,35 +20,61 @@ import java.awt.*;
 public class GameWindow extends AbstractWindow<GameService> {
     private final GameMode gameMode;
     private final GameRecord gameRecord;
-    AbstractWindow<?> parent;
+    AbstractWindow<?> parentWindow = null;
+    AbstractDialog<?> parentDialog = null;
     Part myPart;
 
-    public GameWindow(GameMode gameMode, AbstractWindow<?> parent, GameRecord gameRecord, Part myPart) {
+    public GameWindow(GameMode gameMode, Object parent, GameRecord gameRecord, Part myPart) {
         super(gameMode.toString(), new Dimension(1300,837), false, GameService.class);
         this.gameMode = gameMode;
         this.gameRecord = gameRecord;
-        this.parent = parent;
+        if(parent instanceof AbstractWindow<?>) this.parentWindow = (AbstractWindow<?>) parent;
+        if(parent instanceof AbstractDialog<?>) this.parentDialog = (AbstractDialog<?>) parent;
         this.myPart = myPart;
         setCloseAction(_ -> {
-            this.hideWindow();
-            parent.openWindow();
-            service.initPieces(piece -> piece.pieceComponent.refreshPiece());
-            if(gameMode != GameMode.seeHistory){
-                if(gameRecord != null){
-                    //说明是从中途开始下棋的，需要更新HistoryWindow中显示的棋局情况
-                    parent.initWindowContent();
+            if(gameMode == GameMode.playOnWebsite) {
+                if (!State.isOver(GameService.gameRecord.listOfState.getLast())) {
+                    UIManager.put("OptionPane.messageFont", new Font("微软雅黑", Font.PLAIN, 18));
+                    UIManager.put("OptionPane.buttonFont", new Font("黑体", Font.BOLD, 16));
+                    int option = JOptionPane.showOptionDialog(this,
+                            "<html>当前联机对战还未结束，退出意味着投降<br><font color='red'>一个人可以被摧毁，但不可被打败，真的要投降吗？</font></html>", "警告",
+                            JOptionPane.YES_NO_OPTION, JOptionPane.INFORMATION_MESSAGE, AccountService.icon,
+                            new String[]{"我投降", "继续战斗"}, "我投降");
+                    if (option == JOptionPane.YES_OPTION) {
+                        if (myPart == Part.Red) GameService.gameRecord.listOfState.add(State.Red_Surrender);
+                        else GameService.gameRecord.listOfState.add(State.Black_Surrender);
+                        WebsiteService.getService().sendChatToOtherSide("surrender");
+                        this.hideWindow();
+                        service.initPieces(piece -> piece.pieceComponent.refreshPiece());
+                        System.out.println(Data.data.listOfGameRecord.get(GameService.currentGameIndex));
+                        EntryWindow.getEntryWindow().openWindow();
+                        parentDialog.openDialog();
+                    }
+                }else{
+                    this.hideWindow();
+                    service.initPieces(piece -> piece.pieceComponent.refreshPiece());
+                    System.out.println(Data.data.listOfGameRecord.get(GameService.currentGameIndex));
+                    EntryWindow.getEntryWindow().openWindow();
+                    parentDialog.openDialog();
                 }
-                System.out.println(Data.data.listOfGameRecord.get(GameService.currentGameIndex));
             }else{
-                //要保存当前播放到哪一步
-                gameRecord.displayStep = GameService.currentStep;
-                if(GameService.display) {
-                    DisplayPanel.getDisplayPanel().clickDisplayButton();
+                this.hideWindow();
+                parentWindow.openWindow();
+                service.initPieces(piece -> piece.pieceComponent.refreshPiece());
+                if(gameMode == GameMode.seeHistory){
+                    //要保存当前播放到哪一步
+                    gameRecord.displayStep = GameService.currentStep;
+                    if(GameService.display) DisplayPanel.getDisplayPanel().clickDisplayButton();
+                    GameService.emptyChessAndBoardColor();
+                } else{
+                    //如果传入的gameRecord为空，说明是从中途开始下棋的，需要更新HistoryWindow中显示的棋局情况
+                    if(gameRecord != null) parentWindow.initWindowContent();
+                    System.out.println(Data.data.listOfGameRecord.get(GameService.currentGameIndex));
                 }
-                GameService.emptyChessAndBoardColor();
             }
         });
         initWindowContent();
+        //ChessSound.playSound(GAME_START);
     }
 
     @Override
@@ -81,12 +111,14 @@ public class GameWindow extends AbstractWindow<GameService> {
                 service.reinstatePieces(gameRecord);
             }else{ //如果传入了null，就代表要开始新游戏
                 GameService.currentStep = 0;
+                GameService.myPart = myPart;
                 //初始化棋子位置
                 service.initPieces(piece -> {
                     if(piece != Piece.Null_Piece){
-                        addPiece(this,piece);
+                        addPiece(this, piece);
                         piece.pieceComponent.addMouseLocationMonitor(this);
-                        piece.pieceComponent.setActive(piece.part == Part.Red);
+                        if(gameMode == GameMode.playWithMyself) piece.pieceComponent.setActive(piece.part == Part.Red);
+                        else piece.pieceComponent.setActive(myPart == Part.Red && piece.part == Part.Red);
                     }
                 });
                 //新建gameRecord并初始化
@@ -102,15 +134,21 @@ public class GameWindow extends AbstractWindow<GameService> {
             }
             if(gameMode == GameMode.playOnWebsite){
                 addComponent(this, "gameWindow.JLabel.PartTip", new JLabel("", SwingConstants.CENTER),
-                    new Point(1060, 740), new Dimension(150, 60), label -> {
-                            label.setFont(new Font("黑体", Font.BOLD, 25));
+                    new Point(1060, 130), new Dimension(150, 60), label -> {
+                            label.setFont(new Font("黑体", Font.BOLD, 28));
                             label.setForeground(Color.BLACK);
                             if(myPart == Part.Black) label.setText("<html>我方：<font color='black'>黑方</font></html>");
                             else label.setText("<html>我方：<font color='red'>红方</font></html>");
                         });
+                addComponent(this, "gameWindow.JLabel.HeartBeatTip", new JLabel("", SwingConstants.LEADING),
+                        new Point(1060, 740), new Dimension(200, 60), label -> {
+                            label.setFont(new Font("黑体", Font.BOLD, 18));
+                            label.setForeground(Color.BLACK);
+                            WebsiteService.getService().initGammeWindowHeartBeatTip(label);
+                        });
             }
             addComponent(this, "gameWindow.JLabel.tips", new JLabel("", SwingConstants.CENTER),
-                    new Point(1060, 95), new Dimension(220,40), label -> {
+                    new Point(1060, 100), new Dimension(220,40), label -> {
                         label.setFont(new Font("黑体", Font.BOLD, 20));
                         label.setForeground(new Color(103, 42, 17));
                         service.initTipLabel(label);

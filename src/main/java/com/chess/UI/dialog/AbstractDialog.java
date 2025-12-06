@@ -88,6 +88,10 @@ public abstract class AbstractDialog<R extends AbstractService> extends JDialog 
         this.dispose();
     }
 
+    public void hideDialog(){
+        super.setVisible(false);
+    }
+
     public void openDialog() {
         super.setVisible(true);
     }

@@ -1,6 +1,5 @@
 package com.chess.Game.Audio;
 
-import com.chess.Game.Data;
 import com.chess.Game.GameRecord.State;
 import com.chess.Game.Model.Part;
 
@@ -11,10 +10,10 @@ import java.util.concurrent.Executors;
 public class ChessSound
 {
     //单例实例：全局应该只有一个音频播放实例
-    private static ChessSound instance;
-    private final String soundDirectory = "src/main/java/resources/Sound/";
-    private boolean enabled = true;
-    private ExecutorService soundExecutor;
+    private static ChessSound instance = new ChessSound();
+    private static final String soundDirectory = "src/main/resources/Sound/";
+    private static boolean enabled = true;
+    private static ExecutorService soundExecutor;
 
     private ChessSound()
     {
@@ -34,16 +33,16 @@ public class ChessSound
      */
     public static ChessSound getInstance()
     {
-        if (instance == null)
-        {
-            synchronized (ChessSound.class)
-            {
-                if (instance == null)
-                {
-                    instance = new ChessSound();
-                }
-            }
-        }
+//        if (instance == null)
+//        {
+//            synchronized (ChessSound.class)
+//            {
+//                if (instance == null)
+//                {
+//                    instance = new ChessSound();
+//                }
+//            }
+//        }
         return instance;
     }
 
@@ -52,7 +51,7 @@ public class ChessSound
      * @param type 音频类型
      * @return void
      */
-    public void playSound(SoundType type)
+    public static void playSound(SoundType type)
     {
         if (!enabled)
         {
