@@ -2,6 +2,7 @@ package com.chess.UI.service;
 
 import com.chess.Game.Data;
 import com.chess.Game.GameRecord.Move;
+import com.chess.Game.Model.Part;
 import com.chess.UI.dialog.DialogForWebsite.CreateRoomDialog;
 import com.chess.UI.dialog.DialogForWebsite.JoinRoomDialog;
 
@@ -18,6 +19,9 @@ import java.util.Objects;
 
 public class WebsiteService extends AbstractService {
 
+    private static final WebsiteService service = new WebsiteService();
+    public static WebsiteService getService(){return service;}
+
     private boolean attemptingToCreate = false;
     private boolean succeedInCreate = false;
     private boolean succeedInConnect = false;
@@ -27,7 +31,7 @@ public class WebsiteService extends AbstractService {
     private Socket socketForHost;
     private ObjectInputStream hostInputStream;
     private ObjectOutputStream hostOutputStream;
-    private boolean hostMsgRcvThreadRunning = false;
+    private final Object hostHeartBeatLock = new Object();
 
     private boolean attemptingToJoin = false;
     private boolean succeedInJoin = false;
@@ -36,11 +40,16 @@ public class WebsiteService extends AbstractService {
     private Socket socketForClient;
     private ObjectInputStream clientInputStream;
     private ObjectOutputStream clientOutputStream;
-    private boolean clientMsgRcvThreadRunning = false;
+    private final Object clientHeartBeatLock = new Object();
 
     private final int port = 8088;
     private String opponentIP;
     private String opponentName;
+    private JLabel myPartLabel;
+    private JLabel enemyPartLabel;
+    private JLabel choosePartTipJLabel;
+    private Part myPart;
+    private Part enemyPart;
 
     //创建房间
     public void createRoom(){
@@ -93,15 +102,10 @@ public class WebsiteService extends AbstractService {
                     //更新UI提示
                     connectThreadRunning = false;
                     synchronized (CreateRoomDialog.class){ CreateRoomDialog.class.notifyAll(); }
-                    //持续向客户端发送心跳
-                    new Thread(() -> {
-                        while (! socketForHost.isClosed()){
-                            sendHeartBeatToClient();
-                            try{Thread.sleep(3000);} catch (InterruptedException e) {
-                                throw new RuntimeException(e);
-                            }
-                        }
-                    }).start();
+                    //向客户端发送第一次心跳
+                    sendHeartBeatToClient();
+                    //启动长期接收线程
+                    startHostMsgRcvThread();
                 }catch (IOException e){
                     succeedInCreate = false;
                     attemptingToCreate = false;
@@ -114,15 +118,14 @@ public class WebsiteService extends AbstractService {
             }).start();
         }
     }
-
     public void giveUpCreateRoom(){
         attemptingToCreate = false;
         succeedInCreate = false;
         connectThreadRunning = false;
         succeedInConnect = false;
         opponentIP = null;
+        opponentName = null;
         synchronized (CreateRoomDialog.class){ CreateRoomDialog.class.notifyAll(); }
-        synchronized (CreateRoomDialog.class){ CreateRoomLabel.setText("取消"); }
         if(serverSocket != null && !serverSocket.isClosed()){
             try{
                 serverSocket.close();
@@ -185,16 +188,17 @@ public class WebsiteService extends AbstractService {
                         joinThreadWait(400);
                     }
                     if(succeedInJoin) JoinRoomLabel.setText(
-                            "<html>成功加入房间<br>对手IP对手名字: " + opponentName +
-                                    "<br>对手IP: " + opponentIP + "</html>");
+                            "<html>成功加入房间<br>对手名字: " + opponentName +
+                                    "<br>对手IP: " + this.opponentIP + "</html>");
                     else JoinRoomLabel.setText("加入房间失败");
                 }).start();
-                try(Socket socket = new Socket(opponentIP, port)){
+                try{
+                    Socket socket = new Socket(opponentIP, port);
                     //状态管理
                     succeedInJoin = true;
-                    this.opponentIP = opponentIP;
-                    //建立通信
                     this.socketForClient = socket;
+                    this.opponentIP = socketForClient.getInetAddress().getHostAddress();
+                    //建立通信
                     clientOutputStream = new ObjectOutputStream(socketForClient.getOutputStream());
                     clientOutputStream.flush();
                     clientInputStream = new ObjectInputStream(socketForClient.getInputStream());
@@ -206,12 +210,13 @@ public class WebsiteService extends AbstractService {
                     //更新UI提示
                     joinThreadRunning = false;
                     synchronized (JoinRoomDialog.class){ JoinRoomDialog.class.notifyAll(); }
-                    startHostMsgRcvThread();
+                    //启动长期接收线程
+                    startClientMsgRcvThread();
                 }catch (IOException e){
                     succeedInJoin = false;
                     attemptingToJoin = false;
                     System.out.println("加入房间失败");
-                    e.printStackTrace();
+                    //e.printStackTrace();
                     //更新UI提示
                     joinThreadRunning = false;
                     synchronized (JoinRoomDialog.class){ JoinRoomDialog.class.notifyAll(); }
@@ -224,13 +229,14 @@ public class WebsiteService extends AbstractService {
         attemptingToJoin = false;
         succeedInJoin = false;
         joinThreadRunning = false;
+        opponentIP = null;
+        opponentName = null;
         synchronized (JoinRoomDialog.class){ JoinRoomDialog.class.notifyAll(); }
-        synchronized (JoinRoomDialog.class){ JoinRoomLabel.setText("取消"); }
         if(socketForClient != null && !socketForClient.isClosed()){
             try{
                 socketForClient.close();
                 socketForClient = null;
-                System.out.println("close socketForClient for client Successfully");
+                System.out.println("close socketForClient Successfully");
             } catch (IOException e) {
                 System.out.println("fail to close socketForClient");
                 e.printStackTrace();
@@ -260,16 +266,23 @@ public class WebsiteService extends AbstractService {
     }
 
     //通信功能
-    //服务端
+    //服务端通信
     private void sendChatToClient(String chat){
-        if(hostOutputStream != null){
-            try{
-                hostOutputStream.writeObject(new Message(Message.Type.CHAT, chat));
-                hostOutputStream.flush();
-            }catch(IOException e){
-                System.out.println("服务端发送信息失败");
-                e.printStackTrace();
+        if(socketForHost != null && !socketForHost.isClosed()){
+            if(hostOutputStream != null){
+                try{
+                    hostOutputStream.writeObject(new Message(Message.Type.CHAT, chat));
+                    hostOutputStream.flush();
+                }catch(IOException e){
+                    System.out.println("服务端发送对话失败");
+                    e.printStackTrace();
+                }
+            }else{
+                System.out.println("服务端输出流被关闭，发送对话失败");
             }
+        }else{
+            System.out.println("Exception: 客户端已关闭，服务端发送对话失败");
+            choosePartTipJLabel.setText("客户端已关闭，服务端发送失败");
         }
     }
     private void sendHeartBeatToClient(){
@@ -282,18 +295,27 @@ public class WebsiteService extends AbstractService {
                 System.out.println("服务端心跳发送失败");
                 e.printStackTrace();
             }
+        }else{
+            System.out.println("服务端输出流被关闭，发送心跳失败");
         }
     }
     private void sendMoveToClient(Move move){
-        if(hostOutputStream != null){
-            try{
-                hostOutputStream.writeObject(new Message(
-                        Message.Type.MOVE, move));
-                hostOutputStream.flush();
-            }catch(IOException e){
-                System.out.println("服务端移动发送失败");
-                e.printStackTrace();
+        if(socketForHost != null && !socketForHost.isClosed()) {
+            if (hostOutputStream != null) {
+                try {
+                    hostOutputStream.writeObject(new Message(
+                            Message.Type.MOVE, move));
+                    hostOutputStream.flush();
+                } catch (IOException e) {
+                    System.out.println("服务端移动发送失败");
+                    e.printStackTrace();
+                }
+            } else {
+                System.out.println("服务端输出流被关闭，发送移动失败");
             }
+        }else{
+            System.out.println("Exception: 客户端已关闭，服务端发送移动失败");
+            choosePartTipJLabel.setText("客户端已关闭，服务端发送失败");//此处应替换为GameWindow里的JLabel
         }
     }
     private Message receiveMessageFromClient(){
@@ -301,46 +323,62 @@ public class WebsiteService extends AbstractService {
             try{
                 return (Message) hostInputStream.readObject();
             }catch(IOException | ClassNotFoundException e){
-                System.out.println("从客户端接收信息失败");
-                e.printStackTrace();
+                System.out.println("Error: 从客户端接收信息失败");
                 return null;
             }
         }
         return null;
     }
     private void startHostMsgRcvThread(){
-        hostMsgRcvThreadRunning = true;
         new Thread(() -> {
-            while(hostMsgRcvThreadRunning) {
-                Message message = receiveMessageFromHost();
-                if (message != null) {
-                    switch (message.type) {
-                        case Message.Type.HEARTBEAT:
+            System.out.println("服务端开启心跳检测");
+            int beatCount = 0;
+            while(socketForHost != null && !socketForHost.isClosed()) {
+                Message msg = receiveMessageFromClient();
+                if (msg != null) {
+                    switch (msg.type) {
+                        case HEARTBEAT:
+                            System.out.print("\rreceive ClientAlive " + beatCount++ + "  ");
+                            new Thread(() -> {
+                                synchronized (clientHeartBeatLock) {
+                                    try {clientHeartBeatLock.wait(2000);} catch (InterruptedException e) {throw new RuntimeException(e);}
+                                }
+                                sendHeartBeatToClient();
+                            }).start();
+                            break;
+                        case CHAT:
+                            handlePartChooseMsg(msg);
+                            break;
+                        case MOVE:
 
-                            break;
-                        case Message.Type.MOVE:
-
-                            break;
-                        case Message.Type.CHAT:
-
-                            break;
-                        default:
-                            break;
                     }
+                }else{
+                    CreateRoomLabel.setText("对方已中断连接，已自动关闭房间");
+                    choosePartTipJLabel.setText("对方已中断连接，已自动退出房间");
+                    System.out.println("客户端已中断连接，即将自动关闭房间");
+                    giveUpCreateRoom();
+                    break;
                 }
             }
         }).start();
     }
-    //客户端
+    //客户端通信
     private void sendChatToHost(String chat){
-        if(clientOutputStream != null){
-            try{
-                clientOutputStream.writeObject(new Message(Message.Type.CHAT, chat));
-                clientOutputStream.flush();
-            }catch(IOException e){
-                System.out.println("客户端发送信息失败");
-                e.printStackTrace();
+        if(socketForClient != null && !socketForClient.isClosed()){
+            if(clientOutputStream != null){
+                try{
+                    clientOutputStream.writeObject(new Message(Message.Type.CHAT, chat));
+                    clientOutputStream.flush();
+                }catch(IOException e){
+                    System.out.println("客户端发送对话失败");
+                    e.printStackTrace();
+                }
+            }else{
+                System.out.println("客户端输出流被关闭，发送对话失败");
             }
+        }else{
+            System.out.println("Exception: 服务端已关闭，客户端发送对话失败");
+            choosePartTipJLabel.setText("服务端已关闭，客户端发送失败");
         }
     }
     private void sendHeartBeatToHost(){
@@ -353,17 +391,26 @@ public class WebsiteService extends AbstractService {
                 System.out.println("客户端发送信息失败");
                 e.printStackTrace();
             }
+        }else{
+            System.out.println("客户端输出流被关闭，发送心跳失败");
         }
     }
     private void sendMoveToHost(Move move){
-        if(clientOutputStream != null){
-            try{
-                clientOutputStream.writeObject(new Message(Message.Type.MOVE, move));
-                clientOutputStream.flush();
-            }catch(IOException e){
-                System.out.println("客户端发送信息失败");
-                e.printStackTrace();
+        if(socketForClient != null && !socketForClient.isClosed()) {
+            if (clientOutputStream != null) {
+                try {
+                    clientOutputStream.writeObject(new Message(Message.Type.MOVE, move));
+                    clientOutputStream.flush();
+                } catch (IOException e) {
+                    System.out.println("客户端发送信息失败");
+                    e.printStackTrace();
+                }
+            } else {
+                System.out.println("客户端输出流被关闭，发送移动失败");
             }
+        }else{
+            System.out.println("Exception: 服务端已关闭，客户端发送移动失败");
+            choosePartTipJLabel.setText("服务端已关闭，客户端发送失败");//此处应替换为GameWindow里的JLabel
         }
     }
     private Message receiveMessageFromHost(){
@@ -371,12 +418,110 @@ public class WebsiteService extends AbstractService {
             try{
                 return (Message) clientInputStream.readObject();
             }catch(IOException | ClassNotFoundException e){
-                System.out.println("从服务端接收信息失败");
-                e.printStackTrace();
+                System.out.println("Error: 从服务端接收信息失败");
                 return null;
             }
         }
         return null;
+    }
+    private void startClientMsgRcvThread(){
+        new Thread(() -> {
+            System.out.println("客户端开启心跳检测");
+            int beatCount = 0;
+            while(socketForClient != null && !socketForClient.isClosed()){
+                Message msg =  receiveMessageFromHost();
+                if(msg != null){
+                    switch (msg.type) {
+                        case HEARTBEAT :
+                            //向服务端发送心跳
+                            System.out.print("\rreceive HostAlive " + beatCount++ + "  ");
+                            new Thread(() -> {
+                                synchronized (clientHeartBeatLock) {
+                                    try {clientHeartBeatLock.wait(2000);} catch (InterruptedException e) {throw new RuntimeException(e);}
+                                }
+                                sendHeartBeatToHost();
+                            }).start();
+                            break;
+                        case CHAT:
+                            handlePartChooseMsg(msg);
+                            break;
+                        case MOVE:
+
+                    }
+                }else{
+                    JoinRoomLabel.setText("对方已中断连接，已自动退出房间");
+                    choosePartTipJLabel.setText("对方已中断连接，已自动退出房间");
+                    System.out.println("服务端已中断连接，即将自动退出房间");
+                    giveUpJoinRoom();
+                    break;
+                }
+            }
+        }).start();
+    }
+
+
+    //选择势力
+    public void choosePart(Side side, Part part){
+        myPart = part;
+        if(myPart == Part.Red) myPartLabel.setText("<html>我方：<font color='red'>红方</font></html>");
+        else myPartLabel.setText("<html>我方：<font color='black'>黑方</font></html>");
+        if(side == Side.HOST){
+            sendChatToClient("choose " + part);
+        }else{
+            sendChatToHost("choose " + part);
+        }
+    }
+
+    public void randomPart(Side side){
+        myPart = Part.values()[(int)(Math.random() * 2)];
+        enemyPart = Part.getOpposite(myPart);
+        if(myPart == Part.Red) {
+            myPartLabel.setText("<html>我方：<font color='red'>红方</font></html>");
+            enemyPartLabel.setText("<html>对方：<font color='black'>黑方</font></html>");
+        }
+        else {
+            myPartLabel.setText("<html>我方：<font color='black'>黑方</font></html>");
+            enemyPartLabel.setText("<html>对方：<font color='red'>红方</font></html>");
+        }
+        if(side == Side.HOST){
+            sendChatToClient("random choose " + myPart);
+        }else{
+            sendChatToHost("random choose " + myPart);
+        }
+    }
+
+    public void checkAndLaunch(){
+        if(myPart == enemyPart){
+            choosePartTipJLabel.setText("双方选择的势力不能相同");
+        }else{
+            choosePartTipJLabel.setText("");
+
+        }
+    }
+
+    private void handlePartChooseMsg(Message msg) {
+        switch ((String)msg.message) {
+            case "choose Red" -> {
+                enemyPartLabel.setText("<html>对方：<font color='red'>红方</font></html>");
+                enemyPart = Part.Red;
+            }
+            case "choose Black" -> {
+                enemyPartLabel.setText("<html>对方：<font color='black'>黑方</font></html>");
+                enemyPart = Part.Black;
+            }
+            case "random choose Red" -> {
+                enemyPart = Part.Red;
+                myPart = Part.Black;
+                enemyPartLabel.setText("<html>对方：<font color='red'>红方</font></html>");
+                myPartLabel.setText("<html>我方：<font color='black'>黑方</font></html>");
+            }
+            case "random choose Black" -> {
+                enemyPart = Part.Black;
+                myPart = Part.Red;
+                enemyPartLabel.setText("<html>对方：<font color='black'>黑方</font></html>");
+                myPartLabel.setText("<html>我方：<font color='red'>红方</font></html>");
+            }
+        }
     }
 
     //其他微功能
@@ -408,6 +553,18 @@ public class WebsiteService extends AbstractService {
         JoinRoomLabel = jLabel;
     }
 
+    public void initMyPartLabel(JLabel jLabel){
+        myPartLabel = jLabel;
+    }
+
+    public void initEnemyPartLabel(JLabel jLabel){
+        enemyPartLabel = jLabel;
+    }
+
+    public void initChoosePartTipLabel(JLabel jLabel){
+        choosePartTipJLabel = jLabel;
+    }
+
     public boolean isSucceedInConnect(){
         return succeedInConnect;
     }
@@ -417,19 +574,16 @@ public class WebsiteService extends AbstractService {
     }
 
     //信息类型
-    public static class Message implements Serializable {
-        public enum Type implements Serializable{
+    public record Message(Type type, Object message) implements Serializable {
+        public enum Type implements Serializable {
             HEARTBEAT,     // 连接情况心跳检测
             MOVE,          // 落子/走子
             CHAT           // 文本消息
         }
+    }
 
-        public final Type type;
-        public final Object message;
-
-        public Message(Type type, Object message) {
-            this.type = type;
-            this.message = message;
-        }
+    public enum Side{
+        HOST,
+        CLIENT
     }
 }

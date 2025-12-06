@@ -14,7 +14,9 @@ public class BetterButton extends JButton {
     private String toolTip2 = null;
     private int textX = 0;
     private int fontSize = 30;
+    private Color textColor = Color.BLACK;
     private int ImageHeight = 50;
+    private int iconX = 0;
     private String iconPath1 = null;
     private Image iconImage1;
     private String iconPath2 = null;
@@ -56,6 +58,15 @@ public class BetterButton extends JButton {
         initBetterButton();
     }
 
+    public BetterButton(String text, String iconPath1, int textX, int iconX){
+        this.text = text;
+        this.textX = textX;
+        this.iconPath1 = iconPath1;
+        this.iconX = iconX;
+        iconImage1 = Objects.requireNonNull(getImageIcon(iconPath1)).getImage();
+        initBetterButton();
+    }
+
     public BetterButton(String text, String iconPath1, String iconPath2, String toolTip1, String toolTip2){
         this.text = text;
         this.toolTip1 = toolTip1;
@@ -70,6 +81,12 @@ public class BetterButton extends JButton {
 
     public BetterButton(String text){
         this.text = text;
+        initBetterButton();
+    }
+
+    public BetterButton(String text, Color color){
+        this.text = text;
+        this.textColor = color;
         initBetterButton();
     }
 
@@ -121,7 +138,7 @@ public class BetterButton extends JButton {
                 g2d.fillRoundRect(2,2,getWidth()-4,getHeight()-4,10,10);
             }
             //取字
-            g2d.setColor(Color.BLACK);
+            g2d.setColor(textColor);
             g2d.setFont(new Font("黑体", Font.BOLD, fontSize));
             //文字居中
             FontMetrics fm = g2d.getFontMetrics();
@@ -129,8 +146,9 @@ public class BetterButton extends JButton {
             int y = (getHeight() + fm.getAscent()) / 2;
             g2d.drawString(text, textX, y);
             //图标
+            if(iconX == 0) iconX = 15;
             if (iconPath1 != null) {
-                g2d.drawImage(iconImage1, 15, (getHeight() - ImageHeight) / 2, this);
+                g2d.drawImage(iconImage1, iconX, (getHeight() - ImageHeight) / 2, this);
             }
             if (iconPath2 != null) {
                 g2d.drawImage(iconImage2, 510, (getHeight() - ImageHeight) / 2, this);
@@ -138,15 +156,20 @@ public class BetterButton extends JButton {
         }
         //其次是纯图标的情况
         else {
-            g2d.drawImage(iconImage1, -1, -1, this);
+            if(iconX == 0) iconX = -1;
+            g2d.drawImage(iconImage1, iconX, -1, this);
             if(iconPath1.equals("/image/display.png") && iconPath2.equals("/image/pause.png")){
-                if(GameService.display) g2d.drawImage(iconImage2, -1, -1, this);
-                else g2d.drawImage(iconImage1, -1, -1, this);
+                if(GameService.display) g2d.drawImage(iconImage2, iconX, -1, this);
+                else g2d.drawImage(iconImage1, iconX, -1, this);
             }
             //鼠标悬停时添加半透明蒙版
-            if(mouseHover && !((iconPath1.equals("/image/first.png") ||
+            if(mouseHover &&
+                    !((iconPath1.equals("/image/first.png") ||
                     iconPath1.equals("/image/previous.png")) &&
-                    GameService.currentStep == 1)){
+                    GameService.currentStep == 0) &&
+                    !((iconPath1.equals("/image/last.png") ||
+                    iconPath1.equals("/image/next.png")) &&
+                    GameService.currentStep == GameService.totalSteps)){
                 g2d.setColor(new Color(255, 255, 255, 129));
                 g2d.fillRoundRect(2,2,getWidth()-2,getHeight()-6,10,10);
             }

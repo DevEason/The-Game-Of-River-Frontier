@@ -6,16 +6,19 @@ import com.chess.UI.component.button.BetterButton;
 import com.chess.UI.component.otherComponents.universalContentPane;
 import com.chess.UI.dialog.AbstractDialog;
 import com.chess.UI.service.WebsiteService;
+import com.chess.UI.service.WebsiteService.Side;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
 import java.awt.*;
 
+import static com.chess.UI.service.WebsiteService.getService;
+
 public class JoinRoomDialog extends AbstractDialog<WebsiteService> {
     public JoinRoomDialog(AbstractDialog parent){
         super(parent, "加入房间", new Dimension(600, 500), WebsiteService.class);
         setCloseAction(_ -> {
-            service.giveUpJoinRoom();
+            getService().giveUpJoinRoom();
             this.closeDialog();
             parent.openDialog();
         });
@@ -32,7 +35,7 @@ public class JoinRoomDialog extends AbstractDialog<WebsiteService> {
                     jLabel.setForeground(Color.BLACK);
                 });
         addComponent(this, "joinRoomDialog.JLabel.LocalIP",
-                new JLabel(service.getLocalIP(), SwingConstants.CENTER), "cell 1 0, span 2 1, grow", label -> {
+                new JLabel(getService().getLocalIP(), SwingConstants.CENTER), "cell 1 0, span 2 1, grow", label -> {
                     label.setFont(new Font("黑体", Font.BOLD, 25));
                     label.setForeground(Color.BLACK);
                 });
@@ -40,8 +43,8 @@ public class JoinRoomDialog extends AbstractDialog<WebsiteService> {
                 new BetterButton("刷新"), "cell 3 0, grow", betterButton -> {
                     betterButton.addActionListener(_ -> {
                         ((JLabel) getComponent(
-                                "joinRoomDialog.JLabel.LocalIP")).setText(service.getLocalIP());
-                        System.out.println("刷新本机IP: " + service.getLocalIP());
+                                "joinRoomDialog.JLabel.LocalIP")).setText(getService().getLocalIP());
+                        System.out.println("刷新本机IP: " + getService().getLocalIP());
                     });
                 });
         addComponent(this, "JoinRoomDialog.JLabel.enterOpponentIP",
@@ -55,26 +58,27 @@ public class JoinRoomDialog extends AbstractDialog<WebsiteService> {
                 new BetterButton("加入"), "cell 1 2, grow", betterButton -> {
                     betterButton.addActionListener(_ -> {
                         String opponentIP = ((BetterTextField) getComponent("JoinRoomDialog.betterTextField.enterOpponentIP")).getText();
-                        service.joinRoom(opponentIP);
+                        getService().joinRoom(opponentIP);
                     });
                 });
         addComponent(this, "JoinRoomDialog.betterButton.cancel",
                 new BetterButton("取消"), "cell 2 2, grow", betterButton -> {
                     betterButton.addActionListener(_ -> {
-                        service.giveUpJoinRoom();
+                        getService().giveUpJoinRoom();
+                        ((JLabel)getComponent("JoinRoomDialog.JLabel.stateMessage")).setText("取消");
                     });
                 });
         addComponent(this, "JoinRoomDialog.JLabel.stateMessage",
                 new JLabel("", SwingConstants.CENTER), "cell 0 3, span 4 1, grow", label -> {
                     label.setFont(new Font("黑体", Font.PLAIN, 25));
                     label.setForeground(Color.BLACK);
-                    service.initJoinRoomLabel(label);
+                    getService().initJoinRoomLabel(label);
                 });
         addComponent(this, "JoinRoomDialog.betterButton.choosePart",
-                new BetterButton(null, "/image/goNext.png"), "cell 3 4, grow",
+                new BetterButton(null, "/image/goNext.png", 0, 15), "cell 3 4, grow",
                 betterButton -> betterButton.addActionListener(_ -> {
-                    if(service.isSucceedInJoin()){
-                        new ChoosePartDialog(this).openDialog();
+                    if(getService().isSucceedInJoin()){
+                        new ChoosePartDialog(this, Side.CLIENT).openDialog();
                     }
                 }));
 

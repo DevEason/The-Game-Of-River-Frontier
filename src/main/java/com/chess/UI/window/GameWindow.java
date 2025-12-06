@@ -17,12 +17,14 @@ public class GameWindow extends AbstractWindow<GameService> {
     private final GameMode gameMode;
     private final GameRecord gameRecord;
     AbstractWindow<?> parent;
+    Part myPart;
 
-    public GameWindow(GameMode gameMode, AbstractWindow<?> parent, GameRecord gameRecord) {
+    public GameWindow(GameMode gameMode, AbstractWindow<?> parent, GameRecord gameRecord, Part myPart) {
         super(gameMode.toString(), new Dimension(1300,837), false, GameService.class);
         this.gameMode = gameMode;
         this.gameRecord = gameRecord;
         this.parent = parent;
+        this.myPart = myPart;
         setCloseAction(_ -> {
             this.hideWindow();
             parent.openWindow();
@@ -91,11 +93,20 @@ public class GameWindow extends AbstractWindow<GameService> {
                 service.createNewGame(gameMode,0);//该方法已初始化GameService.currentGameIndex和GameService.currentStep
                 setTitle("新游戏：" + Data.data.listOfGameRecord.getLast().gameName);
             }
-            if(gameMode != GameMode.playOnWebsite){
+            if(gameMode == GameMode.playWithMyself || gameMode == GameMode.playWithAI){
                 addComponent(this,"gameWindow.button.regret",
                         new BetterButton("悔棋", 20, 50, "/image/regret.png", 20),
                         new Point(1160, 740), new Dimension(100,40), betterButton -> {
                             betterButton.addActionListener(_ -> service.regret());
+                        });
+            }
+            if(gameMode == GameMode.playOnWebsite){
+                addComponent(this, "gameWindow.JLabel.PartTip", new JLabel("", SwingConstants.CENTER),
+                    new Point(1060, 740), new Dimension(150, 60), label -> {
+                            label.setFont(new Font("黑体", Font.BOLD, 25));
+                            label.setForeground(Color.BLACK);
+                            if(myPart == Part.Black) label.setText("<html>我方：<font color='black'>黑方</font></html>");
+                            else label.setText("<html>我方：<font color='red'>红方</font></html>");
                         });
             }
             addComponent(this, "gameWindow.JLabel.tips", new JLabel("", SwingConstants.CENTER),

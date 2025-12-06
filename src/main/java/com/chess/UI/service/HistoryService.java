@@ -28,9 +28,9 @@ public class HistoryService extends AbstractService{
 
     public void enterGame(GameRecord gameRecord){
         if(State.isOver(gameRecord.listOfState.getLast())){
-            new GameWindow(GameMode.seeHistory,HistoryWindow.getHistoryWindow(), gameRecord).openWindow();
+            new GameWindow(GameMode.seeHistory,HistoryWindow.getHistoryWindow(), gameRecord, null).openWindow();
         }else{
-            new GameWindow(gameRecord.gameMode,HistoryWindow.getHistoryWindow(), gameRecord).openWindow();
+            new GameWindow(gameRecord.gameMode,HistoryWindow.getHistoryWindow(), gameRecord, null).openWindow();
         }
         HistoryWindow.getHistoryWindow().hideWindow();
     }

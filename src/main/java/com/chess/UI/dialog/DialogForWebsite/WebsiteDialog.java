@@ -22,7 +22,7 @@ public class WebsiteDialog extends AbstractDialog<WebsiteService> {
                 "网络连接", "黑体", 30, 50, 600, 500, 30, 1));
         setLayout(new MigLayout("insets 0", "30%[40%]30%", "30%[20%]10%[20%]20%"));
         addComponent(this, "websiteDialog.button.createRoom",
-                new BetterButton("创建房间", "/image/createRoom.png"),
+                new BetterButton("创建房间", "/image/createRoom.png", 80),
                 "cell 0 0, grow", betterButton -> {
                     betterButton.addActionListener(_ -> {
                         closeDialog();
@@ -30,7 +30,7 @@ public class WebsiteDialog extends AbstractDialog<WebsiteService> {
                     });
                 });
         addComponent(this, "websiteDialog.button.joinRoom",
-                new BetterButton("加入房间", "/image/joinRoom.png"),
+                new BetterButton("加入房间", "/image/joinRoom.png", 80),
                 "cell 0 1, grow", betterButton -> {
                     betterButton.addActionListener(_ -> {
                         closeDialog();
