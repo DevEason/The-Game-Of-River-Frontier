@@ -6,7 +6,11 @@ import com.chess.Game.Model.ChessBoard;
 import com.chess.Game.Model.Part;
 import com.chess.Game.Model.Piece;
 import com.chess.Game.Model.Place;
+import com.chess.UI.component.otherComponents.PieceComponent;
+import com.chess.UI.component.panel.DisplayPanel;
+import com.chess.UI.window.GameWindow;
 
+import javax.swing.*;
 import java.awt.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -14,10 +18,13 @@ import java.util.List;
 import java.util.function.Consumer;
 
 public class GameService extends AbstractService{
-    private boolean display = false;
-    public static int currentStep = 1;
+    public static boolean display = false;
+    public static int currentStep = 0;
     public static int totalSteps;
     public static int currentGameIndex;
+    public static GameRecord gameRecord;
+    public static GameWindow gameWindow;
+    public static JLabel tipLabel;
 
     //棋子初始化方法
     public void initPieces(Consumer<Piece> consumer){
@@ -35,12 +42,13 @@ public class GameService extends AbstractService{
                 new GameTimeOfTwoSides(),
                 gameMode, AIDepth));
         currentGameIndex = Data.data.listOfGameRecord.size() - 1;
-        GameRecord gameRecord = Data.data.listOfGameRecord.getLast();
+        currentStep = 0;
+        gameRecord = Data.data.listOfGameRecord.getLast();
         gameRecord.listOfState.add(State.Red_To_Continue);
         gameRecord.listOfPart.add(Part.Red);
         gameRecord.listOfPieces.add(Piece.copyCurrentPieces());
     }
-    //恢复棋子原有布局
+    //恢复棋子原有布局并设置活性(用于恢复未结束棋局)，同时维护并更新piece.currentPlace和Piece.currentPieces
     public void reinstatePieces(GameRecord gameRecord){
         //活棋恢复上次棋盘位置
         //piece.currentPlace也要更新
@@ -49,29 +57,101 @@ public class GameService extends AbstractService{
             for (int j = 0; j < ChessBoard.RANGE_Y; j++) {
                 Piece piece = latestPieces[i][j];
                 if(piece != Piece.Null_Piece){
-                    Point point = ChessBoard.convertPlaceToPoint(Place.of(i, j));
-                    piece.pieceComponent.setLocation(point.x - ChessBoard.PIECE_RADIUS, point.y - ChessBoard.PIECE_RADIUS);
-                    piece.pieceComponent.setSize(new Dimension(ChessBoard.PIECE_DIAMETER,ChessBoard.PIECE_DIAMETER));
-                    getWindow().add(piece.pieceComponent);
-                    piece.pieceComponent.addMouseLocationMonitor(getWindow());
+                    addLivingPieceAndSetBounds(i, j, piece);
+                    piece.pieceComponent.addMouseLocationMonitor(gameWindow);
                     piece.pieceComponent.setActive(piece.part == gameRecord.listOfPart.getLast());
-                    piece.currentPlace = Place.of(i, j);
                 }
             }
         }
         //死棋恢复上次墓碑位置
-        List<Piece> listOfEatenPieces = Move.getEatenPieces(gameRecord.listOfMove);
-        if(!listOfEatenPieces.isEmpty()){
-            listOfEatenPieces.forEach(piece ->{
-                getWindow().add(piece.pieceComponent);
-                piece.pieceComponent.setSize(new Dimension(ChessBoard.PIECE_DIAMETER,ChessBoard.PIECE_DIAMETER));
-                piece.pieceComponent.goDie(false);
-                piece.currentPlace = Place.NULL_PLACE;
-            });
-        }
+        if(gameRecord.listOfMove.isEmpty()) addDeadPieceAndSetBounds(gameRecord, 0);
+        else addDeadPieceAndSetBounds(gameRecord, gameRecord.listOfMove.size());
         Piece.updateCurrentPieces();
     }
-
+    //跳转到棋局的指定回合，但是不要恢复棋子的活性(用于回放)，同时维护并更新piece.currentPlace和Piece.currentPieces
+    public void reinstatePieces(GameRecord gameRecord, int targetStep){
+        Piece[][] targetPieces = gameRecord.listOfPieces.get(targetStep);
+        for (int i = 0; i < ChessBoard.RANGE_X; i++) {
+            for (int j = 0; j < ChessBoard.RANGE_Y; j++) {
+                Piece piece = targetPieces[i][j];
+                if(piece != Piece.Null_Piece){
+                    addLivingPieceAndSetBounds(i, j, piece);
+                    piece.pieceComponent.setActive(piece.part == gameRecord.listOfPart.get(targetStep));
+                }
+            }
+        }
+        addDeadPieceAndSetBounds(gameRecord, targetStep);
+        Piece.updateCurrentPieces();
+        gameContentPaneListener.update();
+    }
+    //把存活的棋子放到父窗口指定位置，同时更新piece.currentPlace
+    private void addLivingPieceAndSetBounds(int i, int j, Piece piece) {
+        Point point = ChessBoard.convertPlaceToPoint(Place.of(i, j));
+        piece.pieceComponent.setLocation(point.x - ChessBoard.PIECE_RADIUS, point.y - ChessBoard.PIECE_RADIUS);
+        if (piece.pieceComponent.getParent() != gameWindow) {
+            piece.pieceComponent.setSize(new Dimension(ChessBoard.PIECE_DIAMETER,ChessBoard.PIECE_DIAMETER));
+            gameWindow.add(piece.pieceComponent);
+        }
+        piece.currentPlace = Place.of(i, j);
+    }
+    //把被吃的棋子按顺序放进墓碑，同时更新piece.currentPlace
+    private void addDeadPieceAndSetBounds(GameRecord gameRecord, int targetStep) {
+        PieceComponent.deathRedIndex = 0;
+        PieceComponent.deathBlackIndex = 0;
+        if(! gameRecord.listOfMove.isEmpty()) {
+            if (targetStep > 0) {
+                List<Piece> listOfEatenPieces = new ArrayList<>(Move.getEatenPieces(gameRecord.listOfMove.subList(0, targetStep)));
+                listOfEatenPieces.forEach(piece -> {
+                    if (piece.pieceComponent.getParent() != gameWindow) {
+                        piece.pieceComponent.setSize(new Dimension(ChessBoard.PIECE_DIAMETER, ChessBoard.PIECE_DIAMETER));
+                        gameWindow.add(piece.pieceComponent);
+                    }
+                    piece.pieceComponent.goDie(false);//goDie方法就已经有更新currentPlace了
+                });
+            }
+        }
+    }
+    //开启棋子移动的动画并更新棋子位置信息
+    private void movePieceAndUpdatePlace(Move move, int moveOrientation, int stepLength, Runnable onFinish){
+        Piece piece = Move.getMovingPiece(move);
+        if(moveOrientation == displayForward){
+            Place target = move.to;
+            piece.currentPlace = target;
+            piece.pieceComponent.movePieceWithAnimation(piece.pieceComponent.getLocation(),
+                    PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(target)),
+                    stepLength, () -> {
+                        if(move.isEat){
+                            move.eatenPiece.pieceComponent.goDie(true);
+                            Piece.updateCurrentPieces();
+                        }
+                    });
+        }else if(moveOrientation == displayBackward){
+            Place target = move.from;
+            piece.currentPlace = target;
+            piece.pieceComponent.movePieceWithAnimation(
+                piece.pieceComponent.getLocation(),
+                PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(target)),
+                stepLength, () -> {
+                    if(move.isEat){
+                        PieceComponent eatenPieceComponent = move.eatenPiece.pieceComponent;
+                        move.eatenPiece.currentPlace = move.to;
+                        Piece.updateCurrentPieces();
+                        eatenPieceComponent.movePieceWithAnimation(
+                                eatenPieceComponent.getLocation(),
+                                PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(move.to)),
+                                4, null);
+                        if (move.eatenPiece.part == Part.Red) {
+                            PieceComponent.deathRedIndex--;
+                        } else {
+                            PieceComponent.deathBlackIndex--;
+                        }
+                    }
+                });
+        }
+        Piece.updateCurrentPieces();
+        gameContentPaneListener.update();
+        if (onFinish != null) onFinish.run();
+    }
     //所有棋子之间的通信
     public static List<PieceInnerListener> listeners = new ArrayList<>();
     public interface PieceInnerListener{
@@ -81,42 +161,138 @@ public class GameService extends AbstractService{
         void emptyColor();
         void emptyGreen();
     }
-
     //棋子与ContentPane的通信[单向：棋子 → ContentPane]
     public static PieceOuterListener gameContentPaneListener;
     public interface PieceOuterListener{
         void showValidPlace(Piece source);
         void showNearestValidPlace(Piece source, Point point);
         void stopShowing();
+        void update();
     }
-
-    //下面这些全都是关于棋局回放的方法
-    public void displayOrPause(){
+    //切换自动播放/暂停自动播放
+    public void autoDisplayOrPause(){
+        emptyChessAndBoardColor();
         display = !display;
-        if (display) display();
-        else pause();
+        if (display) display(true, displayForward);
+        else {
+            isAutoDisplay = false;
+            synchronized(GameService.class){
+                GameService.class.notifyAll();
+            }
+        }
     }
-    public void display(){
-        System.out.println("开始自动播放");
-        //开始自动播放
-    }
-    public void pause(){
-        System.out.println("暂停播放");
-        //暂停播放
-    }
+    //上一步（有动画）
     public void previous(){
-        if(currentStep > 1) currentStep--;
-        else System.out.println("当前已经是第一步");
+        emptyChessAndBoardColor();
+        if(currentStep > 0) {
+            display(false, displayBackward);
+            currentStep--;
+        }
     }
+    //下一步（有动画）
     public void next(){
-        if(currentStep < totalSteps) currentStep++;
-        else System.out.println("当前已经是最后一步");
+        emptyChessAndBoardColor();
+        if(currentStep < totalSteps){
+            display(false, displayForward);
+            currentStep++;
+        }
     }
+    //第一步（直接跳转）
     public void first(){
-        currentStep = 1;
+        emptyChessAndBoardColor();
+        currentStep = 0;
+        reinstatePieces(gameRecord, 0);
     }
+    //最后一步（直接跳转）
     public void last(){
+        emptyChessAndBoardColor();
         currentStep = totalSteps;
+        reinstatePieces(gameRecord, totalSteps);
+    }
+    //跳转到指定回合
+    public void turnToTargetStep(int targetStep){
+        emptyChessAndBoardColor();
+        if(isAutoDisplay){
+            autoDisplayOrPause();
+            if(targetStep >= 0 && targetStep <= totalSteps){
+                currentStep = targetStep;
+                reinstatePieces(gameRecord, targetStep);
+            }
+            autoDisplayOrPause();
+        }else{
+            if(targetStep >= 0 && targetStep <= totalSteps){
+                currentStep = targetStep;
+                reinstatePieces(gameRecord, targetStep);
+            }
+        }
+    }
+    //清空棋子和棋盘的颜色提示
+    public static void emptyChessAndBoardColor(){
+        gameContentPaneListener.stopShowing();
+        PieceComponent.notifyEmptyColor();
+    }
+    //(自动)播放
+    private static final int displayForward = 1;
+    private static final int displayBackward = -1;
+    private boolean isAutoDisplay;
+    private void display(boolean auto, int displayOrientation){
+        if(auto){
+            isAutoDisplay = true;
+            new Thread(() -> {
+                while (isAutoDisplay){
+                    emptyChessAndBoardColor();
+                    if(displayOrientation == displayForward && currentStep < totalSteps){
+                        Move move = gameRecord.listOfMove.get(currentStep);
+                        currentStep ++;
+                        ((DisplayPanel)gameWindow.getComponent(
+                                "gameWindow.panel.displayPanel")).notifyStepChange();
+                        movePieceAndUpdatePlace(move, displayForward, 2, () -> {
+                            try { Thread.sleep(300); } catch (InterruptedException _) {}
+                        });
+                    }else if(displayOrientation == displayBackward && currentStep > 0){
+                        Move prevoiusMove = gameRecord.listOfMove.get(currentStep - 1);
+                        currentStep --;
+                        ((DisplayPanel)gameWindow.getComponent(
+                                "gameWindow.panel.displayPanel")).notifyStepChange();
+                        movePieceAndUpdatePlace(prevoiusMove, displayBackward, 2, () -> {
+                            try { Thread.sleep(300); } catch (InterruptedException _) {}
+                        });
+                    }else{
+                        isAutoDisplay = false;
+                        display = false;
+                        ((DisplayPanel)gameWindow.getComponent(
+                                "gameWindow.panel.displayPanel")).notifyStepChange();
+                    }
+                    synchronized (GameService.class) {
+                        try {GameService.class.wait(1200);} catch (InterruptedException _) {}
+                    }
+                }
+            }).start();
+        }else{
+            if(displayOrientation == displayForward){
+                Move move = gameRecord.listOfMove.get(currentStep);
+                movePieceAndUpdatePlace(move, displayForward, 2, null);
+            }else if(displayOrientation == displayBackward){
+                Move previousMove = gameRecord.listOfMove.get(currentStep - 1);
+                movePieceAndUpdatePlace(previousMove, displayBackward, 2, null);
+            }
+        }
+    }
+    //悔棋
+    public void regret(){
+        if(currentStep >= 1){
+            tipLabel.setText("");
+            previous();
+            gameRecord.listOfMove.removeLast();
+            gameRecord.listOfPart.removeLast();
+            gameRecord.listOfState.removeLast();
+            gameRecord.listOfPieces.removeLast();
+            Piece.currentPieces = Piece.copyPieces(gameRecord.listOfPieces.getLast());
+        }
+    }
+    //走子错误提示
+    public void initTipLabel(JLabel label){
+        tipLabel = label;
     }
 
 }

@@ -32,6 +32,7 @@ public class GameRecord implements Serializable
     public GameTimeOfTwoSides gameTimeOfTwoSides;
     public GameMode gameMode;
     public int aiDepth;
+    public int displayStep = -1;
 
     public List<Move> listOfMove;
     public List<Piece[][]> listOfPieces;
@@ -72,30 +73,34 @@ public class GameRecord implements Serializable
     public String toString(){
         GameRecord gameRecord = Data.data.listOfGameRecord.get(GameService.currentGameIndex);
         return String.format(
-                "currentGameName: %s\n" +
-                "currentGameID: %d\n" +
-                "totalGameNumbers: %d\n" +
-                "startTime: %s\n" +
-                "GameMode: %s\n" +
-                "aiDepth: %d\n" +
-                "listOfMove: %s\n" +
-                "listOfPart: %s\n" +
-                "listOfState: %s \n" +
-                "listOfNewPieces: \n%s\n",
+                """
+                ===
+                currentGameName: %s
+                currentGameID: %d
+                totalGameNumbers: %d
+                startTime: %s
+                GameMode: %s
+                aiDepth: %d
+                listOfMove: %s
+                listOfPart: %s
+                listOfState: %s\s
+                """,
+                //"listOfPieces: \n%s\n",
                 gameRecord.gameName,
                 gameRecord.gameID,
                 Data.data.listOfGameRecord.size(),
-                gameRecord.startTime,
+                gameRecord.startTime.toLocalDate() + " " +
+                        gameRecord.startTime.toLocalTime().withNano(0).toString(),
                 gameRecord.gameMode,
                 gameRecord.aiDepth,
                 gameRecord.listOfMove,
                 gameRecord.listOfPart,
-                gameRecord.listOfState,
-                gameRecord.listOfPieces == null ? "[]" : listOfNewPiecesToString(gameRecord.listOfPieces)
+                gameRecord.listOfState
+                //gameRecord.listOfPieces == null ? "[]" : listOfPiecesToString(gameRecord.listOfPieces)
                 );
     }
 
-    public String listOfNewPiecesToString(List<Piece[][]> pieces) {
+    public static String listOfPiecesToString(List<Piece[][]> pieces) {
         StringBuilder sb = new StringBuilder();
         int index = 0;
         for (Piece[][] board : pieces) {
@@ -105,6 +110,17 @@ public class GameRecord implements Serializable
                     sb.append(String.format("%-16s", piece == Piece.Null_Piece ? "____" : piece.name()));
                 }
                 sb.append("\n");
+            }
+            sb.append("\n");
+        }
+        return sb.toString();
+    }
+
+    public static String PiecesToString(Piece[][] pieces){
+        StringBuilder sb = new StringBuilder();
+        for (Piece[] row : pieces) {
+            for (Piece piece : row) {
+                sb.append(String.format("%-16s", piece == Piece.Null_Piece ? "____" : piece.name()));
             }
             sb.append("\n");
         }

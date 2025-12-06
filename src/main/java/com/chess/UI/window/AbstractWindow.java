@@ -125,7 +125,7 @@ public abstract class AbstractWindow <R extends AbstractService> extends JFrame 
      * @return 组件
      */
     @SuppressWarnings("unchecked")
-    protected final <T extends Component> T getComponent(String componentName){
+    public final <T extends Component> T getComponent(String componentName){
         return (T) componentMap.get(componentName);
     }
 

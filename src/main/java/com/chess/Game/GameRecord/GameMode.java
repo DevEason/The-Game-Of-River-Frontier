@@ -9,8 +9,7 @@ public enum GameMode
     playWithMyself,
     playWithAI,
     playOnWebsite,
-    seeHistory,
-    test;
+    seeHistory;
 
     @Override
     public String toString(){
@@ -19,7 +18,6 @@ public enum GameMode
             case playWithAI -> "AI陪练";
             case playOnWebsite -> "联机游戏";
             case seeHistory -> "历史对战";
-            case test -> "测试";
         };
     }
 }

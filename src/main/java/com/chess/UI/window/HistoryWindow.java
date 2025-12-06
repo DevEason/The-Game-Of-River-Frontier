@@ -6,7 +6,7 @@ import com.chess.UI.component.JField.BetterTextField;
 import com.chess.UI.component.otherComponents.BetterScrollPane;
 import com.chess.UI.component.otherComponents.GameListItem;
 import com.chess.UI.component.otherComponents.universalContentPane;
-import com.chess.UI.dialog.GameNameChangeDialog;
+import com.chess.UI.dialog.DialogForAccount.GameNameChangeDialog;
 import com.chess.UI.layout.ListLayout;
 import com.chess.UI.service.HistoryService;
 import net.miginfocom.swing.MigLayout;
@@ -104,12 +104,6 @@ public class HistoryWindow extends AbstractWindow<HistoryService> {
                     label.setFont(new Font("黑体", Font.BOLD, 30));
                     label.setForeground(Color.BLACK);
                 });
-//        addComponent(this, "historyWindow.button.testSeeHistory",
-//                new BetterButton("测试查看历史"), "cell 0 5, grow",
-//                button -> button.addActionListener(_ -> {
-//                    this.hideWindow();
-//                    new GameWindow(GameMode.seeHistory,this).openWindow();;
-//                }));
         addComponent(this,"historyWindow.betterTextField.searchField",
                 new BetterTextField(true),"cell 2 0, grow",
                 field -> field.addKeyListener(service.refreshListAdapter()));
@@ -132,11 +126,7 @@ public class HistoryWindow extends AbstractWindow<HistoryService> {
             .sorted((a, b) -> Integer.compare(b.gameID, a.gameID)) // 按gameID倒序排列
             .forEach(gameRecord ->      //GameListItem是自定义列表Item组件，很好看的
                     this.addComponent(listPanel, "historyWindow.scrollPanel.item."+ gameRecord.gameID,
-                         new GameListItem(String.valueOf(gameRecord.gameID), gameRecord.gameName, gameRecord.gameMode.name(),
-                                gameRecord.startTime.toLocalDate().toString() + "  " +
-                                        gameRecord.startTime.toLocalTime().withNano(0),
-                                    gameRecord.listOfState.getLast().name()),
-                            null, item -> {
+                         new GameListItem(gameRecord), null, item -> {
                     item.setClickAction(() -> service.enterGame(gameRecord));
                     item.configurePopupMenu(menu -> {
                         JMenuItem deleteRecord = new JMenuItem("删除该记录");

@@ -229,7 +229,7 @@ public interface Rule
         } else if (from.equals(to))
         {
             return "不能原地踏步哟";
-        } else if (getPlaceNature(pieces, part, to) == 1)
+        } else if (getPlaceNature(pieces, part, to) == MYPART)
         {
             return "喜欢自己吃自己吗？";
         } else if (!isNextMoveInRange(pieces, part, from,to))

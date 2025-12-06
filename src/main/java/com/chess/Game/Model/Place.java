@@ -56,4 +56,13 @@ public class Place implements Serializable {
         return new Place(place.x, place.y);
     }
 
+    @Override
+    public boolean equals(Object place){
+        if(place instanceof Place){
+            return this.x == ((Place) place).x && this.y == ((Place) place).y;
+        }else{
+            return false;
+        }
+    }
+
 }

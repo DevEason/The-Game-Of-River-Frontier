@@ -1,5 +1,9 @@
 package com.chess.UI.component.otherComponents;
 
+import com.chess.Game.GameRecord.GameRecord;
+import com.chess.Game.GameRecord.State;
+import com.chess.Game.Model.Part;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
@@ -7,22 +11,14 @@ import java.awt.event.MouseEvent;
 import java.util.function.Consumer;
 
 public class GameListItem extends JComponent {
-    private final String gameID;
-    private final String name;
-    private final String gameMode;
-    private final String time;
-    private final String state;
+    private final GameRecord gameRecord;
     private boolean mouseOver = false;
     private Runnable clickAction = () -> {};
 
     private final JPopupMenu popupMenu = new JPopupMenu();
 
-    public GameListItem(String gameID, String name, String gameMode, String time, String state) {
-        this.gameID = gameID;
-        this.name = name;
-        this.gameMode = gameMode;
-        this.time = time;
-        this.state = state;
+    public GameListItem(GameRecord gameRecord) {
+        this.gameRecord = gameRecord;
         this.setPreferredSize(new Dimension(0, 80));
         this.add(popupMenu);
         this.addMouseListener(new MouseAdapter() {
@@ -69,28 +65,39 @@ public class GameListItem extends JComponent {
             g2d.setColor(new Color(134, 166, 255, 127));
             g2d.fillRoundRect(5, 5, getWidth() - 10, getHeight() - 10, 10, 10);
         }
-        g2d.setColor(hashColor(time.hashCode()));
+        g2d.setColor(hashColor((gameRecord.startTime.toLocalDate().toString() + "  " +
+                gameRecord.startTime.toLocalTime().withNano(0)).hashCode()));
         g2d.fillRoundRect(10, 25, 35, 35, 10, 10);
 
         g2d.setColor(Color.WHITE);
         g2d.setFont(new Font("黑体", Font.PLAIN, 22));
-        g2d.drawString(gameID, getCenterX(g2d,10,35,gameID), 50);
+        g2d.drawString(String.valueOf(gameRecord.gameID), getCenterX(g2d,10,35, String.valueOf(gameRecord.gameID)), 50);
 
-        g2d.setColor(Color.BLACK);
+        g2d.setColor(new Color(54, 108, 241));
         g2d.setFont(new Font("黑体", Font.PLAIN, 22));
-        g2d.drawString(name, 60, 35);
+        g2d.drawString(gameRecord.gameName, 60, 35);
 
         g2d.setColor(new Color(14, 9, 41));
         g2d.setFont(new Font("黑体", Font.PLAIN, 15));
-        g2d.drawString(gameMode, 270, 30);
+        g2d.drawString(gameRecord.gameMode.name(), 270, 30);
 
         g2d.setFont(new Font("黑体", Font.PLAIN, 15));
         g2d.setColor(Color.BLACK);
-        g2d.drawString(time, 55, 60);
+        g2d.drawString(gameRecord.startTime.toLocalDate().toString() + "  " +
+                gameRecord.startTime.toLocalTime().withNano(0), 55, 60);
 
-        g2d.setColor(new Color(155, 115, 254));
+        if(!State.isOver(gameRecord.listOfState.getLast())){
+            if(gameRecord.listOfPart.getLast() == Part.Red) g2d.setColor(Color.RED);
+            else g2d.setColor(Color.BLACK);
+        }else{
+            g2d.setColor(new Color(155, 115, 254));
+        }
         g2d.setFont(new Font("黑体", Font.BOLD, 20));
-        g2d.drawString(state, 250, 60);
+        g2d.drawString(gameRecord.listOfState.getLast().toString(), 340, 60);
+
+        g2d.setColor(new Color(8, 10, 46));
+        g2d.setFont(new Font("黑体", Font.BOLD, 20));
+        g2d.drawString(gameRecord.listOfMove.size() + "步", 280, 60);
 
         g2d.setStroke(new BasicStroke(0.5f));
         g2d.setColor(new Color(33, 23, 10, 255));

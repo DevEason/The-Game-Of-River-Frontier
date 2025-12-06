@@ -1,11 +1,12 @@
-package com.chess.UI.dialog;
+package com.chess.UI.dialog.DialogForSetting;
 
+import com.chess.UI.dialog.AbstractDialog;
 import com.chess.UI.service.GameService;
 import com.chess.UI.window.GameWindow;
 
 import java.awt.*;
 
-public class SettingDialogForGameWindow extends AbstractDialog<GameService>{
+public class SettingDialogForGameWindow extends AbstractDialog<GameService> {
     GameWindow parent;
     public SettingDialogForGameWindow(GameWindow parent){
         this.parent = parent;

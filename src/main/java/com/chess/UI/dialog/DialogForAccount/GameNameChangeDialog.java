@@ -1,10 +1,11 @@
-package com.chess.UI.dialog;
+package com.chess.UI.dialog.DialogForAccount;
 
 import com.chess.Game.Data;
 import com.chess.Game.GameRecord.GameRecord;
 import com.chess.UI.component.JField.BetterTextField;
 import com.chess.UI.component.button.BetterButton;
 import com.chess.UI.component.otherComponents.universalContentPane;
+import com.chess.UI.dialog.AbstractDialog;
 import com.chess.UI.service.HistoryService;
 import com.chess.UI.window.AbstractWindow;
 import com.chess.UI.window.HistoryWindow;
@@ -13,7 +14,7 @@ import net.miginfocom.swing.MigLayout;
 import javax.swing.*;
 import java.awt.*;
 
-public class GameNameChangeDialog extends AbstractDialog<HistoryService>{
+public class GameNameChangeDialog extends AbstractDialog<HistoryService> {
     private final GameRecord gameRecord;
     public GameNameChangeDialog(AbstractWindow<?> parent, GameRecord gameRecord) {
         super(parent, "更改游戏名", new Dimension(500,250), HistoryService.class);

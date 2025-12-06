@@ -3,7 +3,7 @@ package com.chess.UI.service;
 import com.chess.Game.Data;
 import com.chess.Game.DataManager;
 import com.chess.UI.dialog.AbstractDialog;
-import com.chess.UI.dialog.LoginOrRegisterDialog;
+import com.chess.UI.dialog.DialogForAccount.LoginOrRegisterDialog;
 import com.chess.UI.window.AbstractWindow;
 
 import javax.swing.*;

@@ -24,11 +24,11 @@ public class Move implements Serializable
 
     public static Move NULL_MOVE = new Move(Piece.Null_Pieces,Place.NULL_PLACE,Place.NULL_PLACE);
 
-    Piece[][] currentPieces;
-    Place from;
-    Place to;
-    boolean isEat;
-    Piece eatenPiece = Piece.Null_Piece;
+    public Piece[][] currentPieces;
+    public Place from;
+    public Place to;
+    public boolean isEat;
+    public Piece eatenPiece = Piece.Null_Piece;
 
     //构造方法：
     public Move(Piece[][] pieces, Place from, Place to)
@@ -94,6 +94,12 @@ public class Move implements Serializable
     public static List<Piece> getEatenPieces(List<Move> listOfMove){
         //如果所有元素都不满足filter的条件，就会返回一个空的List
         return listOfMove.stream().filter(move -> move.isEat).map(move -> move.eatenPiece).toList();
+    }
+    /**
+     * 得到当前走的是哪个子
+     */
+    public static Piece getMovingPiece(Move move){
+        return move.currentPieces[move.from.x][move.from.y];
     }
 
 }

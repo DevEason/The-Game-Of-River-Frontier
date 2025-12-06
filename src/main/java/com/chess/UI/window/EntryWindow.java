@@ -5,8 +5,9 @@ import com.chess.Game.DataManager;
 import com.chess.Game.GameRecord.GameMode;
 import com.chess.UI.component.button.BetterButton;
 import com.chess.UI.component.otherComponents.universalContentPane;
-import com.chess.UI.dialog.AccountDialog;
-import com.chess.UI.dialog.SettingDialog;
+import com.chess.UI.dialog.DialogForAccount.AccountDialog;
+import com.chess.UI.dialog.DialogForSetting.SettingDialog;
+import com.chess.UI.dialog.DialogForWebsite.WebsiteDialog;
 import com.chess.UI.service.EntryService;
 import net.miginfocom.swing.MigLayout;
 
@@ -47,7 +48,7 @@ public class EntryWindow extends AbstractWindow<EntryService>{
                 "cell 0 0, span 2 1, grow", button ->
             button.addActionListener(_ -> {
                 this.hideWindow();
-                new GameWindow(GameMode.playWithMyself,this,null).openWindow();
+                new GameWindow(GameMode.playWithMyself,this,null, null).openWindow();
             })
         );
         //添加AI陪练按钮
@@ -56,7 +57,7 @@ public class EntryWindow extends AbstractWindow<EntryService>{
                 "cell 0 1, span 2 1, grow",button ->
             button.addActionListener(_ -> {
                 this.hideWindow();
-                new GameWindow(GameMode.playWithAI,this,null).openWindow();
+                new GameWindow(GameMode.playWithAI,this,null, null).openWindow();
             })
         );
         //添加联机游戏按钮
@@ -64,8 +65,7 @@ public class EntryWindow extends AbstractWindow<EntryService>{
                 new BetterButton("联机游戏","/image/wifi.png"),
                 "cell 0 2, span 2 1, grow", button ->
             button.addActionListener(_ -> {
-                this.hideWindow();
-                new GameWindow(GameMode.playOnWebsite,this,null).openWindow();
+                new WebsiteDialog().openDialog();
             })
         );
         //添加账户按钮
