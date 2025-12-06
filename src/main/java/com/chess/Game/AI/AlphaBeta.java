@@ -3,13 +3,13 @@ package com.chess.Game.AI;
 import com.chess.Game.GameRecord.GameRecord;
 import com.chess.Game.GameRecord.Move;
 import com.chess.Game.GameRecord.State;
-import com.chess.Game.Model.Part;
-import com.chess.Game.Model.Piece;
-import com.chess.Game.Model.Place;
-import com.chess.Game.Model.Role;
+import com.chess.Game.Model.*;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static com.chess.Game.GameRecord.State.getRestPieces;
+
 /**
  * @author LWAN
  */
@@ -19,59 +19,60 @@ public class AlphaBeta
     private static final int NEG_INF = -POS_INF;
 
     /**
+     * 得到最佳走法
      * @param pieces 棋盘
-     * @param part 当前方
+     * @param currentpart 当前方
      * @param depth 搜索深度
      * @return 最佳走法
      */
-    public static Move search(Piece[][] pieces, Part part, int depth, GameRecord gameRecord)
+    public static Move search(Piece[][] pieces, Part currentpart, int depth, GameRecord gameRecord)
     {
-        Part previousPart = Part.getOpposite(part);
         int alpha = NEG_INF;
         int beta = POS_INF;
         Move best = Move.NULL_MOVE;
-        List<Move> moves = generateMoves(pieces, part);
-        for (Move m : moves) {
-            Piece[][] next = Move.getNextPieces(pieces, m);
-            int score = alphaBeta(next, depth - 1, alpha, beta, Part.getOpposite(part), part, gameRecord);
-            if (score > alpha) {
+        List<Move> allNextMoves = getAllNextMoves(pieces, currentpart);
+        for (Move move : allNextMoves)
+        {
+            Piece[][] nextPieces = Move.getNextPieces(pieces, move);
+            int score = alphaBeta(nextPieces, depth - 1, alpha, beta, Part.getOpposite(currentpart), gameRecord, false);
+            if (score > alpha)
+            {
                 alpha = score;
-                best = m;
+                best = move;
             }
         }
         return best;
     }
 
     /**
+     * 获得每种走法的估值（算法核心）
      * @param pieces 棋盘
      * @param depth 搜索深度
      * @param alpha 剪枝阈值
      * @param beta 剪枝阈值
      * @param currentPart 当前方
-     * @param previousPart 前方
+     * @param gameRecord 历史记录
+     * @param maximizing 当前是否应该计算最大值
      * @return 估值
      */
-    private static int alphaBeta(Piece[][] pieces, int depth, int alpha, int beta, Part currentPart, Part previousPart, GameRecord gameRecord)
+    private static int alphaBeta(Piece[][] pieces, int depth, int alpha, int beta, Part currentPart, GameRecord gameRecord, boolean maximizing)
     {
+        Part previousPart = Part.getOpposite(currentPart);
         State state = State.checkState(pieces, previousPart, gameRecord);
+        //判断是否是搜索边界
         if (depth == 0 || State.isOver(state))
         {
             return evaluate(pieces, currentPart, state);
         }
-        List<Move> moves = generateMoves(pieces, currentPart);
-        if (moves.isEmpty())
-        {
-            // 无子可走
-            return evaluate(pieces, currentPart, state);
-        }
-        boolean maximizing = true; // 始终以当前 currentPart 视角最大化
+        List<Move> allNextMoves = getAllNextMoves(pieces, currentPart);
+        // 始终以当前 currentPart 视角最大化
         if (maximizing)
         {
             int value = NEG_INF;
-            for (Move m : moves)
+            for (Move move : allNextMoves)
             {
-                Piece[][] next = Move.getNextPieces(pieces, m);
-                int child = alphaBeta(next, depth - 1, alpha, beta, Part.getOpposite(currentPart), currentPart, gameRecord);
+                Piece[][] nextPieces = Move.getNextPieces(pieces, move);
+                int child = alphaBeta(nextPieces, depth - 1, alpha, beta, Part.getOpposite(currentPart), gameRecord, false);
                 value = Math.max(value, child);
                 alpha = Math.max(alpha, value);
                 if (alpha >= beta) break;
@@ -80,10 +81,10 @@ public class AlphaBeta
         } else
         {
             int value = POS_INF;
-            for (Move m : moves)
+            for (Move move : allNextMoves)
             {
-                Piece[][] next = Move.getNextPieces(pieces, m);
-                int child = alphaBeta(next, depth - 1, alpha, beta, Part.getOpposite(currentPart), currentPart, gameRecord);
+                Piece[][] nextPieces = Move.getNextPieces(pieces, move);
+                int child = alphaBeta(nextPieces, depth - 1, alpha, beta, Part.getOpposite(currentPart), gameRecord, true);
                 value = Math.min(value, child);
                 beta = Math.min(beta, value);
                 if (alpha >= beta) break;
@@ -93,22 +94,23 @@ public class AlphaBeta
     }
 
     /**
+     * 获得所有可走棋
      * @param pieces 棋盘
-     * @param part 当前方
+     * @param currentpart 当前方
      * @return 所有可走棋
      */
-    private static List<Move> generateMoves(Piece[][] pieces, Part part)
+    private static List<Move> getAllNextMoves(Piece[][] pieces, Part currentpart)
     {
         List<Move> result = new ArrayList<>();
         for (int x = 0; x < pieces.length; x++)
         {
             for (int y = 0; y < pieces[x].length; y++)
             {
-                Piece p = pieces[x][y];
-                if (p.part == part)
+                Piece selectedPiece = pieces[x][y];
+                if (selectedPiece.name != null && selectedPiece.part == currentpart)
                 {
-                    List<Place> toList = p.role.rule.findAllValidPlace(pieces, part, Place.of(x, y));
-                    for (Place to : toList)
+                    List<Place> allValidPlace = selectedPiece.role.rule.findAllValidPlace(pieces, currentpart, Place.of(x, y));
+                    for (Place to : allValidPlace)
                     {
                         result.add(new Move(pieces, Place.of(x, y), to));
                     }
@@ -119,31 +121,56 @@ public class AlphaBeta
     }
 
     /**
+     * 获得我方的净得分
      * @param pieces 棋盘
-     * @param activePart 当前方
+     * @param currentPart 当前方
      * @param state 状态
-     * @return 估值
+     * @return 我方净得分
      */
-    private static int evaluate(Piece[][] pieces, Part activePart, State state)
+    private static int evaluate(Piece[][] pieces, Part currentPart, State state)
     {
-        // 终局极值
+        // 判断是否是终局
         switch (state)
         {
             case Red_Be_Checkmate:
-                if (activePart == Part.Red) return NEG_INF;
-                if (activePart == Part.Black) return POS_INF;
+                if (currentPart == Part.Red)
+                {
+                    return NEG_INF;
+                }
+                if (currentPart == Part.Black)
+                {
+                    return POS_INF;
+                }
                 break;
             case Black_Be_Checkmate:
-                if (activePart == Part.Black) return NEG_INF;
-                if (activePart == Part.Red) return POS_INF;
+                if (currentPart == Part.Black)
+                {
+                    return NEG_INF;
+                }
+                if (currentPart == Part.Red)
+                {
+                    return POS_INF;
+                }
                 break;
             case Red_Be_Stalemate:
-                if (activePart == Part.Red) return NEG_INF / 10;
-                if (activePart == Part.Black) return POS_INF / 10;
+                if (currentPart == Part.Red)
+                {
+                    return NEG_INF / 10;
+                }
+                if (currentPart == Part.Black)
+                {
+                    return POS_INF / 10;
+                }
                 break;
             case Black_Be_Stalemate:
-                if (activePart == Part.Black) return NEG_INF / 10;
-                if (activePart == Part.Red) return POS_INF / 10;
+                if (currentPart == Part.Black)
+                {
+                    return NEG_INF / 10;
+                }
+                if (currentPart == Part.Red)
+                {
+                    return POS_INF / 10;
+                }
                 break;
             case Draw:
                 return 0;
@@ -156,19 +183,60 @@ public class AlphaBeta
         {
             for (int y = 0; y < pieces[x].length; y++)
             {
-                Piece pc = pieces[x][y];
-                if (pc == Piece.Null_Piece)
+                Piece selectedPiece = pieces[x][y];
+                if (selectedPiece == Piece.Null_Piece)
                 {
                     continue;
                 }
-                Role role = pc.role;
+                Role role = selectedPiece.role;
+                int value = selectedPiece.value.getValue(Place.of(x, y));
+                if (selectedPiece.part == currentPart)
+                {
+                    score += value;
+                } else
+                {
+                    score -= value;
+                }
             }
         }
         // 简单加权：被将军的小惩罚 / 将军对方的小奖励
-        if (state == State.Red_Be_Checked && activePart == Part.Red) score -= 50;
-        if (state == State.Black_Be_Checked && activePart == Part.Black) score -= 50;
-        if (state == State.Red_Be_Checked && activePart == Part.Black) score += 50;
-        if (state == State.Black_Be_Checked && activePart == Part.Red) score += 50;
+        if (state == State.Red_Be_Checked && currentPart == Part.Red)
+        {
+            score -= 50;
+        }
+        if (state == State.Black_Be_Checked && currentPart == Part.Black)
+        {
+            score -= 50;
+        }
+        if (state == State.Red_Be_Checked && currentPart == Part.Black)
+        {
+            score += 50;
+        }
+        if (state == State.Black_Be_Checked && currentPart == Part.Red)
+        {
+            score += 50;
+        }
         return score;
+    }
+
+    /**
+     * 自动设置搜索深度
+     * @param pieces 棋盘
+     * @return 搜索深度
+     */
+    private static int autoSetDepth(Piece[][] pieces)
+    {
+        int piecesNum = getRestPieces(pieces).size();
+        if (piecesNum > 20)
+        {
+            return 2;
+        } else if (piecesNum <= 4)
+        {
+            return 8;
+        } else if (piecesNum <= 8)
+        {
+            return 6;
+        }
+        return 4;
     }
 }
