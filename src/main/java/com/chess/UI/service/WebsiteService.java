@@ -4,6 +4,7 @@ import com.chess.Game.Data;
 import com.chess.Game.GameRecord.Move;
 import com.chess.Game.GameRecord.State;
 import com.chess.Game.Model.Part;
+import com.chess.Game.Model.Piece;
 import com.chess.UI.dialog.DialogForWebsite.CreateRoomDialog;
 import com.chess.UI.dialog.DialogForWebsite.JoinRoomDialog;
 
@@ -32,7 +33,6 @@ public class WebsiteService extends AbstractService {
     private Socket socketForHost;
     private ObjectInputStream hostInputStream;
     private ObjectOutputStream hostOutputStream;
-    private final Object hostHeartBeatLock = new Object();
 
     private boolean attemptingToJoin = false;
     private boolean succeedInJoin = false;
@@ -41,11 +41,11 @@ public class WebsiteService extends AbstractService {
     private Socket socketForClient;
     private ObjectInputStream clientInputStream;
     private ObjectOutputStream clientOutputStream;
-    private final Object clientHeartBeatLock = new Object();
 
     private final int port = 8088;
     private String opponentIP;
     private String opponentName;
+    private final Object heartBeatLock = new Object();
     private JLabel myPartLabel;
     private JLabel enemyPartLabel;
     private JLabel choosePartTipJLabel;
@@ -53,6 +53,9 @@ public class WebsiteService extends AbstractService {
     private Part myPart;
     private Part enemyPart;
     private Side side;
+    private boolean iInGame = false;
+    private boolean enemyInGame = false;
+    private boolean gameComeEnd = false;
 
     //创建房间
     public void createRoom(){
@@ -64,24 +67,7 @@ public class WebsiteService extends AbstractService {
                 try(ServerSocket serverSocket = new ServerSocket(port)){
                     succeedInCreate = true;
                     this.serverSocket = serverSocket;
-                    connectThreadRunning = true;
-                    new Thread(() -> {
-                        while(connectThreadRunning){
-                            CreateRoomLabel.setText("成功创建房间，正在等待对手连接");
-                            connectThreadWait(300);
-                            CreateRoomLabel.setText("成功创建房间，正在等待对手连接.");
-                            connectThreadWait(300);
-                            CreateRoomLabel.setText("成功创建房间，正在等待对手连接..");
-                            connectThreadWait(300);
-                            CreateRoomLabel.setText("成功创建房间，正在等待对手连接...");
-                            connectThreadWait(400);
-                        }
-                        if(!succeedInCreate) CreateRoomLabel.setText("创建房间失败");
-                        else if(!succeedInConnect) CreateRoomLabel.setText("连接对手失败");
-                        else CreateRoomLabel.setText(
-                                "<html>成功连接对手<br>对手名字: " + opponentName +
-                                        "<br>对手IP: " + opponentIP + "</html>");
-                    }).start();
+                    startConnectUITip();
                     try{
                         this.socketForHost = serverSocket.accept();//如果对方没有加入，我们就会一直阻塞在这一行
                         //只要上一行完成，就代表连接成功；如果连接失败，就会抛出IOException
@@ -178,23 +164,7 @@ public class WebsiteService extends AbstractService {
             new Thread(() -> {
                 attemptingToJoin = true;
                 succeedInJoin = false;
-                joinThreadRunning = true;
-                new Thread(() -> {
-                    while(joinThreadRunning){
-                        JoinRoomLabel.setText("正在加入房间");
-                        joinThreadWait(300);
-                        JoinRoomLabel.setText("正在加入房间.");
-                        joinThreadWait(300);
-                        JoinRoomLabel.setText("正在加入房间..");
-                        joinThreadWait(300);
-                        JoinRoomLabel.setText("正在加入房间...");
-                        joinThreadWait(400);
-                    }
-                    if(succeedInJoin) JoinRoomLabel.setText(
-                            "<html>成功加入房间<br>对手名字: " + opponentName +
-                                    "<br>对手IP: " + this.opponentIP + "</html>");
-                    else JoinRoomLabel.setText("加入房间失败");
-                }).start();
+                startJoinUITip();
                 try{
                     Socket socket = new Socket(opponentIP, port);
                     //状态管理
@@ -342,10 +312,17 @@ public class WebsiteService extends AbstractService {
                     switch (msg.type) {
                         case HEARTBEAT:
                             System.out.print("\rreceive ClientAlive " + beatCount++ + "  ");
-                            if(gameWindowHearBeatTip != null) gameWindowHearBeatTip.setText("对方心跳：" + beatCount);
+                            if(CreateRoomLabel != null) CreateRoomLabel.setText(
+                                    "<html>成功连接对手<br>对手名字: " + opponentName +
+                                            "<br>对手IP: " + this.opponentIP +
+                                            "<br>对方心跳：" + beatCount + "</html>");
+                            if(gameWindowHearBeatTip != null) gameWindowHearBeatTip.setText("<html>" +
+                                    (enemyInGame ? "对方已进入游戏" : "对方未在游戏中") +
+                                    "<br>对方心跳：" + beatCount + "</html>");
                             new Thread(() -> {
-                                synchronized (clientHeartBeatLock) {
-                                    try {clientHeartBeatLock.wait(1000);} catch (InterruptedException e) {throw new RuntimeException(e);}
+                                synchronized (heartBeatLock) {
+                                    try {
+                                        heartBeatLock.wait(1000);} catch (InterruptedException e) {throw new RuntimeException(e);}
                                 }
                                 sendHeartBeatToClient();
                             }).start();
@@ -358,9 +335,9 @@ public class WebsiteService extends AbstractService {
                             break;
                     }
                 }else{
-                    CreateRoomLabel.setText("对方已中断连接，已自动关闭房间");
-                    choosePartTipJLabel.setText("对方已中断连接，已自动退出房间");
-                    if(gameWindowHearBeatTip != null) gameWindowHearBeatTip.setText("对方已中断连接，即认输，你赢了");
+                    if(CreateRoomLabel != null) CreateRoomLabel.setText("对方已中断连接，已自动关闭房间");
+                    if(choosePartTipJLabel != null) choosePartTipJLabel.setText("对方已中断连接，已自动退出房间");
+                    if(gameWindowHearBeatTip != null) gameWindowHearBeatTip.setText("对方已中断连接");
                     System.out.println("客户端已中断连接，即将自动关闭房间");
                     giveUpCreateRoom();
                     break;
@@ -441,10 +418,17 @@ public class WebsiteService extends AbstractService {
                         case HEARTBEAT :
                             //向服务端发送心跳
                             System.out.print("\rreceive HostAlive " + beatCount++ + "  ");
-                            if(gameWindowHearBeatTip != null) gameWindowHearBeatTip.setText("对方心跳：" + beatCount);
+                            if(JoinRoomLabel != null) JoinRoomLabel.setText(
+                                    "<html>成功加入房间<br>对手名字: " + opponentName +
+                                            "<br>对手IP: " + this.opponentIP +
+                                            "<br>对方心跳：" + beatCount + "</html>");
+                            if(gameWindowHearBeatTip != null) gameWindowHearBeatTip.setText("<html>" +
+                                    (enemyInGame ? "对方已进入游戏" : "对方未在游戏中") +
+                                    "<br>对方心跳：" + beatCount + "</html>");
                             new Thread(() -> {
-                                synchronized (clientHeartBeatLock) {
-                                    try {clientHeartBeatLock.wait(1000);} catch (InterruptedException e) {throw new RuntimeException(e);}
+                                synchronized (heartBeatLock) {
+                                    try {
+                                        heartBeatLock.wait(1000);} catch (InterruptedException e) {throw new RuntimeException(e);}
                                 }
                                 sendHeartBeatToHost();
                             }).start();
@@ -457,8 +441,8 @@ public class WebsiteService extends AbstractService {
                             break;
                     }
                 }else{
-                    JoinRoomLabel.setText("对方已中断连接，已自动退出房间");
-                    choosePartTipJLabel.setText("对方已中断连接，已自动退出房间");
+                    if(JoinRoomLabel != null) JoinRoomLabel.setText("对方已中断连接，已自动退出房间");
+                    if(choosePartTipJLabel != null) choosePartTipJLabel.setText("对方已中断连接，已自动退出房间");
                     if(gameWindowHearBeatTip != null) gameWindowHearBeatTip.setText("对方已中断连接");
                     System.out.println("服务端已中断连接，即将自动退出房间");
                     giveUpJoinRoom();
@@ -477,6 +461,7 @@ public class WebsiteService extends AbstractService {
         if(side == Side.HOST) sendMoveToClient(move);
         else sendMoveToHost(move);
     }
+
     //选择势力
     public void choosePart(Side side, Part part){
         myPart = part;
@@ -513,8 +498,14 @@ public class WebsiteService extends AbstractService {
         if(myPart == enemyPart){
             choosePartTipJLabel.setText("双方选择的势力不能相同");
             return false;
+        }else if(gameComeEnd && enemyInGame){
+            choosePartTipJLabel.setText("<html>对方还没退出游戏<br>暂时不能发起对战</html>");
+            return false;
         }else{
             choosePartTipJLabel.setText("");
+            iInGame = true;
+            gameComeEnd = false;
+            sendChatToOtherSide("hasEnteredGame");
             return true;
         }
     }
@@ -542,14 +533,79 @@ public class WebsiteService extends AbstractService {
                 if(myPartLabel != null) myPartLabel.setText("<html>我方：<font color='red'>红方</font></html>");
             }
             case "surrender" -> {
+                gameComeEnd = true;
                 if(enemyPart == Part.Red) GameService.gameRecord.listOfState.add(State.Red_Surrender);
                 else GameService.gameRecord.listOfState.add(State.Black_Surrender);
                 GameService.gameContentPaneListener.update();
                 GameService.listeners.forEach(GameService.PieceInnerListener::toInActivateAll);
             }
+            case "hasEnteredGame" -> {
+                gameComeEnd = false;
+                enemyInGame = true;
+                if(!iInGame && choosePartTipJLabel != null) choosePartTipJLabel.setText("对方已开始游戏，请尽快进入游戏");
+                if(iInGame && !State.isOver(GameService.gameRecord.listOfState.getLast())) {
+                    for(Piece piece : Piece.pieceList){
+                        if(piece != Piece.Null_Piece) piece.pieceComponent.setActive(myPart == Part.Red && piece.part == Part.Red);
+                    }
+                }
+            }
+            case "hasExistedGame" -> {
+                enemyInGame = false;
+                if(!iInGame) gameComeEnd = false;
+                if(choosePartTipJLabel != null) choosePartTipJLabel.setText("对方已退出游戏");
+            }
         }
     }
-
+    //建立连接过程中的UI提示
+    private void startConnectUITip(){
+        connectThreadRunning = true;
+        new Thread(() -> {
+            while(true){
+                if(!connectThreadRunning) break;
+                CreateRoomLabel.setText("成功创建房间，正在等待对手连接");
+                connectThreadWait(300);
+                if(!connectThreadRunning) break;
+                CreateRoomLabel.setText("成功创建房间，正在等待对手连接.");
+                connectThreadWait(300);
+                if(!connectThreadRunning) break;
+                CreateRoomLabel.setText("成功创建房间，正在等待对手连接..");
+                connectThreadWait(300);
+                if(!connectThreadRunning) break;
+                CreateRoomLabel.setText("成功创建房间，正在等待对手连接...");
+                connectThreadWait(400);
+            }
+            if(!succeedInCreate) CreateRoomLabel.setText("创建房间失败");
+            else if(!succeedInConnect) CreateRoomLabel.setText("连接对手失败");
+            else CreateRoomLabel.setText(
+                        "<html>成功连接对手<br>对手名字: " + opponentName +
+                                "<br>对手IP: " + opponentIP +
+                                "<br>对方心跳：</html>");
+        }).start();
+    }
+    private void startJoinUITip(){
+        joinThreadRunning = true;
+        new Thread(() -> {
+            while(true){
+                if(!joinThreadRunning) break;
+                JoinRoomLabel.setText("正在加入房间");
+                joinThreadWait(300);
+                if(!joinThreadRunning) break;
+                JoinRoomLabel.setText("正在加入房间.");
+                joinThreadWait(300);
+                if(!joinThreadRunning) break;
+                JoinRoomLabel.setText("正在加入房间..");
+                joinThreadWait(300);
+                if(!joinThreadRunning) break;
+                JoinRoomLabel.setText("正在加入房间...");
+                joinThreadWait(400);
+            }
+            if(succeedInJoin) JoinRoomLabel.setText(
+                    "<html>成功加入房间<br>对手名字: " + opponentName +
+                            "<br>对手IP: " + this.opponentIP +
+                            "<br>对方心跳：</html>");
+            else JoinRoomLabel.setText("加入房间失败");
+        }).start();
+    }
     //其他微功能
     public String getLocalIP(){
         try {
@@ -558,53 +614,53 @@ public class WebsiteService extends AbstractService {
             return null;
         }
     }
-
     private void connectThreadWait(int time){
         synchronized (CreateRoomDialog.class){
             try {CreateRoomDialog.class.wait(time);} catch (InterruptedException _) {}
         }
     }
-
     private void joinThreadWait(int time){
         synchronized (JoinRoomDialog.class){
             try {JoinRoomDialog.class.wait(time);} catch (InterruptedException _) {}
         }
     }
-
     public void initCreateRoomLabel(JLabel jLabel){
         CreateRoomLabel = jLabel;
     }
-
     public void initJoinRoomLabel(JLabel jLabel){
         JoinRoomLabel = jLabel;
     }
-
     public void initMyPartLabel(JLabel jLabel){
         myPartLabel = jLabel;
     }
-
     public void initEnemyPartLabel(JLabel jLabel){
         enemyPartLabel = jLabel;
     }
-
     public void initChoosePartTipLabel(JLabel jLabel){
         choosePartTipJLabel = jLabel;
     }
-
     public void initGammeWindowHeartBeatTip(JLabel jLabel){
         gameWindowHearBeatTip = jLabel;
     }
-
     public boolean isSucceedInConnect(){
         return succeedInConnect;
     }
-
     public boolean isSucceedInJoin(){
         return succeedInJoin;
     }
-
     public Part getMyPart(){
         return myPart;
+    }
+    public Part getEnemyPart(){
+        return enemyPart;
+    }
+    public boolean isEnemyInGame(){
+        return enemyInGame;
+    }
+    public void existGame(){
+        sendChatToOtherSide("hasExistedGame");
+        iInGame = false;
+        gameComeEnd = enemyInGame;
     }
 
     //信息类型

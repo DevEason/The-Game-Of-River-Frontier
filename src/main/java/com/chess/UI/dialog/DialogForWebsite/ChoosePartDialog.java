@@ -40,6 +40,10 @@ public class ChoosePartDialog extends AbstractDialog<WebsiteService> {
                     label.setFont(new Font("黑体", Font.BOLD, 25));
                     label.setForeground(Color.BLACK);
                     getService().initMyPartLabel(label);
+                    if(getService().getMyPart() != null) {
+                        if(getService().getMyPart() == Part.Red) label.setText("<html>我方：<font color='red'>红方</font></html>");
+                        else label.setText("<html>我方：<font color='black'>黑方</font></html>");
+                    }
                 });
         addComponent(this, "choosePartDialog.JLabel.enemyPart",
                 new JLabel("对方：", SwingConstants.CENTER), "cell 2 0, span 2 1, grow",
@@ -47,6 +51,10 @@ public class ChoosePartDialog extends AbstractDialog<WebsiteService> {
                     label.setFont(new Font("黑体", Font.BOLD, 25));
                     label.setForeground(Color.BLACK);
                     getService().initEnemyPartLabel(label);
+                    if(getService().getEnemyPart() != null) {
+                        if(getService().getEnemyPart() == Part.Red) label.setText("<html>对方：<font color='red'>红方</font></html>");
+                        else label.setText("<html>对方：<font color='black'>黑方</font></html>");
+                    }
                 });
         addComponent(this, "choosePartDialog.BetterButton.selectRed",
                 new BetterButton("选择红方", Color.RED), "cell 1 1, span 2 1, grow",
@@ -69,6 +77,7 @@ public class ChoosePartDialog extends AbstractDialog<WebsiteService> {
                     label.setFont(new Font("黑体", Font.BOLD, 18));
                     label.setForeground(Color.BLACK);
                     getService().initChoosePartTipLabel(label);
+                    if(getService().isEnemyInGame()) label.setText("对方已进入游戏，请尽快进入游戏");
                 });
         addComponent(this, "choosePartDialog.BetterButton.next",
                 new BetterButton(null, "/image/goNext.png", 0, 15), "cell 3 4, grow",

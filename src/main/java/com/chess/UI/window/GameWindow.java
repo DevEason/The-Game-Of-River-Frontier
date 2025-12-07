@@ -33,7 +33,7 @@ public class GameWindow extends AbstractWindow<GameService> {
         this.myPart = myPart;
         setCloseAction(_ -> {
             if(gameMode == GameMode.playOnWebsite) {
-                if (!State.isOver(GameService.gameRecord.listOfState.getLast())) {
+                if (!State.isOver(GameService.gameRecord.listOfState.getLast()) && WebsiteService.getService().isEnemyInGame()) {
                     UIManager.put("OptionPane.messageFont", new Font("微软雅黑", Font.PLAIN, 18));
                     UIManager.put("OptionPane.buttonFont", new Font("黑体", Font.BOLD, 16));
                     int option = JOptionPane.showOptionDialog(this,
@@ -44,30 +44,22 @@ public class GameWindow extends AbstractWindow<GameService> {
                         if (myPart == Part.Red) GameService.gameRecord.listOfState.add(State.Red_Surrender);
                         else GameService.gameRecord.listOfState.add(State.Black_Surrender);
                         WebsiteService.getService().sendChatToOtherSide("surrender");
-                        this.hideWindow();
-                        service.initPieces(piece -> piece.pieceComponent.refreshPiece());
-                        System.out.println(Data.data.listOfGameRecord.get(GameService.currentGameIndex));
-                        EntryWindow.getEntryWindow().openWindow();
-                        parentDialog.openDialog();
+                        ExitWebsiteGame();
                     }
                 }else{
-                    this.hideWindow();
-                    service.initPieces(piece -> piece.pieceComponent.refreshPiece());
-                    System.out.println(Data.data.listOfGameRecord.get(GameService.currentGameIndex));
-                    EntryWindow.getEntryWindow().openWindow();
-                    parentDialog.openDialog();
+                    ExitWebsiteGame();
                 }
             }else{
                 this.hideWindow();
                 parentWindow.openWindow();
                 service.initPieces(piece -> piece.pieceComponent.refreshPiece());
                 if(gameMode == GameMode.seeHistory){
-                    //要保存当前播放到哪一步
+                    //查看历史记录：要保存当前播放到哪一步
                     gameRecord.displayStep = GameService.currentStep;
                     if(GameService.display) DisplayPanel.getDisplayPanel().clickDisplayButton();
                     GameService.emptyChessAndBoardColor();
                 } else{
-                    //如果传入的gameRecord为空，说明是从中途开始下棋的，需要更新HistoryWindow中显示的棋局情况
+                    //从中途开始下棋，需要更新HistoryWindow中显示的棋局情况
                     if(gameRecord != null) parentWindow.initWindowContent();
                     System.out.println(Data.data.listOfGameRecord.get(GameService.currentGameIndex));
                 }
@@ -75,6 +67,16 @@ public class GameWindow extends AbstractWindow<GameService> {
         });
         initWindowContent();
         //ChessSound.playSound(GAME_START);
+    }
+
+    private void ExitWebsiteGame(){
+        WebsiteService.getService().existGame();
+        this.hideWindow();
+        service.initPieces(piece -> piece.pieceComponent.refreshPiece());
+        if(WebsiteService.getService().isEnemyInGame()) System.out.println(Data.data.listOfGameRecord.get(GameService.currentGameIndex));
+        else Data.data.listOfGameRecord.removeLast();
+        EntryWindow.getEntryWindow().openWindow();
+        parentDialog.openDialog();
     }
 
     @Override
@@ -101,7 +103,8 @@ public class GameWindow extends AbstractWindow<GameService> {
             setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
                     null,null,0,0,1300,837,0,1,
                     true,false));
-            if(gameRecord != null){ //gameRecord非空代表传入了历史游戏，此时需要恢复上次的棋局
+            if(gameRecord != null){
+                //gameRecord非空代表继续游戏，此时需要恢复上次的棋局
                 setTitle("继续游戏：" + gameRecord.gameName);
                 //关键！PieceComponent就是靠下面这个索引来读取和存储gameRecord的
                 GameService.gameRecord = gameRecord;
@@ -109,7 +112,8 @@ public class GameWindow extends AbstractWindow<GameService> {
                 GameService.currentStep = gameRecord.listOfMove.size();
                 GameService.gameWindow = this;
                 service.reinstatePieces(gameRecord);
-            }else{ //如果传入了null，就代表要开始新游戏
+            }else{
+                //开始新游戏
                 GameService.currentStep = 0;
                 GameService.myPart = myPart;
                 //初始化棋子位置
@@ -118,7 +122,10 @@ public class GameWindow extends AbstractWindow<GameService> {
                         addPiece(this, piece);
                         piece.pieceComponent.addMouseLocationMonitor(this);
                         if(gameMode == GameMode.playWithMyself) piece.pieceComponent.setActive(piece.part == Part.Red);
-                        else piece.pieceComponent.setActive(myPart == Part.Red && piece.part == Part.Red);
+                        else if (gameMode == GameMode.playWithAI) piece.pieceComponent.setActive(myPart == Part.Red && piece.part == Part.Red);
+                        else if(WebsiteService.getService().isEnemyInGame()){
+                            piece.pieceComponent.setActive(myPart == Part.Red && piece.part == Part.Red);
+                        }else piece.pieceComponent.setActive(false);
                     }
                 });
                 //新建gameRecord并初始化
