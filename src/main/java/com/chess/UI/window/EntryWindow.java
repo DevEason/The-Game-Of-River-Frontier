@@ -7,6 +7,7 @@ import com.chess.UI.component.button.BetterButton;
 import com.chess.UI.component.otherComponents.universalContentPane;
 import com.chess.UI.dialog.DialogForAccount.AccountDialog;
 import com.chess.UI.dialog.DialogForSetting.SettingDialog;
+import com.chess.UI.dialog.DialogForAI.AIConfigureDialog;
 import com.chess.UI.dialog.DialogForWebsite.WebsiteDialog;
 import com.chess.UI.service.EntryService;
 import net.miginfocom.swing.MigLayout;
@@ -56,8 +57,7 @@ public class EntryWindow extends AbstractWindow<EntryService>{
                 new BetterButton("AI陪练", "/image/robot.png"),
                 "cell 0 1, span 2 1, grow",button ->
             button.addActionListener(_ -> {
-                this.hideWindow();
-                new GameWindow(GameMode.playWithAI,this,null, null).openWindow();
+                new AIConfigureDialog(this).openDialog();
             })
         );
         //添加联机游戏按钮

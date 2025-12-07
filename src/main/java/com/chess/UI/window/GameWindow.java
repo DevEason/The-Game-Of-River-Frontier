@@ -51,7 +51,6 @@ public class GameWindow extends AbstractWindow<GameService> {
                 }
             }else{
                 this.hideWindow();
-                parentWindow.openWindow();
                 service.initPieces(piece -> piece.pieceComponent.refreshPiece());
                 if(gameMode == GameMode.seeHistory){
                     //查看历史记录：要保存当前播放到哪一步
@@ -63,6 +62,14 @@ public class GameWindow extends AbstractWindow<GameService> {
                     if(gameRecord != null) parentWindow.initWindowContent();
                     System.out.println(Data.data.listOfGameRecord.get(GameService.currentGameIndex));
                 }
+                if(gameMode == GameMode.playWithAI){
+                    if(gameRecord != null){
+                        HistoryWindow.getHistoryWindow().openWindow();
+                    }else{
+                        ((AbstractWindow<?>)parentDialog.getParent()).openWindow();
+                        parentDialog.openDialog();
+                    }
+                }else parentWindow.openWindow();
             }
         });
         initWindowContent();
@@ -129,7 +136,7 @@ public class GameWindow extends AbstractWindow<GameService> {
                     }
                 });
                 //新建gameRecord并初始化
-                service.createNewGame(gameMode,0);//该方法已初始化GameService.currentGameIndex和GameService.currentStep
+                service.createNewGame(gameMode);//该方法已初始化GameService.currentGameIndex和GameService.currentStep
                 setTitle("新游戏：" + Data.data.listOfGameRecord.getLast().gameName);
             }
             if(gameMode == GameMode.playWithMyself || gameMode == GameMode.playWithAI){
@@ -139,13 +146,15 @@ public class GameWindow extends AbstractWindow<GameService> {
                             betterButton.addActionListener(_ -> service.regret());
                         });
             }
-            if(gameMode == GameMode.playOnWebsite){
-                addComponent(this, "gameWindow.JLabel.PartTip", new JLabel("", SwingConstants.CENTER),
-                    new Point(1060, 130), new Dimension(150, 60), label -> {
+            if(gameMode == GameMode.playOnWebsite || gameMode == GameMode.playWithAI){
+                addComponent(this, "gameWindow.JLabel.PartTip", new JLabel("", SwingConstants.LEADING),
+                    new Point(1060, 130), new Dimension(250, 100), label -> {
                             label.setFont(new Font("黑体", Font.BOLD, 28));
                             label.setForeground(Color.BLACK);
-                            if(myPart == Part.Black) label.setText("<html>我方：<font color='black'>黑方</font></html>");
-                            else label.setText("<html>我方：<font color='red'>红方</font></html>");
+                            if(myPart == Part.Black) label.setText("<html>我方：<font color='black'>黑方</font>");
+                            else label.setText("<html>我方：<font color='red'>红方</font>");
+                            label.setText(label.getText() +
+                                    "<br>AI搜索深度：<font color='purple'>" + GameService.aiDepth + "</font></html>");
                         });
                 addComponent(this, "gameWindow.JLabel.HeartBeatTip", new JLabel("", SwingConstants.LEADING),
                         new Point(1060, 740), new Dimension(200, 60), label -> {

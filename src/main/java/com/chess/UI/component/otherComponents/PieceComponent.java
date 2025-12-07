@@ -1,5 +1,6 @@
 package com.chess.UI.component.otherComponents;
 
+import com.chess.Game.AI.AlphaBeta;
 import com.chess.Game.Data;
 import com.chess.Game.GameRecord.GameMode;
 import com.chess.Game.GameRecord.GameRecord;
@@ -110,9 +111,16 @@ public class PieceComponent extends JComponent {
                                     gameRecord.listOfPart.add(Part.getOpposite(piece.part)); //记录下一步走子方
                                 //换方
                                 if(GameService.gameRecord.gameMode == GameMode.playWithMyself) changePiecesActivityByPart(piece.part);
-                                else {
+                                else if(GameService.gameRecord.gameMode == GameMode.playOnWebsite){
                                     inActivateAllPieces();
                                     WebsiteService.getService().sendMoveToOtherSide(gameRecord.listOfMove.getLast());
+                                }else { //AI
+                                    inActivateAllPieces();
+                                    if(!State.isOver(GameService.gameRecord.listOfState.getLast())){
+                                        new Thread(() -> GameService.updatePieceAndRecord(
+                                                AlphaBeta.search(Piece.copyCurrentPieces(), Part.getOpposite(GameService.myPart),
+                                                        GameService.aiDepth, GameService.gameRecord))).start();
+                                    }
                                 }
                             } else {
                                 //走子不合法

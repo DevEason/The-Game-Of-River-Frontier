@@ -1,5 +1,6 @@
 package com.chess.UI.service;
 
+import com.chess.Game.AI.AlphaBeta;
 import com.chess.Game.Data;
 import com.chess.Game.GameRecord.*;
 import com.chess.Game.Model.ChessBoard;
@@ -26,6 +27,7 @@ public class GameService extends AbstractService{
     public static GameRecord gameRecord;
     public static GameWindow gameWindow;
     public static JLabel tipLabel;
+    public static int aiDepth = 3;
 
     //棋子初始化方法
     public void initPieces(Consumer<Piece> consumer){
@@ -35,19 +37,26 @@ public class GameService extends AbstractService{
         }
     }
     //新建棋局
-    public void createNewGame(GameMode gameMode, int AIDepth){
+    public void createNewGame(GameMode gameMode){
         Data.data.listOfGameRecord.add(new GameRecord(
                 gameMode.toString() + Data.getGameNum(gameMode),
                 Data.data.listOfGameRecord.size(),
                 LocalDateTime.now(),
                 new GameTimeOfTwoSides(),
-                gameMode, AIDepth));
+                gameMode, aiDepth));
         currentGameIndex = Data.data.listOfGameRecord.size() - 1;
         currentStep = 0;
         gameRecord = Data.data.listOfGameRecord.getLast();
         gameRecord.listOfState.add(State.Red_To_Continue);
         gameRecord.listOfPart.add(Part.Red);
         gameRecord.listOfPieces.add(Piece.copyCurrentPieces());
+        if(gameMode == GameMode.playWithAI && myPart == Part.Black){
+            new Thread(() ->
+                GameService.updatePieceAndRecord(
+                        AlphaBeta.search(Piece.copyCurrentPieces(), Part.getOpposite(GameService.myPart),
+                                GameService.aiDepth, GameService.gameRecord))
+            ).start();
+        }
     }
     //根据一个Move对象来更新所有棋子和状态(用于联网和AI)
     public static void updatePieceAndRecord(Move move){
