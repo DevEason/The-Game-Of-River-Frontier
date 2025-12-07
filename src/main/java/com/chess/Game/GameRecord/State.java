@@ -221,6 +221,7 @@ public enum State
      * 判断当前棋局状态
      * @param currentPieces 棋盘棋子情况
      * @param previousPart 上一次落子的方
+     * @param gameRecord 当前棋局记录
      * @return 当前棋局状态
      */
     public static State checkState(Piece[][] currentPieces, Part previousPart, GameRecord gameRecord)
@@ -282,7 +283,9 @@ public enum State
                 }
                 return Black_Be_Checkmate;
             } else
-            {   //黑方是否被困毙
+            {
+                gameRecord.Black_Be_CheckedNumber = 0;
+                //黑方是否被困毙
                 for (int i = 0; i < allPossibleNextPieces.size(); i++)
                 {
                     Piece[][] nextPieces = allPossibleNextPieces.get(i);
@@ -321,7 +324,9 @@ public enum State
                 }
                 return Red_Be_Checkmate;
             } else
-            {   //黑方是否被困毙
+            {
+                gameRecord.Red_Be_CheckedNumber = 0;
+                //黑方是否被困毙
                 for (int i = 0; i < allPossibleNextPieces.size(); i++)
                 {
                     Piece[][] nextPieces = allPossibleNextPieces.get(i);
