@@ -104,7 +104,6 @@ public class AIConfigureDialog extends AbstractDialog<GameService> {
                         messageLabel.setText("");
                         this.closeDialog();
                         parent.hideWindow();
-                        GameService.myPart = myPart;
                         GameService.aiDepth = betterSlider.getValue();
                         new GameWindow(GameMode.playWithAI, this, null, myPart).openWindow();
                     }

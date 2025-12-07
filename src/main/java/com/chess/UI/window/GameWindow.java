@@ -43,6 +43,7 @@ public class GameWindow extends AbstractWindow<GameService> {
                     if (option == JOptionPane.YES_OPTION) {
                         if (myPart == Part.Red) GameService.gameRecord.listOfState.add(State.Red_Surrender);
                         else GameService.gameRecord.listOfState.add(State.Black_Surrender);
+                        WebsiteService.getService().setGameComeEnd(true);
                         WebsiteService.getService().sendChatToOtherSide("surrender");
                         ExitWebsiteGame();
                     }
@@ -80,7 +81,7 @@ public class GameWindow extends AbstractWindow<GameService> {
         WebsiteService.getService().existGame();
         this.hideWindow();
         service.initPieces(piece -> piece.pieceComponent.refreshPiece());
-        if(WebsiteService.getService().isEnemyInGame()) System.out.println(Data.data.listOfGameRecord.get(GameService.currentGameIndex));
+        if(WebsiteService.getService().isGameComeEnd()) System.out.println(Data.data.listOfGameRecord.get(GameService.currentGameIndex));
         else Data.data.listOfGameRecord.removeLast();
         EntryWindow.getEntryWindow().openWindow();
         parentDialog.openDialog();
@@ -146,21 +147,30 @@ public class GameWindow extends AbstractWindow<GameService> {
                             betterButton.addActionListener(_ -> service.regret());
                         });
             }
-            if(gameMode == GameMode.playOnWebsite || gameMode == GameMode.playWithAI){
+            if(gameMode == GameMode.playOnWebsite){
                 addComponent(this, "gameWindow.JLabel.PartTip", new JLabel("", SwingConstants.LEADING),
                     new Point(1060, 130), new Dimension(250, 100), label -> {
                             label.setFont(new Font("黑体", Font.BOLD, 28));
                             label.setForeground(Color.BLACK);
                             if(myPart == Part.Black) label.setText("<html>我方：<font color='black'>黑方</font>");
-                            else label.setText("<html>我方：<font color='red'>红方</font>");
-                            label.setText(label.getText() +
-                                    "<br>AI搜索深度：<font color='purple'>" + GameService.aiDepth + "</font></html>");
+                            else label.setText("<html>我方：<font color='red'>红方</font></html>");
                         });
                 addComponent(this, "gameWindow.JLabel.HeartBeatTip", new JLabel("", SwingConstants.LEADING),
                         new Point(1060, 740), new Dimension(200, 60), label -> {
                             label.setFont(new Font("黑体", Font.BOLD, 18));
                             label.setForeground(Color.BLACK);
                             WebsiteService.getService().initGammeWindowHeartBeatTip(label);
+                        });
+            }
+            if(gameMode == GameMode.playWithAI){
+                addComponent(this, "gameWindow.JLabel.PartTip", new JLabel("", SwingConstants.LEADING),
+                        new Point(1060, 130), new Dimension(250, 100), label -> {
+                            label.setFont(new Font("黑体", Font.BOLD, 28));
+                            label.setForeground(Color.BLACK);
+                            if(myPart == Part.Black) label.setText("<html>我方：<font color='black'>黑方</font>");
+                            else label.setText("<html>我方：<font color='red'>红方</font>");
+                            label.setText(label.getText() +
+                                    "<br>AI搜索深度：<font color='purple'>" + GameService.aiDepth + "</font></html>");
                         });
             }
             addComponent(this, "gameWindow.JLabel.tips", new JLabel("", SwingConstants.CENTER),

@@ -53,10 +53,15 @@ public class GameService extends AbstractService{
         if(gameMode == GameMode.playWithAI && myPart == Part.Black){
             new Thread(() ->
                 GameService.updatePieceAndRecord(
-                        AlphaBeta.search(Piece.copyCurrentPieces(), Part.getOpposite(GameService.myPart),
+                        AlphaBeta.search(Piece.copyCurrentPieces(), Part.getOpposite(GameService.gameRecord.myPart),
                                 GameService.aiDepth, GameService.gameRecord))
             ).start();
         }
+        if(gameMode == GameMode.playOnWebsite) {
+            gameRecord.webOpponentName = WebsiteService.getService().getOpponentName();
+        }
+        System.out.println(myPart);
+        gameRecord.myPart = myPart;
     }
     //根据一个Move对象来更新所有棋子和状态(用于联网和AI)
     public static void updatePieceAndRecord(Move move){
@@ -67,8 +72,9 @@ public class GameService extends AbstractService{
         gameRecord.listOfState.add(State.checkState(Piece.copyCurrentPieces(), gameRecord.listOfPart.getLast(), gameRecord));
         gameRecord.listOfPart.add(Part.getOpposite(gameRecord.listOfPart.getLast()));
         for(Piece piece : Piece.pieceList){
-            if(piece != Piece.Null_Piece) piece.pieceComponent.setActive(piece.part == myPart && piece.isAlive());
+            if(piece != Piece.Null_Piece) piece.pieceComponent.setActive(piece.part == gameRecord.myPart && piece.isAlive());
         }
+        WebsiteService.getService().setGameComeEnd(State.isOver(gameRecord.listOfState.getLast()));
     }
     //恢复棋子原有布局并设置活性(用于恢复未结束棋局)，同时维护并更新piece.currentPlace和Piece.currentPieces
     public void reinstatePieces(GameRecord gameRecord){

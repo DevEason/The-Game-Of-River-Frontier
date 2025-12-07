@@ -116,9 +116,10 @@ public class PieceComponent extends JComponent {
                                     WebsiteService.getService().sendMoveToOtherSide(gameRecord.listOfMove.getLast());
                                 }else { //AI
                                     inActivateAllPieces();
+                                    WebsiteService.getService().setGameComeEnd(State.isOver(state));
                                     if(!State.isOver(GameService.gameRecord.listOfState.getLast())){
                                         new Thread(() -> GameService.updatePieceAndRecord(
-                                                AlphaBeta.search(Piece.copyCurrentPieces(), Part.getOpposite(GameService.myPart),
+                                                AlphaBeta.search(Piece.copyCurrentPieces(), Part.getOpposite(GameService.gameRecord.myPart),
                                                         GameService.aiDepth, GameService.gameRecord))).start();
                                     }
                                 }

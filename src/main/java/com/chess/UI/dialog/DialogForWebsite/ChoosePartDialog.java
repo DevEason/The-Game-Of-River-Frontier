@@ -6,6 +6,7 @@ import com.chess.Game.Model.Part;
 import com.chess.UI.component.button.BetterButton;
 import com.chess.UI.component.otherComponents.universalContentPane;
 import com.chess.UI.dialog.AbstractDialog;
+import com.chess.UI.service.GameService;
 import com.chess.UI.service.WebsiteService;
 import com.chess.UI.service.WebsiteService.Side;
 import com.chess.UI.window.EntryWindow;

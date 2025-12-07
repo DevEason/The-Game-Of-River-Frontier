@@ -495,6 +495,10 @@ public class WebsiteService extends AbstractService {
     }
 
     public boolean checkPart(){
+        if(myPart == null || enemyPart == null){
+            choosePartTipJLabel.setText("双方都必须选择势力");
+            return false;
+        }
         if(myPart == enemyPart){
             choosePartTipJLabel.setText("双方选择的势力不能相同");
             return false;
@@ -551,8 +555,7 @@ public class WebsiteService extends AbstractService {
             }
             case "hasExistedGame" -> {
                 enemyInGame = false;
-                if(!iInGame) gameComeEnd = false;
-                if(choosePartTipJLabel != null) choosePartTipJLabel.setText("对方已退出游戏");
+                gameComeEnd = iInGame;
             }
         }
     }
@@ -660,7 +663,15 @@ public class WebsiteService extends AbstractService {
     public void existGame(){
         sendChatToOtherSide("hasExistedGame");
         iInGame = false;
-        gameComeEnd = enemyInGame;
+    }
+    public String getOpponentName(){
+        return opponentName;
+    }
+    public boolean isGameComeEnd(){
+        return gameComeEnd;
+    }
+    public void setGameComeEnd(boolean gameComeEnd){
+        this.gameComeEnd = gameComeEnd;
     }
 
     //信息类型

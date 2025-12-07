@@ -27,6 +27,8 @@ public class GameRecord implements Serializable
     private static final long serialVersionUID = 1L;
 
     public String gameName;
+    public String webOpponentName;
+    public Part myPart;
     public int gameID;
     public LocalDateTime startTime;
     public GameTimeOfTwoSides gameTimeOfTwoSides;

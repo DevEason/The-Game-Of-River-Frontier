@@ -17,4 +17,11 @@ public enum Part
             return Red;
         }
     }
+
+    public String getName(){
+        return switch (this) {
+            case Red -> "红方";
+            case Black -> "黑方";
+        };
+    }
 }
