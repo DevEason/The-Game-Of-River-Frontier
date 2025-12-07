@@ -66,4 +66,14 @@ public class AudioLoader
             System.err.println("音频播放错误：" + e.getMessage());
         }
     }
+
+    /**
+     * 关闭音频文件
+     * @param filePath 音频文件路径
+     * @return void
+     */
+    public static void closeAudio(String filePath)
+    {
+
+    }
 }
