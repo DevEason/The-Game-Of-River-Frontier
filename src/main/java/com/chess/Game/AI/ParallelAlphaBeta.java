@@ -47,62 +47,115 @@ public class ParallelAlphaBeta
      */
     public static Move search(Piece[][] pieces, Part currentPart, int depth, GameRecord gameRecord)
     {
-        depth = autoSetDepth(pieces,  depth);
+        depth = autoSetDepth(pieces, depth);
         // 构造根节点所有走法
         List<Move> rootMoves = new ArrayList<>();
         for (int x = 0; x < pieces.length; x++)
         {
             for (int y = 0; y < pieces[x].length; y++)
             {
-                if (pieces[x][y].part == currentPart)
+                Piece piece = pieces[x][y];
+                if (piece != Piece.Null_Piece && piece.part == currentPart)
                 {
-                    Piece selected = pieces[x][y];
-                    List<Place> valids = selected.role.rule.findAllValidPlace(pieces, currentPart, Place.of(x, y));
-                    for (Place to : valids)
+                    Piece selectedPiece = piece;
+                    List<Place> validPlaces = selectedPiece.role.rule.findAllValidPlace(pieces, currentPart, Place.of(x, y));
+                    for (Place to : validPlaces)
                     {
                         rootMoves.add(new Move(pieces, Place.of(x, y), to));
                     }
                 }
             }
         }
-
         if (rootMoves.isEmpty())
         {
             return Move.NULL_MOVE;
         }
-
-        BlackBoard blackBoard = new BlackBoard();
+        // 使用blackBoard和searchResultTable
         blackBoard.reset();
-        SearchResultTable table = new SearchResultTable();
-
-        int threads = Math.max(1, Runtime.getRuntime().availableProcessors());
-        ExecutorService pool = Executors.newFixedThreadPool(threads);
-
-        List<Future<SearchResult>> futures = new ArrayList<>();
-        for (Move move : rootMoves)
+        searchResultTable.clearTable();
+        // 先按启发式排序
+        sortMoves(rootMoves, pieces, currentPart);
+        // 热身搜索
+        Move warmUpBest = warmUpSearch(pieces, rootMoves, depth, currentPart, gameRecord);
+        // 根据走法数和配置选择顺序或并行（并行仅在根节点）
+        Move bestMove = Move.NULL_MOVE;
+        int remaining = rootMoves.size() - Math.min(WARMUP_MOVES, rootMoves.size());
+        if (remaining == 0)
         {
-            Searching task = new Searching(pieces, move, depth, currentPart, gameRecord, blackBoard, table);
-            futures.add(pool.submit(task));
+            bestMove = blackBoard.getBestMove();
+            return bestMove;
         }
-
-        //等待结果（不抛出错误）
-        for (Future<SearchResult> future : futures)
+        // 若剩余走法很少则顺序搜索，否则根节点并行搜索
+        if (remaining < 4 || Runtime.getRuntime().availableProcessors() <= 1)
         {
-            try {
-                SearchResult result = future.get();
-                if (result.value > blackBoard.getBestValue()) {
-                    blackBoard.updateBest(result.value, result.move);
-                }
-            } catch (InterruptedException | ExecutionException ignored)
-            {
-                //忽略错误
-            }
+            bestMove = sequentialSearch(pieces, rootMoves, depth, currentPart, gameRecord);
         }
-
-        pool.shutdownNow();
-        Move best = blackBoard.getBestMove();
-        return best == null ? Move.NULL_MOVE : best;
+        else
+        {
+            bestMove = parallelSearch(pieces, rootMoves, depth, currentPart, gameRecord);
+        }
+        return bestMove;
     }
+
+//    public static Move search(Piece[][] pieces, Part currentPart, int depth, GameRecord gameRecord)
+//    {
+//        depth = autoSetDepth(pieces,  depth);
+//        // 构造根节点所有走法
+//        List<Move> rootMoves = new ArrayList<>();
+//        for (int x = 0; x < pieces.length; x++)
+//        {
+//            for (int y = 0; y < pieces[x].length; y++)
+//            {
+//                if (pieces[x][y].part == currentPart)
+//                {
+//                    Piece selectedPiece = pieces[x][y];
+//                    List<Place> valids = selectedPiece.role.rule.findAllValidPlace(pieces, currentPart, Place.of(x, y));
+//                    for (Place to : valids)
+//                    {
+//                        rootMoves.add(new Move(pieces, Place.of(x, y), to));
+//                    }
+//                }
+//            }
+//        }
+//
+//        if (rootMoves.isEmpty())
+//        {
+//            return Move.NULL_MOVE;
+//        }
+//
+//        BlackBoard blackBoard = new BlackBoard();
+//        blackBoard.reset();
+//        SearchResultTable table = new SearchResultTable();
+//        table.clearTable();
+//
+//        int threads = Math.max(1, Runtime.getRuntime().availableProcessors());
+//        ExecutorService pool = Executors.newFixedThreadPool(threads);
+//
+//        List<Future<SearchResult>> futures = new ArrayList<>();
+//        for (Move move : rootMoves)
+//        {
+//            Searching task = new Searching(pieces, move, depth, currentPart, gameRecord, blackBoard, table);
+//            futures.add(pool.submit(task));
+//        }
+//
+//        //等待结果（不抛出错误）
+//        for (Future<SearchResult> future : futures)
+//        {
+//            try {
+//                SearchResult result = future.get();
+//                if (result.value > blackBoard.getBestValue()) {
+//                    blackBoard.updateBest(result.value, result.move);
+//                }
+//            } catch (InterruptedException | ExecutionException ignored)
+//            {
+//                //忽略错误
+//            }
+//        }
+//
+//        pool.shutdownNow();
+//        Move best = blackBoard.getBestMove();
+//        return best == null ? Move.NULL_MOVE : best;
+//    }
 
     /**
      * 热身搜索
