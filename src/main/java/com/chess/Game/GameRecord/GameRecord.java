@@ -43,6 +43,16 @@ public class GameRecord implements Serializable
     public int Red_Be_CheckedNumber;
     public int Black_Be_CheckedNumber;
 
+    public GameRecord()
+    {
+        this.listOfState = new ArrayList<>();
+        this.listOfPieces = new ArrayList<>();
+        this.listOfPart = new ArrayList<>();
+        this.listOfMove = new ArrayList<>();
+        this.Red_Be_CheckedNumber = 0;
+        this.Black_Be_CheckedNumber = 0;
+    }
+
     public GameRecord(String gameName, int gameID, LocalDateTime startTime, GameTimeOfTwoSides gameTimeOfTwoSides, GameMode gameMode, int aiDepth) {
         this.gameName = gameName;
         this.gameID = gameID;
@@ -127,6 +137,23 @@ public class GameRecord implements Serializable
             sb.append("\n");
         }
         return sb.toString();
+    }
+
+    /**
+     * 克隆一个GameRecord
+     * @return 克隆后的GameRecord
+     */
+    public GameRecord clone()
+    {
+        GameRecord clone = new GameRecord(gameName, gameID, startTime, gameTimeOfTwoSides, gameMode, aiDepth);
+        clone.listOfMove = new ArrayList<>(listOfMove);
+        clone.listOfPart = new ArrayList<>(listOfPart);
+        clone.listOfState = new ArrayList<>(listOfState);
+        clone.listOfPieces = new ArrayList<>(listOfPieces);
+        clone.Red_Be_CheckedNumber = Red_Be_CheckedNumber;
+        clone.Black_Be_CheckedNumber = Black_Be_CheckedNumber;
+        clone.displayStep = displayStep;
+        return clone;
     }
 
 }

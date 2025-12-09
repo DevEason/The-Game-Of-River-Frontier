@@ -4,8 +4,14 @@ package com.chess.Game.Model;
  */
 public enum Part
 {
-    Red,
-    Black;
+    Red(0),
+    Black(1);
+
+    public final int original;
+    private Part(int original)
+    {
+        this.original = original;
+    }
 
     /**
      * 返回相反的势力

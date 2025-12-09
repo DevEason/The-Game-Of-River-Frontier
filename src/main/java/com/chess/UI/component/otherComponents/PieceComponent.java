@@ -1,6 +1,6 @@
 package com.chess.UI.component.otherComponents;
 
-import com.chess.Game.AI.AlphaBeta;
+import com.chess.Game.AI.ParallelAlphaBeta;
 import com.chess.Game.Data;
 import com.chess.Game.GameRecord.GameMode;
 import com.chess.Game.GameRecord.GameRecord;
@@ -119,7 +119,7 @@ public class PieceComponent extends JComponent {
                                     WebsiteService.getService().setGameComeEnd(State.isOver(state));
                                     if(!State.isOver(GameService.gameRecord.listOfState.getLast())){
                                         new Thread(() -> GameService.updatePieceAndRecord(
-                                                AlphaBeta.search(Piece.copyCurrentPieces(), Part.getOpposite(GameService.gameRecord.myPart),
+                                                ParallelAlphaBeta.search(Piece.copyCurrentPieces(), Part.getOpposite(GameService.gameRecord.myPart),
                                                         GameService.aiDepth, GameService.gameRecord))).start();
                                     }
                                 }

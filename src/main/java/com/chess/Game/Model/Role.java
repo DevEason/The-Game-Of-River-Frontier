@@ -14,7 +14,7 @@ import static java.lang.Math.abs;
 public enum Role
 {
     //将帅：
-    Boss(new Rule() {
+    Boss(1, new Rule() {
 
         //将帅走子：只能走一格且只能横竖走
         @Override
@@ -79,7 +79,7 @@ public enum Role
     }),
 
     //士：
-    Advisor(new Rule() {
+    Advisor(2, new Rule() {
 
         //士走子：只能走一格且只能斜着走
         @Override
@@ -142,7 +142,7 @@ public enum Role
     }),
 
     //象：
-    Elephant(new Rule() {
+    Elephant(3, new Rule() {
 
         //象走子：只能走田字且不能被堵象眼
         @Override
@@ -209,7 +209,7 @@ public enum Role
     }),
 
     //马：
-    Horse(new Rule() {
+    Horse(4, new Rule() {
 
         //马走子：只能日字且不能蹩马脚
         @Override
@@ -264,7 +264,7 @@ public enum Role
     }),
 
     //车：
-    Car(new Rule() {
+    Car(5, new Rule() {
 
         //车走子：走直线且不能有阻挡
         @Override
@@ -306,7 +306,7 @@ public enum Role
     }),
 
     //炮：
-    Cannon(new Rule() {
+    Cannon(6, new Rule() {
 
         //炮走子：走直线且不能有阻挡除非是隔一个子可以吃
         @Override
@@ -418,7 +418,7 @@ public enum Role
     }),
 
     //兵、卒：
-    Soldier(new Rule()
+    Soldier(7, new Rule()
     {
         //兵走子：只能向前一步，过河后可以左右走
         @Override
@@ -574,10 +574,11 @@ public enum Role
 //        }
     });
 
+    public static final int original = 0;
     public final Rule rule;
 
     //构造方法：
-    Role(Rule rule)
+    Role(int original, Rule rule)
     {
         this.rule = rule;
     }
