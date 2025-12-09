@@ -32,6 +32,7 @@ public class GameWindow extends AbstractWindow<GameService> {
         if(parent instanceof AbstractDialog<?>) this.parentDialog = (AbstractDialog<?>) parent;
         this.myPart = myPart;
         setCloseAction(_ -> {
+            GameService.gameContentPaneListener.stopShowing();
             if(gameMode == GameMode.playOnWebsite) {
                 if (!State.isOver(GameService.gameRecord.listOfState.getLast()) && WebsiteService.getService().isEnemyInGame()) {
                     UIManager.put("OptionPane.messageFont", new Font("微软雅黑", Font.PLAIN, 18));
@@ -95,7 +96,7 @@ public class GameWindow extends AbstractWindow<GameService> {
             setTitle("查看历史：" + gameRecord.gameName);
             GameService.totalSteps = gameRecord.listOfMove.size();
             if(gameRecord.displayStep == -1) GameService.currentStep = GameService.totalSteps;
-            else GameService.currentStep = gameRecord.displayStep;
+            else GameService.currentStep = gameRecord.displayStep; 
             GameService.gameRecord = gameRecord;
             GameService.gameWindow = this;
             GameService.currentGameIndex = gameRecord.gameID;
@@ -143,7 +144,7 @@ public class GameWindow extends AbstractWindow<GameService> {
             if(gameMode == GameMode.playWithMyself || gameMode == GameMode.playWithAI){
                 addComponent(this,"gameWindow.button.regret",
                         new BetterButton("悔棋", 20, 50, "/image/regret.png", 20),
-                        new Point(1160, 740), new Dimension(100,40), betterButton -> {
+                        new Point(1130, 740), new Dimension(100,40), betterButton -> {
                             betterButton.addActionListener(_ -> service.regret());
                         });
             }
@@ -171,6 +172,13 @@ public class GameWindow extends AbstractWindow<GameService> {
                             else label.setText("<html>我方：<font color='red'>红方</font>");
                             label.setText(label.getText() +
                                     "<br>AI搜索深度：<font color='purple'>" + GameService.aiDepth + "</font></html>");
+                        });
+            }
+            if(gameMode == GameMode.playWithMyself){
+                addComponent(this, "gameWindow.BetterButton.AITips",
+                        new BetterButton("AI提示", 20, 50, "/image/robot.png", 20),
+                        new Point(1130, 680), new Dimension(130, 40), betterButton -> {
+                            betterButton.addActionListener(_ -> service.AISuggestion());
                         });
             }
             addComponent(this, "gameWindow.JLabel.tips", new JLabel("", SwingConstants.CENTER),

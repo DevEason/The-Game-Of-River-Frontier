@@ -51,10 +51,11 @@ public class GameService extends AbstractService{
         gameRecord.listOfPart.add(Part.Red);
         gameRecord.listOfPieces.add(Piece.copyCurrentPieces());
         if(gameMode == GameMode.playWithAI && myPart == Part.Black){
-            new Thread(() ->
-                GameService.updatePieceAndRecord(
-                        ParallelAlphaBeta.search(Piece.copyCurrentPieces(), Part.getOpposite(GameService.gameRecord.myPart),
-                                GameService.aiDepth, GameService.gameRecord))
+            new Thread(() -> {
+                    Move aiMove = ParallelAlphaBeta.search(Piece.copyCurrentPieces(), Part.getOpposite(GameService.gameRecord.myPart),
+                            GameService.aiDepth, GameService.gameRecord);
+                    updatePieceAndRecord(aiMove, () -> highlightMove(aiMove));
+                }
             ).start();
         }
         if(gameMode == GameMode.playOnWebsite) {
@@ -75,6 +76,10 @@ public class GameService extends AbstractService{
             if(piece != Piece.Null_Piece) piece.pieceComponent.setActive(piece.part == gameRecord.myPart && piece.isAlive());
         }
         WebsiteService.getService().setGameComeEnd(State.isOver(gameRecord.listOfState.getLast()));
+    }
+    public static void updatePieceAndRecord(Move move, Runnable runnable){
+        updatePieceAndRecord(move);
+        runnable.run();
     }
     //恢复棋子原有布局并设置活性(用于恢复未结束棋局)，同时维护并更新piece.currentPlace和Piece.currentPieces
     public void reinstatePieces(GameRecord gameRecord){
@@ -195,6 +200,7 @@ public class GameService extends AbstractService{
     public interface PieceOuterListener{
         void showValidPlace(Piece source);
         void showNearestValidPlace(Piece source, Point point);
+        void showTargetPlace(Place place);
         void stopShowing();
         void update();
     }
@@ -309,9 +315,38 @@ public class GameService extends AbstractService{
     }
     //悔棋
     public void regret(){
+        if(gameRecord.gameMode == GameMode.playWithAI && currentStep == 1 && myPart == Part.Black) return;
         if(currentStep >= 1){
             tipLabel.setText("");
-            previous();
+            emptyChessAndBoardColor();
+
+            Move previousMove = gameRecord.listOfMove.get(currentStep - 1);
+            Piece piece = Move.getMovingPiece(previousMove);
+            Place target = previousMove.from;
+            piece.currentPlace = target;
+
+            piece.pieceComponent.movePieceWithAnimationForRegret(
+                    piece.pieceComponent.getLocation(),
+                    PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(target)),
+                    2, () -> {
+                        if(previousMove.isEat){
+                            PieceComponent eatenPieceComponent = previousMove.eatenPiece.pieceComponent;
+                            previousMove.eatenPiece.currentPlace = previousMove.to;
+                            Piece.updateCurrentPieces();
+                            eatenPieceComponent.movePieceWithAnimationForRegret(
+                                    eatenPieceComponent.getLocation(),
+                                    PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(previousMove.to)),
+                                    4, null);
+                            if (previousMove.eatenPiece.part == Part.Red) {
+                                PieceComponent.deathRedIndex--;
+                            } else {
+                                PieceComponent.deathBlackIndex--;
+                            }
+                        }
+                    });
+
+            currentStep--;
+
             gameRecord.listOfMove.removeLast();
             gameRecord.listOfPart.removeLast();
             gameRecord.listOfState.removeLast();
@@ -323,5 +358,34 @@ public class GameService extends AbstractService{
     public void initTipLabel(JLabel label){
         tipLabel = label;
     }
-
+    //AI走子提示
+    public void AISuggestion(){
+        for(Piece piece : Piece.pieceList){
+            if(piece != Piece.Null_Piece) piece.pieceComponent.setActive(false);
+        }
+        new Thread(() -> {
+            highlightAISuggestion(ParallelAlphaBeta.search(Piece.copyCurrentPieces(), gameRecord.listOfPart.getLast(),
+                    6, gameRecord));
+            for(PieceInnerListener listener : GameService.listeners){
+                listener.changeActivityByPart(Part.getOpposite(gameRecord.listOfPart.getLast()));
+            }
+        }).start();
+    }
+    //根据Move高亮MovingPiece和终点
+    private void highlightAISuggestion(Move move){
+        Move.getMovingPiece(move).pieceComponent.changeColor(false, true);
+        if(move.isEat){
+            move.eatenPiece.pieceComponent.changeColor(false, true);
+        }else{
+            gameContentPaneListener.showTargetPlace(move.to);
+        }
+    }
+    //高亮走子起点和走的子（以及被吃的子）
+    public static void highlightMove(Move move){
+        if(move.isEat){
+            move.eatenPiece.pieceComponent.changeColor(false, true);
+        }
+        Move.getMovingPiece(move).pieceComponent.changeColor(false, true);
+        gameContentPaneListener.showTargetPlace(move.from);
+    }
 }

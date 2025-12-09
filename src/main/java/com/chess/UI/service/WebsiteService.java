@@ -328,10 +328,11 @@ public class WebsiteService extends AbstractService {
                             }).start();
                             break;
                         case CHAT:
-                            handlePartChooseMsg(msg);
+                            handleChatMsg(msg);
                             break;
                         case MOVE:
                             GameService.updatePieceAndRecord((Move)msg.message);
+                            GameService.highlightMove((Move)msg.message);
                             break;
                     }
                 }else{
@@ -434,10 +435,11 @@ public class WebsiteService extends AbstractService {
                             }).start();
                             break;
                         case CHAT:
-                            handlePartChooseMsg(msg);
+                            handleChatMsg(msg);
                             break;
                         case MOVE:
                             GameService.updatePieceAndRecord((Move)msg.message);
+                            GameService.highlightMove((Move)msg.message);
                             break;
                     }
                 }else{
@@ -514,7 +516,7 @@ public class WebsiteService extends AbstractService {
         }
     }
 
-    private void handlePartChooseMsg(Message msg) {
+    private void handleChatMsg(Message msg) {
         switch ((String)msg.message) {
             case "choose Red" -> {
                 if(enemyPartLabel != null) enemyPartLabel.setText("<html>对方：<font color='red'>红方</font></html>");
