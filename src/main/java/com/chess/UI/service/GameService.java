@@ -92,7 +92,11 @@ public class GameService extends AbstractService{
                 if(piece != Piece.Null_Piece){
                     addLivingPieceAndSetBounds(i, j, piece);
                     piece.pieceComponent.addMouseLocationMonitor(gameWindow);
-                    piece.pieceComponent.setActive(piece.part == gameRecord.listOfPart.getLast());
+                    if(gameRecord.gameMode == GameMode.playWithAI && gameRecord.listOfPart.getLast() != gameRecord.myPart){
+                        piece.pieceComponent.setActive(false);
+                    }else {
+                        piece.pieceComponent.setActive(piece.part == gameRecord.listOfPart.getLast());
+                    }
                 }
             }
         }

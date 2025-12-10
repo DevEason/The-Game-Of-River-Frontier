@@ -96,7 +96,7 @@ public class GameWindow extends AbstractWindow<GameService> {
             setTitle("查看历史：" + gameRecord.gameName);
             GameService.totalSteps = gameRecord.listOfMove.size();
             if(gameRecord.displayStep == -1) GameService.currentStep = GameService.totalSteps;
-            else GameService.currentStep = gameRecord.displayStep; 
+            else GameService.currentStep = gameRecord.displayStep;
             GameService.gameRecord = gameRecord;
             GameService.gameWindow = this;
             GameService.currentGameIndex = gameRecord.gameID;
@@ -120,6 +120,7 @@ public class GameWindow extends AbstractWindow<GameService> {
                 GameService.currentGameIndex = gameRecord.gameID;
                 GameService.currentStep = gameRecord.listOfMove.size();
                 GameService.gameWindow = this;
+                if(gameRecord.gameMode == GameMode.playWithAI) GameService.myPart = gameRecord.myPart;
                 service.reinstatePieces(gameRecord);
             }else{
                 //开始新游戏
