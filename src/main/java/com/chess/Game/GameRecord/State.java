@@ -181,6 +181,10 @@ public enum State
         }
         List<Piece[][]> listOfPieces = gameRecord.listOfPieces;
         List<Part> listOfPart = gameRecord.listOfPart;
+        if (listOfPart.isEmpty())
+        {
+            return false;
+        }
         Part currentPart = listOfPart.getLast();
         List<State> listOfState = gameRecord.listOfState;
         int samePiecesCount = 0;

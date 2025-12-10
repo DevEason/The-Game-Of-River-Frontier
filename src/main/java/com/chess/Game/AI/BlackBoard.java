@@ -11,17 +11,17 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 public class BlackBoard
 {
-    private volatile int bestValue = ParallelAlphaBeta.getNegInf();
-    private volatile Move bestMove = Move.NULL_MOVE;
+    private final AtomicInteger bestValue = new AtomicInteger(ParallelAlphaBeta.getNegInf());
+    private final AtomicReference<Move> bestMove = new AtomicReference<>(Move.NULL_MOVE);
 
     //getter:
     public int getBestValue()
     {
-        return this.bestValue;
+        return this.bestValue.get();
     }
     public Move getBestMove()
     {
-        return this.bestMove;
+        return this.bestMove.get();
     }
 
     /**
@@ -32,17 +32,20 @@ public class BlackBoard
      */
     public void updateBest(int value, Move move)
     {
-        if (value > bestValue)
+        while (true)
         {
-            synchronized (this)
+            int curentBestValue = this.bestValue.get();
+            if (value > curentBestValue)
             {
-                if (value > bestValue)
+                if (this.bestValue.compareAndSet(curentBestValue, value))
                 {
-                    bestValue = value;
-                    bestMove = move;
+                    this.bestMove.set(move);
+                    break;
                 }
+            } else
+            {
+                break;
             }
-
         }
     }
 
@@ -52,7 +55,7 @@ public class BlackBoard
      */
     public void reset()
     {
-        bestValue = ParallelAlphaBeta.getNegInf();
-        bestMove = Move.NULL_MOVE;
+        this.bestValue.set(ParallelAlphaBeta.getNegInf());
+        this.bestMove.set(Move.NULL_MOVE);
     }
 }
