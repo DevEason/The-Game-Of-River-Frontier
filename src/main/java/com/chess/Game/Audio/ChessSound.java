@@ -10,13 +10,15 @@ import java.util.concurrent.Executors;
 public class ChessSound
 {
     //单例实例：全局应该只有一个音频播放实例
-    private static ChessSound instance = new ChessSound();
+    private static ChessSound instance = new ChessSound(50);//要改为调节的音量
     private static final String soundDirectory = "src/main/resources/Sound/";
     private static boolean enabled = true;
+    public static int volume = 50;
     private static ExecutorService soundExecutor;
 
-    private ChessSound()
+    private ChessSound(int volume)
     {
+        this.volume = volume;
         //创建2个线程
         soundExecutor = Executors.newFixedThreadPool(2);
         //检查音效目录是否存在
@@ -47,11 +49,22 @@ public class ChessSound
     }
 
     /**
-     * 播放指定类型的音频
-     * @param type 音频类型
+     * 调节音量
+     * @param volume 音量
      * @return void
      */
-    public static void playSound(SoundType type)
+    public static void setVolume(int volume)
+    {
+        ChessSound.volume = volume;
+    }
+
+    /**
+     * 播放指定类型的音频
+     * @param type 音频类型
+     * @param loop 是否循环播放
+     * @return void
+     */
+    public void playSound(SoundType type, boolean loop)
     {
         if (!enabled)
         {
@@ -61,7 +74,7 @@ public class ChessSound
                 (() ->
                 {
                     String filePath = soundDirectory + type.getFilename();
-                    AudioLoader.loadAndPlay(filePath);
+                    AudioLoader.loadAndPlay(filePath, loop, volume);
                 });
     }
 
@@ -78,17 +91,17 @@ public class ChessSound
             case Red_Be_Checked:
             case Black_Be_Checked:
             {
-                playSound(SoundType.CHECK);
+                playSound(SoundType.CHECK, false);
                 break;
             }
             case Red_Be_Checkmate:
             {
                 if (part == Part.Red)
                 {
-                    playSound(SoundType.GAME_LOSE);
+                    playSound(SoundType.GAME_LOSE, true);
                 } else
                 {
-                    playSound(SoundType.GAME_WIN);
+                    playSound(SoundType.GAME_WIN, true);
                 }
                 break;
             }
@@ -96,10 +109,10 @@ public class ChessSound
             {
                 if (part == Part.Black)
                 {
-                    playSound(SoundType.GAME_LOSE);
+                    playSound(SoundType.GAME_LOSE, true);
                 } else
                 {
-                    playSound(SoundType.GAME_WIN);
+                    playSound(SoundType.GAME_WIN, true);
                 }
                 break;
             }
@@ -107,11 +120,30 @@ public class ChessSound
             case Black_Be_Stalemate:
             case Draw:
             {
-                playSound(SoundType.GAME_DRAW);
+                playSound(SoundType.GAME_DRAW, false);
                 break;
             }
             default:
                 break;
         }
+    }
+
+    /**
+     * 停止指定类型的音频
+     * @param type 音频类型
+     * @return void
+     */
+    public static void stopSound(SoundType type)
+    {
+        if (!enabled)
+        {
+            return;
+        }
+        soundExecutor.submit
+                (() ->
+                {
+                    String filePath = soundDirectory + type.getFilename();
+                    AudioLoader.closeAudio(filePath);
+                });
     }
 }

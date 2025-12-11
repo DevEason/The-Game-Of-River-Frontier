@@ -8,9 +8,11 @@ public class AudioLoader
     /**
      * 加载并播放音频文件
      * @param filePath 音频路径
+     * @param loop 是否循环播放
+     * @param volume 音量
      * @return void
      */
-    public static void loadAndPlay(String filePath)
+    public static void loadAndPlay(String filePath, boolean loop, int volume)
     {
         try
         {
@@ -20,6 +22,9 @@ public class AudioLoader
             {
                 System.err.println("在" + filePath + "找不到对应音频文件");
                 return;
+            } else
+            {
+                System.out.println("正在加载音频文件...");
             }
             //加载音频
             AudioInputStream audioStream = AudioSystem.getAudioInputStream(audioFile);
@@ -40,10 +45,27 @@ public class AudioLoader
             DataLine.Info info = new DataLine.Info(Clip.class, decodedFormat);
             Clip clip = (Clip) AudioSystem.getLine(info);
             clip.open(decodedStream);
-            //播放音频
-            clip.start();
-            //播放完毕后自动关闭资源
-            Thread cleanUpThread = new Thread
+            //设置音量
+            FloatControl volumeControl = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
+            if (volume == 0)
+            {
+                volumeControl.setValue(0);
+            } else
+            {
+                float dB = 20f * (float) Math.log10(volume / 100.0f);
+                volumeControl.setValue(dB);
+            }
+            if (loop)
+            {
+                //循环播放
+                clip.loop(Clip.LOOP_CONTINUOUSLY);
+                System.out.println("音频正在循环播放...");
+            } else
+            {
+                //播放一次且播放完毕后自动关闭资源
+                clip.start();
+                System.out.println("音频播放成功！");
+                Thread cleanUpThread = new Thread
                     (() ->
                     {
                         try
@@ -57,8 +79,9 @@ public class AudioLoader
                             // 忽略异常
                         }
                     });
-            cleanUpThread.setDaemon(true);
-            cleanUpThread.start();
+                cleanUpThread.setDaemon(true);
+                cleanUpThread.start();
+            }
         } catch (Exception e)
         {
             System.err.println("音频播放错误：" + e.getMessage());
@@ -72,6 +95,19 @@ public class AudioLoader
      */
     public static void closeAudio(String filePath)
     {
-
+        try
+        {
+            File audioFile = new File(filePath);
+            if (!audioFile.exists())
+            {
+                System.err.println("在" + filePath + "找不到文件");
+                return;
+            }
+            AudioInputStream audioInputStream = AudioSystem.getAudioInputStream(audioFile);
+            audioInputStream.close();
+        } catch (Exception e)
+        {
+            System.err.println("关闭音频文件错误：" + e.getMessage());
+        }
     }
 }
