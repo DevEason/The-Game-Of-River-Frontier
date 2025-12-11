@@ -593,7 +593,7 @@ public class ParallelAlphaBeta
     private static int autoSetDepth(Piece[][] pieces, int  depth)
     {
         int piecesNum = getRestPieces(pieces).size();
-        if (piecesNum > 20)
+        if (piecesNum > 24)
         {
             if (depth != 1)
             {
@@ -608,9 +608,9 @@ public class ParallelAlphaBeta
         } else if (piecesNum <= 8)
         {
             return depth = depth + 1;
-        } else if (depth > 3)
+        } else if (depth > 4)
         {
-            return 3;
+            return 4;
         }
         return depth;
     }
