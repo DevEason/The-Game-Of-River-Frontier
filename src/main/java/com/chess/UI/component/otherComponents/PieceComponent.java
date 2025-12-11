@@ -73,6 +73,7 @@ public class PieceComponent extends JComponent {
                         isSelected = !isSelected;
                         if (isSelected) {
                             //如果左键选中
+                            GameService.gameContentPaneListener.stopShowing(); isSelected = true;
                             if(GameService.tipLabel != null) GameService.tipLabel.setText("");
                             selectedX = e.getX();
                             selectedY = e.getY();
@@ -118,9 +119,11 @@ public class PieceComponent extends JComponent {
                                     inActivateAllPieces();
                                     WebsiteService.getService().setGameComeEnd(State.isOver(state));
                                     if(!State.isOver(GameService.gameRecord.listOfState.getLast())){
-                                        new Thread(() -> GameService.updatePieceAndRecord(
-                                                ParallelAlphaBeta.search(Piece.copyCurrentPieces(), Part.getOpposite(GameService.gameRecord.myPart),
-                                                        GameService.aiDepth, GameService.gameRecord))).start();
+                                        new Thread(() -> {
+                                            Move aiMove = ParallelAlphaBeta.search(Piece.copyCurrentPieces(), Part.getOpposite(GameService.gameRecord.myPart),
+                                                    GameService.aiDepth, GameService.gameRecord);
+                                            GameService.updatePieceAndRecord(aiMove, () -> GameService.highlightMove(aiMove));
+                                        }).start();
                                     }
                                 }
                             } else {
@@ -305,7 +308,7 @@ public class PieceComponent extends JComponent {
         }
     }
     //根据走子方设置相应/不响应
-    private void changePiecesActivityByPart(Part part){
+    public void changePiecesActivityByPart(Part part){
         for (GameService.PieceInnerListener listener : GameService.listeners) {
             listener.changeActivityByPart(part);
         }
@@ -326,16 +329,7 @@ public class PieceComponent extends JComponent {
     public void movePieceWithAnimation(Point start, Point end, int stepLength, Runnable onFinish){
         if(piece.isAlive()) getParent().setComponentZOrder(PieceComponent.this, 0);
         new Thread(() -> {
-            int steps = (int) start.distance(end) / stepLength;
-            for (int i = 0; i < steps; i++) {
-                double t = (double) i / steps;
-                int newX = (int) (start.x + t * (end.x - start.x));
-                int newY = (int) (start.y + t * (end.y - start.y));
-                setLocation(newX, newY);
-                if (i == steps - 1) setLocation(end);
-                try{ Thread.sleep(1);
-                } catch (InterruptedException _) {}
-            }
+            pureMovePieceWithAnimation(start, end, stepLength);
             if(piece.isAlive()){
                 changePiecesActivityByPart(Part.getOpposite(GameService.gameRecord.listOfPart.get(GameService.currentStep)));
             }
@@ -345,6 +339,37 @@ public class PieceComponent extends JComponent {
                 onFinish.run();
             }
         }).start();
+    }
+
+    public void movePieceWithAnimationForRegret(Point start, Point end, int stepLength, Runnable onFinish){
+        if(piece.isAlive()) getParent().setComponentZOrder(PieceComponent.this, 0);
+        new Thread(() -> {
+            pureMovePieceWithAnimation(start, end, stepLength);
+            if(GameService.gameRecord.gameMode == GameMode.playWithAI &&
+                    GameService.gameRecord.listOfPart.get(GameService.currentStep) == Part.getOpposite(GameService.myPart)){
+                inActivateAllPieces();
+            }else{
+                changePiecesActivityByPart(Part.getOpposite(GameService.gameRecord.listOfPart.get(GameService.currentStep)));
+            }
+            if (onFinish != null) {
+                try{ Thread.sleep(200);
+                } catch (InterruptedException _) {}
+                onFinish.run();
+            }
+        }).start();
+    }
+
+    private void pureMovePieceWithAnimation(Point start, Point end, int stepLength) {
+        int steps = (int) start.distance(end) / stepLength;
+        for (int i = 0; i < steps; i++) {
+            double t = (double) i / steps;
+            int newX = (int) (start.x + t * (end.x - start.x));
+            int newY = (int) (start.y + t * (end.y - start.y));
+            setLocation(newX, newY);
+            if (i == steps - 1) setLocation(end);
+            try{ Thread.sleep(1);
+            } catch (InterruptedException _) {}
+        }
     }
 
     //设置碰撞箱为圆形（默认是矩形）

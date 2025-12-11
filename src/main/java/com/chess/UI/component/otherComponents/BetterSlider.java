@@ -76,13 +76,14 @@ public class BetterSlider extends JComponent {
         g2.fillRoundRect(2, getHeight() - viewHeight - 2, getWidth() - 4, viewHeight, 20, 20);
 
         //数值
-        g2.setColor(Color.WHITE);
         g2.setFont(new Font("黑体", Font.BOLD, 25));
         FontMetrics fm = g2.getFontMetrics();
         if(viewHeight < fm.getHeight()){
+            g2.setColor(new Color(115, 152, 246));
             g2.drawString(String.valueOf(value), (getWidth() - fm.stringWidth(String.valueOf(value))) / 2,
                     (getHeight() - viewHeight) - fm.getAscent() / 2);
         }else{
+            g2.setColor(Color.WHITE);
             g2.drawString(String.valueOf(value), (getWidth() - fm.stringWidth(String.valueOf(value))) / 2,
                     ((getHeight() - viewHeight - 2) + (viewHeight - (fm.getDescent() - fm.getAscent())) / 2));
         }

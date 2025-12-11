@@ -37,6 +37,7 @@ public class universalContentPane extends JPanel {
 
     public static List<Place> validPlaces = null;
     public static Place nearestValidPlace = Place.NULL_PLACE;
+    public Place targetHighlightPlace = Place.NULL_PLACE;
     private static final int displayedDiameter = ChessBoard.PIECE_DIAMETER - 8;
 
     private static final Image chessBoard = Toolkit.getDefaultToolkit().
@@ -116,9 +117,15 @@ public class universalContentPane extends JPanel {
                     }
                 }
                 @Override
+                public void showTargetPlace(Place place){
+                    targetHighlightPlace = place;
+                    repaint();
+                }
+                @Override
                 public void stopShowing(){
                     validPlaces = null;
                     nearestValidPlace = Place.NULL_PLACE;
+                    targetHighlightPlace = Place.NULL_PLACE;
                     repaint();
                     PieceComponent.notifyEmptyColor();
                 }
@@ -222,6 +229,13 @@ public class universalContentPane extends JPanel {
                 Point p = ChessBoard.convertPlaceToPoint(place);
                 g2d.fillOval(p.x + 5 - ChessBoard.PIECE_RADIUS, p.y + 5 - ChessBoard.PIECE_RADIUS, displayedDiameter, displayedDiameter);
             }
+        }
+
+        //黄色高亮指定的点
+        if(targetHighlightPlace != Place.NULL_PLACE){
+            g2d.setColor(new Color(255, 251, 134, 184));
+            Point p = ChessBoard.convertPlaceToPoint(targetHighlightPlace);
+            g2d.fillOval(p.x + 5 - ChessBoard.PIECE_RADIUS, p.y + 5 - ChessBoard.PIECE_RADIUS, displayedDiameter, displayedDiameter);
         }
 
         //如果距离最近的点是合法落子点，就用绿色高亮
