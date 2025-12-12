@@ -21,7 +21,7 @@ public class ParallelAlphaBeta
     private static final int NEG_INF = -POS_INF;
     private static final int WARMUP_MOVES = 1;
     private static final int PARALLEL_DEPTH = 1;
-    private static final int TIME_OUT = 5;
+    private static final int TIME_OUT = 15;
     //配置线程
     private static final int THREADS_NUM = Runtime.getRuntime().availableProcessors();
     private static final ExecutorService executor = Executors.newFixedThreadPool(THREADS_NUM);
@@ -83,6 +83,10 @@ public class ParallelAlphaBeta
         if (remaining == 0)
         {
             bestMove = blackBoard.getBestMove();
+            if (bestMove == null || bestMove == Move.NULL_MOVE)
+            {
+                return rootMoves.get(0);
+            }
             return bestMove;
         }
         // 若剩余走法很少则顺序搜索，否则根节点并行搜索
@@ -93,6 +97,10 @@ public class ParallelAlphaBeta
         else
         {
             bestMove = parallelSearch(pieces, rootMoves, depth, currentPart, gameRecord);
+        }
+        if (bestMove == null || bestMove == Move.NULL_MOVE)
+        {
+            return rootMoves.get(0);
         }
         return bestMove;
     }
@@ -219,6 +227,10 @@ public class ParallelAlphaBeta
                 blackBoard.updateBest(bestValue, bestMove);
             }
         }
+        if (bestMove == null)
+        {
+            return Move.NULL_MOVE;
+        }
         return bestMove;
     }
 
@@ -240,7 +252,7 @@ public class ParallelAlphaBeta
         {
             return sequentialSearch(pieces, moves, depth, rootPart, gameRecord);
         }
-        for (int i = start - 1; i < moves.size(); i++)
+        for (int i = start; i < moves.size(); i++)
         {
             Move move = moves.get(i);
             tasks.add(new Searching(pieces, move, depth, rootPart, gameRecord, blackBoard, searchResultTable));
@@ -501,21 +513,21 @@ public class ParallelAlphaBeta
             case Red_Be_Checkmate:
                 if (rootPart == Part.Red)
                 {
-                    return NEG_INF;
+                    return NEG_INF + 1;
                 }
                 if (rootPart == Part.Black)
                 {
-                    return POS_INF;
+                    return POS_INF - 1;
                 }
                 break;
             case Black_Be_Checkmate:
                 if (rootPart == Part.Black)
                 {
-                    return NEG_INF;
+                    return NEG_INF + 1;
                 }
                 if (rootPart == Part.Red)
                 {
-                    return POS_INF;
+                    return POS_INF - 1;
                 }
                 break;
             case Red_Be_Stalemate:
