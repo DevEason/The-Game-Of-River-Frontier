@@ -240,7 +240,7 @@ public class ParallelAlphaBeta
         {
             return sequentialSearch(pieces, moves, depth, rootPart, gameRecord);
         }
-        for (int i = start; i < moves.size(); i++)
+        for (int i = start - 1; i < moves.size(); i++)
         {
             Move move = moves.get(i);
             tasks.add(new Searching(pieces, move, depth, rootPart, gameRecord, blackBoard, searchResultTable));
@@ -593,9 +593,9 @@ public class ParallelAlphaBeta
     private static int autoSetDepth(Piece[][] pieces, int  depth)
     {
         int piecesNum = getRestPieces(pieces).size();
-        if (piecesNum > 24)
+        if (piecesNum > 22)
         {
-            if (depth != 1)
+            if (depth >= 2)
             {
                 return 2;
             } else
