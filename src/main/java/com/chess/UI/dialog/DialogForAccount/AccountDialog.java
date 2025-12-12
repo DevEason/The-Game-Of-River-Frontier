@@ -32,13 +32,11 @@ public class AccountDialog extends AbstractDialog<AccountService> {
     protected void initDialogContent() {
         getContentPane().removeAll();
         setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
-            "账户","黑体",40,75,500,700,40,1, universalContentPane.BgPhoto.MeiHua));
+            "账户","黑体",40,75,500,700,40,1, universalContentPane.BgPhoto.TaiJi));
         setLayout(new MigLayout("insets 0","20%[60%]20%","20%[10%]5%[10%]5%[10%]5%[10%]5%[10%]10%"));
         addComponent(this,"entryWindow.accountDialog.JLabel.userName",
             new JLabel("用户名："+Data.data.accountInfo.user.userName,SwingConstants.CENTER),
-            "cell 0 0, grow",label ->{
-                label.setFont(new Font("黑体",Font.BOLD,30));
-            });
+            "cell 0 0, grow",label -> label.setFont(new Font("黑体",Font.BOLD,30)));
         addComponent(this,"entryWindow.accountDialog.button.changeName",
             new BetterButton("更改用户名"),"cell 0 1, grow",button ->{
                 button.addActionListener(_ -> {
