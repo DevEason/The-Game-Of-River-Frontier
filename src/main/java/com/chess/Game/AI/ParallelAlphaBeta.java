@@ -17,7 +17,7 @@ import static com.chess.Game.GameRecord.State.getRestPieces;
 public class ParallelAlphaBeta
 {
     //参数
-    private static final int POS_INF = 20_000;
+    private static final int POS_INF = 20_000_000;
     private static final int NEG_INF = -POS_INF;
     private static final int WARMUP_MOVES = 1;
     private static final int PARALLEL_DEPTH = 1;
@@ -593,7 +593,7 @@ public class ParallelAlphaBeta
     private static int autoSetDepth(Piece[][] pieces, int  depth)
     {
         int piecesNum = getRestPieces(pieces).size();
-        if (piecesNum > 20)
+        if (piecesNum > 24)
         {
             if (depth != 1)
             {
@@ -608,9 +608,9 @@ public class ParallelAlphaBeta
         } else if (piecesNum <= 8)
         {
             return depth = depth + 1;
-        } else if (depth > 3)
+        } else if (depth > 4)
         {
-            return 3;
+            return 4;
         }
         return depth;
     }
