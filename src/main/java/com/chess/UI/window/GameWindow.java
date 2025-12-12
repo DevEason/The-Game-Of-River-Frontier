@@ -103,7 +103,7 @@ public class GameWindow extends AbstractWindow<GameService> {
             setLayout(null);
             setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
                     null,null,0,0,1300,837,0,1,
-                    true,true));
+                    true,true, universalContentPane.BgPhoto.HongRi));
             service.reinstatePieces(gameRecord, GameService.currentStep);
             addComponent(this,"gameWindow.panel.displayPanel", DisplayPanel.getDisplayPanel(),
                     new Point(1050, 0), new Dimension(240, 240), DisplayPanel::notifyStepChange);
@@ -111,7 +111,7 @@ public class GameWindow extends AbstractWindow<GameService> {
             setLayout(null);
             setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
                     null,null,0,0,1300,837,0,1,
-                    true,false));
+                    true,false, universalContentPane.BgPhoto.HongRi));
             if(gameRecord != null){
                 //gameRecord非空代表继续游戏，此时需要恢复上次的棋局
                 setTitle("继续游戏：" + gameRecord.gameName);

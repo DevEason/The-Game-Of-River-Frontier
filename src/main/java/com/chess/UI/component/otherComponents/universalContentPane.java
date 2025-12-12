@@ -6,6 +6,7 @@ import com.chess.Game.GameRecord.State;
 import com.chess.Game.Model.*;
 import com.chess.UI.service.GameService;
 
+import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.font.GlyphVector;
@@ -14,6 +15,7 @@ import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class universalContentPane extends JPanel {
     private final Data.AccountInfo.Skin skin;
@@ -69,6 +71,13 @@ public class universalContentPane extends JPanel {
                                 int width, int height,
                                 int sideLength, int stripeHeight, BgPhoto bgPhoto){
         this(skin, text, font, textSize, textHeight, width, height, sideLength, stripeHeight);
+        this.bgPhoto = bgPhoto;
+    }
+
+    public universalContentPane(Data.AccountInfo.Skin skin, String text,
+                                String font, int textSize, int textHeight, int width, int height,
+                                int sideLength,int stripeHeight,boolean forGame,boolean seeHistory, BgPhoto bgPhoto){
+        this(skin, text, font, textSize, textHeight, width, height, sideLength, stripeHeight, forGame, seeHistory);
         this.bgPhoto = bgPhoto;
     }
 
@@ -212,6 +221,8 @@ public class universalContentPane extends JPanel {
         }else if(Data.data.accountInfo.skin == Data.AccountInfo.Skin.Photo){
             if(forGame) {
                 g2d.drawImage(chessBoard,250,0,this);
+            }else{
+                g2d.drawImage(bgPhoto.getScaledImage(width, height), 0, 0, null);
             }
         }
 
@@ -335,32 +346,48 @@ public class universalContentPane extends JPanel {
     }
 
     public enum BgPhoto {
-        MeiHua(Toolkit.getDefaultToolkit().
-                getImage(universalContentPane.class.getClassLoader().
-                        getResource("image/ChessBoard.jpg"))),
-        TaiJi(Toolkit.getDefaultToolkit().
-                getImage(universalContentPane.class.getClassLoader().
-                        getResource("image/ChessBoard.jpg"))),
-        HeiShan(Toolkit.getDefaultToolkit().
-                getImage(universalContentPane.class.getClassLoader().
-                        getResource("image/ChessBoard.jpg"))),
-        ZhuZi(Toolkit.getDefaultToolkit().
-                getImage(universalContentPane.class.getClassLoader().
-                        getResource("image/ChessBoard.jpg"))),
-        HongRi(Toolkit.getDefaultToolkit().
-                getImage(universalContentPane.class.getClassLoader().
-                        getResource("image/ChessBoard.jpg")));
+        MeiHua("/image/bg1.png"),
+        TaiJi("/image/bg2.png"),
+        HeiShan("/image/bg3.png"),
+        ZhuZi("/image/bg4.png"),
+        HongRi("/image/bg5.png");
 
-        final Image image;
-        BgPhoto(Image image){
-            this.image = image;
+        private Image image;
+        private Image scaledImage;
+        private final String path;
+
+        BgPhoto(String path) {
+            this.path = path;
         }
 
-        public Image getImage() {
-            return image;
+        public Image getScaledImage(int preferredWidth, int preferredHeight) {
+            if(scaledImage == null){
+                if(image == null){
+                    System.out.println("image == null, try load: " + path);
+                    try {
+                        image = ImageIO.read(Objects.requireNonNull(universalContentPane.class.getResource(path)));
+                        System.out.println(image.getWidth(null) + " " + image.getHeight(null));
+                    } catch (Exception e) {
+                        throw new RuntimeException("图片加载失败: " + path, e);
+                    }
+                }
+                int imgW = image.getWidth(null);
+                int imgH = image.getHeight(null);
+                if (imgW <= 0 || imgH <= 0) {
+                    throw new IllegalStateException("图片大小不合法");
+                }
+
+                int width, height;
+                if ((double) preferredWidth / imgW * imgH < preferredHeight) {
+                    height = preferredHeight;
+                    width = (int) ((double) preferredHeight / imgH * imgW);
+                } else {
+                    width = preferredWidth;
+                    height = (int) ((double) preferredWidth / imgW * imgH);
+                }
+                scaledImage = image.getScaledInstance(width, height, Image.SCALE_SMOOTH);
+            }
+            return scaledImage;
         }
-//        public Image getScaledImage(int preferredWidth, int preferredHeight){
-//
-//        }
     }
 }

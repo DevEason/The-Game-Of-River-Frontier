@@ -24,7 +24,7 @@ public class GameNameChangeDialog extends AbstractDialog<HistoryService> {
 
     private void initDialogContent() {
         setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
-                "更改游戏名", "黑体", 30, 40, 500, 300, 40, 1));
+                "更改游戏名", "黑体", 30, 40, 500, 300, 40, 1, universalContentPane.BgPhoto.HeiShan));
         setLayout(new MigLayout("insets 0", "3%[33%]2%[24%]2%[33%]3%", "35%[25%]10%[25%]5%"));
         addComponent(this, "historyWindow.gameNameChangeDialog.JLabel.enterNewGameName",
                 new JLabel("请输入新的游戏名", SwingConstants.CENTER), "cell 0 0, grow, center",

@@ -33,7 +33,7 @@ public class HistoryWindow extends AbstractWindow<HistoryService> {
     @Override
     public void initWindowContent() {
         setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
-                "历史战绩","楷体",90,100,1000,800,40,1));
+                "历史战绩","楷体",90,100,1000,800,40,1, universalContentPane.BgPhoto.HongRi));
         setLayout(new MigLayout("insets 0", "5%[18%][8%]10%[50%]",
                 "120![60!]15![60!]15![60!]15![60!]15![60!]15![245!]60!"));
         addComponent(this, "historyWindow.label.chessLevel",

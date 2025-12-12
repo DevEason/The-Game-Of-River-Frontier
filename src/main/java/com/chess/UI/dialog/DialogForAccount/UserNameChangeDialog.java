@@ -23,7 +23,7 @@ public class UserNameChangeDialog extends AbstractDialog<AccountService> {
 
     private void initDialogContent(){
         setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
-                "更改用户名","黑体",30,40,500,300,40,1));
+                "更改用户名","黑体",30,40,500,300,40,1, universalContentPane.BgPhoto.ZhuZi));
         setLayout(new MigLayout("insets 0","3%[33%]2%[24%]2%[33%]3%","25%[18%]8%[18%]8%[18%]"));
         addComponent(this, "entryWindow.accountDialog.nameChangeDialog.JLabel.enterNewName",
                 new JLabel("请输入新的用户名", SwingConstants.CENTER), "cell 0 0, grow, center",

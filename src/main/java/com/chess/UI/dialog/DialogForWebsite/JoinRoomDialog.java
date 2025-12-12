@@ -27,7 +27,7 @@ public class JoinRoomDialog extends AbstractDialog<WebsiteService> {
 
     private void initJoinRoomDialog(){
         setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
-                "加入房间", "黑体", 25, 50, 600, 500, 30, 1));
+                "加入房间", "黑体", 25, 50, 600, 500, 30, 1, universalContentPane.BgPhoto.HeiShan));
         setLayout(new MigLayout("insets 0", "5%[15%]5%[15%]20%[15%]5%[15%]5%", "20%[12%]5%[12%]5%[12%]5%[10%]2%[12%]5%"));
         addComponent(this, "joinRoomDialog.label.ip",
                 new JLabel("本机IP", SwingConstants.CENTER), "cell 0 0, grow", jLabel -> {

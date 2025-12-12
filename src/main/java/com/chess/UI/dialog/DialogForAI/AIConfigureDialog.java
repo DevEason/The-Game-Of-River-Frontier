@@ -33,7 +33,7 @@ public class AIConfigureDialog extends AbstractDialog<GameService> {
     }
     private void initChoosePartDialog(){
         setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
-                "选择势力和AI搜索深度", "黑体", 26, 40, 500, 400, 30, 1));
+                "选择势力和AI搜索深度", "黑体", 26, 40, 500, 400, 30, 1, universalContentPane.BgPhoto.ZhuZi));
         setLayout(new MigLayout("insets 0", "10%[2%]10%[18%]13%[20%]5%[12%]10%", "15%[12%]5%[12%]5%[12%]5%[12%]5%[12%]5%"));
         addComponent(this, "AIConfigureDialog.JLabel.myPart",
                 new JLabel("我：", SwingConstants.CENTER), "cell 0 0, span 2 1, grow",

@@ -33,7 +33,7 @@ public class SettingDialog extends AbstractDialog<GameService> {
      */
     private void initDialogContent() {
         setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
-                "设置","黑体",40,80,500,600,40,1));
+                "设置","黑体",40,80,500,600,40,1, universalContentPane.BgPhoto.TaiJi));
         if(GameService.isVisitor) setLayout(new MigLayout("insets 0",
                     "10%[10%][15%]5%[5%]10%[10%][15%]5%[5%]10%", "20%[10%]5%[35%]10%[5%]15%"));
         else setLayout(new MigLayout("insets 0",
