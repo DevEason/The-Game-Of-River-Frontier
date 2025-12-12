@@ -1,5 +1,7 @@
 package com.chess.UI.window;
 
+import com.chess.Game.Audio.ChessSound;
+import com.chess.Game.Audio.SoundType;
 import com.chess.Game.Data;
 import com.chess.Game.GameRecord.GameMode;
 import com.chess.Game.GameRecord.GameRecord;
@@ -31,6 +33,14 @@ public class GameWindow extends AbstractWindow<GameService> {
         if(parent instanceof AbstractWindow<?>) this.parentWindow = (AbstractWindow<?>) parent;
         if(parent instanceof AbstractDialog<?>) this.parentDialog = (AbstractDialog<?>) parent;
         this.myPart = myPart;
+        if (gameMode == GameMode.playOnWebsite)
+        {
+            ChessSound.stopSound(SoundType.LAN);
+        } else
+        {
+            ChessSound.stopSound(SoundType.CENTRAL_HALL);
+        }
+        ChessSound.playSound(SoundType.GAME_START, true);
         setCloseAction(_ -> {
             GameService.gameContentPaneListener.stopShowing();
             if(gameMode == GameMode.playOnWebsite) {
@@ -53,6 +63,8 @@ public class GameWindow extends AbstractWindow<GameService> {
                 }
             }else{
                 this.hideWindow();
+                ChessSound.stopSound(SoundType.GAME_START);
+                ChessSound.playSound(SoundType.CENTRAL_HALL, true);
                 service.initPieces(piece -> piece.pieceComponent.refreshPiece());
                 if(gameMode == GameMode.seeHistory){
                     //查看历史记录：要保存当前播放到哪一步
@@ -75,12 +87,12 @@ public class GameWindow extends AbstractWindow<GameService> {
             }
         });
         initWindowContent();
-        //ChessSound.playSound(GAME_START);
     }
 
     private void ExitWebsiteGame(){
         WebsiteService.getService().existGame();
         this.hideWindow();
+        ChessSound.stopSound(SoundType.GAME_START);
         service.initPieces(piece -> piece.pieceComponent.refreshPiece());
         if(WebsiteService.getService().isGameComeEnd()) System.out.println(Data.data.listOfGameRecord.get(GameService.currentGameIndex));
         else Data.data.listOfGameRecord.removeLast();

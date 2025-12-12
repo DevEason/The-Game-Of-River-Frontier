@@ -1,5 +1,7 @@
 package com.chess.UI.window;
 
+import com.chess.Game.Audio.ChessSound;
+import com.chess.Game.Audio.SoundType;
 import com.chess.Game.Data;
 import com.chess.Game.DataManager;
 import com.chess.Game.GameRecord.GameMode;
@@ -28,6 +30,8 @@ public class EntryWindow extends AbstractWindow<EntryService>{
         });
         //初始化窗口组件
         initWindowContent();
+        ChessSound.stopSound(SoundType.LOGIN);
+        ChessSound.playSound(SoundType.CENTRAL_HALL, true);
     }
 
     public static EntryWindow getEntryWindow(){

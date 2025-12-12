@@ -2,9 +2,13 @@ package com.chess.Game.Audio;
 
 import javax.sound.sampled.*;
 import java.io.File;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 
 public class AudioLoader
 {
+    private static final Map<String, Clip> clipMap = new ConcurrentHashMap<> ();
     /**
      * 加载并播放音频文件
      * @param filePath 音频路径
@@ -25,6 +29,16 @@ public class AudioLoader
             } else
             {
                 System.out.println("正在加载音频文件...");
+            }
+            Clip existingClip = clipMap.get(filePath);
+            if (existingClip != null)
+            {
+                try
+                {
+                    existingClip.stop();
+                    existingClip.close();
+                } catch (Exception ignored){}
+                clipMap.remove(filePath);
             }
             //加载音频
             AudioInputStream audioStream = AudioSystem.getAudioInputStream(audioFile);
@@ -55,6 +69,7 @@ public class AudioLoader
                 float dB = 20f * (float) Math.log10(volume / 100.0f);
                 volumeControl.setValue(dB);
             }
+            clipMap.put(filePath, clip);
             if (loop)
             {
                 //循环播放
@@ -78,6 +93,10 @@ public class AudioLoader
                         {
                             // 忽略异常
                         }
+                        finally
+                        {
+                            clipMap.remove(filePath);
+                        }
                     });
                 cleanUpThread.setDaemon(true);
                 cleanUpThread.start();
@@ -97,14 +116,17 @@ public class AudioLoader
     {
         try
         {
-            File audioFile = new File(filePath);
-            if (!audioFile.exists())
+            Clip clip = clipMap.get(filePath);
+            if (clip != null)
             {
-                System.err.println("在" + filePath + "找不到文件");
-                return;
+                clip.stop();
+                clip.close();
+                clipMap.remove(filePath);
+                System.out.println("音频文件已关闭：" + filePath);
+            } else
+            {
+                System.err.println("没有找到正在播放的音乐：" + filePath);
             }
-            AudioInputStream audioInputStream = AudioSystem.getAudioInputStream(audioFile);
-            audioInputStream.close();
         } catch (Exception e)
         {
             System.err.println("关闭音频文件错误：" + e.getMessage());

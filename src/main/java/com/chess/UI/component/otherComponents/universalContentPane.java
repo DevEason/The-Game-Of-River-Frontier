@@ -37,16 +37,34 @@ public class universalContentPane extends JPanel {
 
     private BufferedImage snapShot;
     BgPhoto bgPhoto = null;
+    Image scaledImage = null;
 
     public static List<Place> validPlaces = null;
     public static Place nearestValidPlace = Place.NULL_PLACE;
     public Place targetHighlightPlace = Place.NULL_PLACE;
     private static final int displayedDiameter = ChessBoard.PIECE_DIAMETER - 8;
 
-    private static final Image chessBoard = Toolkit.getDefaultToolkit().
-            getImage(universalContentPane.class.getClassLoader().
-                    getResource("image/ChessBoard.jpg")).
-            getScaledInstance(800,800,Image.SCALE_SMOOTH);
+    private static final Image chessBoard = Toolkit.getDefaultToolkit().getImage(universalContentPane.class.getClassLoader().
+                    getResource("image/ChessBoard.jpg")).getScaledInstance(800,800,Image.SCALE_SMOOTH);
+
+    private static final Image meiHua = loadImage("/image/bg1.png");
+    private static final Image taiJi = loadImage("/image/bg2.png");
+    private static final Image heiShan = loadImage("/image/bg3.png");
+    private static final Image zhuZi = loadImage("/image/bg4.png");
+    private static final Image hongRi = loadImage("/image/bg5.png");
+
+    private static Image loadImage(String path) {
+        try {
+            System.out.println("try load: " + path);
+            Image img = ImageIO.read(
+                    Objects.requireNonNull(universalContentPane.class.getResource(path),
+                            "资源未找到: " + path));
+            System.out.println(img.getWidth(null) + " " + img.getHeight(null));
+            return img;
+        } catch (Exception e) {
+            throw new RuntimeException("图片加载失败: " + path, e);
+        }
+    }
 
     public universalContentPane(Data.AccountInfo.Skin skin, String text,
                                 String font, int textSize, int textHeight,
@@ -169,20 +187,7 @@ public class universalContentPane extends JPanel {
             if(skin == Data.AccountInfo.Skin.Wooden_Background){
                 // 画木板桌面
                 if(forGame) {
-                    if(snapShot == null){
-                        snapShot = new BufferedImage(250, height, BufferedImage.TYPE_INT_ARGB);
-                        Graphics2D snapShotG2d = snapShot.createGraphics();
-                        int index = 0;
-                        for (int y = 0; y < height; y += stripeHeight) {
-                            snapShotG2d.setColor(colorList.get(index++));
-                            snapShotG2d.fillRect(0, y, 250, stripeHeight);
-                        }
-                        snapShotG2d.dispose();
-                    }
-                    g2d.drawImage(snapShot,0,0,null);
-                    g2d.drawImage(snapShot,1050,0,null);
-                    //画棋盘
-                    g2d.drawImage(chessBoard,250,0,this);
+                    drawGameWindow(g2d);
                 }else {
                     if(snapShot == null){
                         snapShot = new BufferedImage(width,height,BufferedImage.TYPE_INT_ARGB);
@@ -220,9 +225,9 @@ public class universalContentPane extends JPanel {
             }
         }else if(Data.data.accountInfo.skin == Data.AccountInfo.Skin.Photo){
             if(forGame) {
-                g2d.drawImage(chessBoard,250,0,this);
+                drawGameWindow(g2d);
             }else{
-                g2d.drawImage(bgPhoto.getScaledImage(width, height), 0, 0, null);
+                g2d.drawImage(getScaledImage(), 0, 0, null);
             }
         }
 
@@ -320,6 +325,23 @@ public class universalContentPane extends JPanel {
         revalidate();
     }
 
+    private void drawGameWindow(Graphics2D g2d){
+        if(snapShot == null){
+            snapShot = new BufferedImage(250, height, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D snapShotG2d = snapShot.createGraphics();
+            int index = 0;
+            for (int y = 0; y < height; y += stripeHeight) {
+                snapShotG2d.setColor(colorList.get(index++));
+                snapShotG2d.fillRect(0, y, 250, stripeHeight);
+            }
+            snapShotG2d.dispose();
+        }
+        g2d.drawImage(snapShot,0,0,null);
+        g2d.drawImage(snapShot,1050,0,null);
+        //画棋盘
+        g2d.drawImage(chessBoard,250,0,this);
+    }
+
     //生成木制桌面颜色数组
     public static ArrayList<Color> generateRandomWoodenColor (int stripeHeight, int height){
         ArrayList<Color> colorList = new ArrayList<>();
@@ -346,48 +368,39 @@ public class universalContentPane extends JPanel {
     }
 
     public enum BgPhoto {
-        MeiHua("/image/bg1.png"),
-        TaiJi("/image/bg2.png"),
-        HeiShan("/image/bg3.png"),
-        ZhuZi("/image/bg4.png"),
-        HongRi("/image/bg5.png");
-
-        private Image image;
-        private Image scaledImage;
-        private final String path;
-
-        BgPhoto(String path) {
-            this.path = path;
+        MeiHua,
+        TaiJi,
+        HeiShan,
+        ZhuZi,
+        HongRi;
+        public Image toImage(){
+            return switch (this){
+                case MeiHua -> meiHua;
+                case TaiJi -> taiJi;
+                case HeiShan -> heiShan;
+                case ZhuZi -> zhuZi;
+                case HongRi -> hongRi;
+            };
         }
+    }
 
-        public Image getScaledImage(int preferredWidth, int preferredHeight) {
-            if(scaledImage == null){
-                if(image == null){
-                    System.out.println("image == null, try load: " + path);
-                    try {
-                        image = ImageIO.read(Objects.requireNonNull(universalContentPane.class.getResource(path)));
-                        System.out.println(image.getWidth(null) + " " + image.getHeight(null));
-                    } catch (Exception e) {
-                        throw new RuntimeException("图片加载失败: " + path, e);
-                    }
-                }
-                int imgW = image.getWidth(null);
-                int imgH = image.getHeight(null);
-                if (imgW <= 0 || imgH <= 0) {
-                    throw new IllegalStateException("图片大小不合法");
-                }
-
-                int width, height;
-                if ((double) preferredWidth / imgW * imgH < preferredHeight) {
-                    height = preferredHeight;
-                    width = (int) ((double) preferredHeight / imgH * imgW);
-                } else {
-                    width = preferredWidth;
-                    height = (int) ((double) preferredWidth / imgW * imgH);
-                }
-                scaledImage = image.getScaledInstance(width, height, Image.SCALE_SMOOTH);
+    public Image getScaledImage() {
+        if(scaledImage == null){
+            System.out.println("scaledImage == null");
+            int imgW = bgPhoto.toImage().getWidth(null);
+            int imgH = bgPhoto.toImage().getHeight(null);
+            System.out.println(bgPhoto.toImage().getWidth(null) + " " + bgPhoto.toImage().getHeight(null));
+            if (imgW <= 0 || imgH <= 0) throw new IllegalStateException("图片大小不合法");
+            int width, height;
+            if ((double) this.width / imgW * imgH < this.height) {
+                height = this.height;
+                width = (int) ((double) this.height / imgH * imgW);
+            } else {
+                width = this.width;
+                height = (int) ((double) this.width / imgW * imgH);
             }
-            return scaledImage;
+            scaledImage = bgPhoto.toImage().getScaledInstance(width, height, Image.SCALE_SMOOTH);
         }
+        return scaledImage;
     }
 }
