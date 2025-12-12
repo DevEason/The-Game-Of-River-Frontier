@@ -4,6 +4,7 @@ import com.chess.Game.GameRecord.State;
 import com.chess.Game.Model.Part;
 
 import java.io.File;
+import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -28,24 +29,6 @@ public class ChessSound
             System.err.println("找不到" + soundDir + "目录");
             enabled = false;
         }
-    }
-
-    /**
-     * 获取单例实例
-     */
-    public static ChessSound getInstance()
-    {
-//        if (instance == null)
-//        {
-//            synchronized (ChessSound.class)
-//            {
-//                if (instance == null)
-//                {
-//                    instance = new ChessSound();
-//                }
-//            }
-//        }
-        return instance;
     }
 
     /**
@@ -76,6 +59,39 @@ public class ChessSound
                     String filePath = soundDirectory + type.getFilename();
                     AudioLoader.loadAndPlay(filePath, loop, volume);
                 });
+    }
+
+    /**
+     * 播放吃子音效
+     * @return void
+     */
+    public void playCaptureSound()
+    {
+        Random rand = new Random();
+        int index = rand.nextInt(19) + 1;
+
+        switch (index)
+        {
+            case 1: playSound(SoundType.PIECE_CAPTURE1, false);
+            case 2: playSound(SoundType.PIECE_CAPTURE2, false);
+            case 3: playSound(SoundType.PIECE_CAPTURE3, false);
+            case 4: playSound(SoundType.PIECE_CAPTURE4, false);
+            case 5: playSound(SoundType.PIECE_CAPTURE5, false);
+            case 6: playSound(SoundType.PIECE_CAPTURE6, false);
+            case 7: playSound(SoundType.PIECE_CAPTURE7, false);
+            case 8: playSound(SoundType.PIECE_CAPTURE8, false);
+            case 9: playSound(SoundType.PIECE_CAPTURE9, false);
+            case 10: playSound(SoundType.PIECE_CAPTURE10, false);
+            case 11: playSound(SoundType.PIECE_CAPTURE11, false);
+            case 12: playSound(SoundType.PIECE_CAPTURE12, false);
+            case 13: playSound(SoundType.PIECE_CAPTURE13, false);
+            case 14: playSound(SoundType.PIECE_CAPTURE14, false);
+            case 15: playSound(SoundType.PIECE_CAPTURE15, false);
+            case 16: playSound(SoundType.PIECE_CAPTURE16, false);
+            case 17: playSound(SoundType.PIECE_CAPTURE17, false);
+            case 18: playSound(SoundType.PIECE_CAPTURE18, false);
+            case 19: playSound(SoundType.PIECE_CAPTURE19, false);
+        }
     }
 
     /**
