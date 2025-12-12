@@ -96,14 +96,14 @@ public class GameWindow extends AbstractWindow<GameService> {
             setTitle("查看历史：" + gameRecord.gameName);
             GameService.totalSteps = gameRecord.listOfMove.size();
             if(gameRecord.displayStep == -1) GameService.currentStep = GameService.totalSteps;
-            else GameService.currentStep = gameRecord.displayStep; 
+            else GameService.currentStep = gameRecord.displayStep;
             GameService.gameRecord = gameRecord;
             GameService.gameWindow = this;
             GameService.currentGameIndex = gameRecord.gameID;
             setLayout(null);
             setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
                     null,null,0,0,1300,837,0,1,
-                    true,true));
+                    true,true, universalContentPane.BgPhoto.HongRi));
             service.reinstatePieces(gameRecord, GameService.currentStep);
             addComponent(this,"gameWindow.panel.displayPanel", DisplayPanel.getDisplayPanel(),
                     new Point(1050, 0), new Dimension(240, 240), DisplayPanel::notifyStepChange);
@@ -111,7 +111,7 @@ public class GameWindow extends AbstractWindow<GameService> {
             setLayout(null);
             setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
                     null,null,0,0,1300,837,0,1,
-                    true,false));
+                    true,false, universalContentPane.BgPhoto.HongRi));
             if(gameRecord != null){
                 //gameRecord非空代表继续游戏，此时需要恢复上次的棋局
                 setTitle("继续游戏：" + gameRecord.gameName);
@@ -120,6 +120,9 @@ public class GameWindow extends AbstractWindow<GameService> {
                 GameService.currentGameIndex = gameRecord.gameID;
                 GameService.currentStep = gameRecord.listOfMove.size();
                 GameService.gameWindow = this;
+                myPart = gameRecord.myPart;
+                GameService.aiDepth = gameRecord.aiDepth;
+                if(gameRecord.gameMode == GameMode.playWithAI) GameService.myPart = gameRecord.myPart;
                 service.reinstatePieces(gameRecord);
             }else{
                 //开始新游戏
@@ -144,9 +147,8 @@ public class GameWindow extends AbstractWindow<GameService> {
             if(gameMode == GameMode.playWithMyself || gameMode == GameMode.playWithAI){
                 addComponent(this,"gameWindow.button.regret",
                         new BetterButton("悔棋", 20, 50, "/image/regret.png", 20),
-                        new Point(1130, 740), new Dimension(100,40), betterButton -> {
-                            betterButton.addActionListener(_ -> service.regret());
-                        });
+                        new Point(1130, 740), new Dimension(100,40), betterButton ->
+                                betterButton.addActionListener(_ -> service.regret()));
             }
             if(gameMode == GameMode.playOnWebsite){
                 addComponent(this, "gameWindow.JLabel.PartTip", new JLabel("", SwingConstants.LEADING),
@@ -177,9 +179,8 @@ public class GameWindow extends AbstractWindow<GameService> {
             if(gameMode == GameMode.playWithMyself){
                 addComponent(this, "gameWindow.BetterButton.AITips",
                         new BetterButton("AI提示", 20, 50, "/image/robot.png", 20),
-                        new Point(1130, 680), new Dimension(130, 40), betterButton -> {
-                            betterButton.addActionListener(_ -> service.AISuggestion());
-                        });
+                        new Point(1130, 680), new Dimension(130, 40), betterButton ->
+                                betterButton.addActionListener(_ -> service.AISuggestion()));
             }
             addComponent(this, "gameWindow.JLabel.tips", new JLabel("", SwingConstants.CENTER),
                     new Point(1060, 100), new Dimension(220,40), label -> {

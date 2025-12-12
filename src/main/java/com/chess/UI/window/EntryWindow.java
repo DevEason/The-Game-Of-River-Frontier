@@ -38,7 +38,7 @@ public class EntryWindow extends AbstractWindow<EntryService>{
     protected void initWindowContent() {
         //首先设置窗口的根容器（一个窗口有且仅有一个根容器）
         setContentPane(new universalContentPane(Data.AccountInfo.Skin.Grid_Background,
-            "中国象棋","楷体",100,150,1000,800,40,1));//自己写的，比较美观
+            "中国象棋","楷体",100,150,1000,800,40,1, universalContentPane.BgPhoto.TaiJi));//自己写的，比较美观
         //设置布局
         setLayout(new MigLayout("insets 0",
                 "20%[28%]4%[28%]20%",

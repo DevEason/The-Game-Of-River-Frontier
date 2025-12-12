@@ -19,7 +19,7 @@ public class WebsiteDialog extends AbstractDialog<WebsiteService> {
 
     private void initWebsiteDialog(){
         setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
-                "网络连接", "黑体", 30, 50, 600, 500, 30, 1));
+                "网络连接", "黑体", 30, 50, 600, 500, 30, 1, universalContentPane.BgPhoto.HongRi));
         setLayout(new MigLayout("insets 0", "30%[40%]30%", "30%[20%]10%[20%]20%"));
         addComponent(this, "websiteDialog.button.createRoom",
                 new BetterButton("创建房间", "/image/createRoom.png", 80),

@@ -11,7 +11,7 @@ import java.util.concurrent.Executors;
 public class ChessSound
 {
     //单例实例：全局应该只有一个音频播放实例
-    private static ChessSound instance = new ChessSound(50);//要改为调节的音量
+    private static final ChessSound instance = new ChessSound(50);//要改为调节的音量
     private static final String soundDirectory = "src/main/resources/Sound/";
     private static boolean enabled = true;
     public static int volume = 50;
@@ -19,7 +19,7 @@ public class ChessSound
 
     private ChessSound(int volume)
     {
-        this.volume = volume;
+        ChessSound.volume = volume;
         //创建2个线程
         soundExecutor = Executors.newFixedThreadPool(2);
         //检查音效目录是否存在

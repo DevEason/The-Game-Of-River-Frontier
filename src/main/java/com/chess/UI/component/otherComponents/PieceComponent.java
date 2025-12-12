@@ -122,7 +122,11 @@ public class PieceComponent extends JComponent {
                                         new Thread(() -> {
                                             Move aiMove = ParallelAlphaBeta.search(Piece.copyCurrentPieces(), Part.getOpposite(GameService.gameRecord.myPart),
                                                     GameService.aiDepth, GameService.gameRecord);
-                                            GameService.updatePieceAndRecord(aiMove, () -> GameService.highlightMove(aiMove));
+                                            System.out.println("currentPieces: " + GameRecord.PiecesToString(Piece.copyCurrentPieces()));
+                                            System.out.println("AIPart: " + Part.getOpposite(GameService.gameRecord.myPart));
+                                            System.out.println("aiMove" + aiMove);
+                                            if(aiMove == Move.NULL_MOVE) System.out.println("异常：AI走子返回了NULL_MOVE");
+                                            else GameService.updatePieceAndRecord(aiMove, () -> GameService.highlightMove(aiMove));
                                         }).start();
                                     }
                                 }

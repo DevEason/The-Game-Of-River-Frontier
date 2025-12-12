@@ -22,7 +22,7 @@ public class PasswordChangeDialog extends AbstractDialog<AccountService> {
 
     private void initDialogContent(){
         setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
-                "修改密码","黑体",30,40,500,400,40,1));
+                "修改密码","黑体",30,40,500,400,40,1, universalContentPane.BgPhoto.HongRi));
         setLayout(new MigLayout("insets 0","3%[33%]2%[24%]2%[33%]3%","20%[15%]5%[15%]5%[15%]5%[15%]5%"));
         addComponent(this, "entryWindow.accountDialog.passwordChangeDialog.JLabel.enterCurrentPassword",
                 new JLabel("请输入原密码", SwingConstants.CENTER), "cell 0 0, grow, center",

@@ -33,7 +33,7 @@ public class ChoosePartDialog extends AbstractDialog<WebsiteService> {
     }
     private void initChoosePartDialog(){
         setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
-                "选择势力", "黑体", 25, 50, 500, 400, 30, 1));
+                "选择势力", "黑体", 25, 50, 500, 400, 30, 1, universalContentPane.BgPhoto.ZhuZi));
         setLayout(new MigLayout("insets 0", "5%[20%]10%[12%]6%[12%]10%[20%]5%", "15%[12%]5%[12%]5%[12%]5%[12%]5%[12%]5%"));
         addComponent(this, "choosePartDialog.JLabel.myPart",
                 new JLabel("我方：", SwingConstants.CENTER), "cell 0 0, span 2 1, grow",

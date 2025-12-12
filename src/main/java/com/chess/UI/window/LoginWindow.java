@@ -5,6 +5,7 @@ import com.chess.UI.component.button.BetterButton;
 import com.chess.UI.component.otherComponents.universalContentPane;
 import com.chess.UI.dialog.DialogForAccount.LoginOrRegisterDialog;
 import com.chess.UI.service.AccountService;
+import com.chess.UI.service.GameService;
 import net.miginfocom.swing.MigLayout;
 
 import java.awt.*;
@@ -37,34 +38,30 @@ public class LoginWindow extends AbstractWindow<AccountService> {
     protected void initWindowContent() {
         if(noVisitorOption){
             setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
-                    "登录/注册","黑体",40,80,300,400,40,1));
+                    "登录/注册","黑体",40,80,300,400,40,1, universalContentPane.BgPhoto.TaiJi));
             setLayout(new MigLayout("insets 0","20%[60%]20%","15%[15%]10%[15%]"));
 
         }else{
             setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
-                    "中国象棋欢迎你","黑体",40,110,400,550,40,1));
+                    "中国象棋欢迎你","黑体",40,110,400,550,40,1, universalContentPane.BgPhoto.TaiJi));
             setLayout(new MigLayout("insets 0","20%[60%]20%","13%[12%]6%[12%]6%[12%]"));
         }
         addComponent(this,"loginWindow.button.login",
             new BetterButton("登录"),"cell 0 1, grow",button ->
-            button.addActionListener(_ -> {
-                new LoginOrRegisterDialog(this,"登录").openDialog();
-            })
+            button.addActionListener(_ -> new LoginOrRegisterDialog(this,"登录").openDialog())
         );
         addComponent(this,"loginWindow.button.register",
             new BetterButton("注册"),"cell 0 2, grow",button ->
-            button.addActionListener(_ -> {
-                new LoginOrRegisterDialog(this,"注册").openDialog();
-            })
+            button.addActionListener(_ -> new LoginOrRegisterDialog(this,"注册").openDialog())
         );
         if (!noVisitorOption) {
             addComponent(this,"loginWindow.button.visitor",
                     new BetterButton("游客模式"),"cell 0 3, grow",button ->
                             button.addActionListener(_ -> {
-                                service.isVisitor = true;
+                                GameService.isVisitor = true;
                                 this.hideWindow();
                                 getEntryWindowForVisitor().openWindow();
-                                System.out.println("点击游客模式按钮，修改AbstractService.isVisitor为"+service.isVisitor);
+                                System.out.println("点击游客模式按钮，修改GameService.isVisitor为" + GameService.isVisitor);
                             })
             );
         }

@@ -51,15 +51,19 @@ public class Data implements Serializable {
         private static final long serialVersionUID = 1L;
 
         public User user = new User();
-        public Skin skin; //枚举类已经包含对象，不用也无法创建对象
+        public Skin skin = Skin.Classic; //枚举类已经包含对象，不用也无法创建对象
         public LAN lan = new LAN();
+        public int defaultAIDepth = 4;
+        public int defaultVolume = 30;
 
         /**
          * 游戏皮肤
          */
         public enum Skin {
             Wooden_Background,
-            Grid_Background
+            Grid_Background,
+            Classic,
+            Photo
         }
 
         /**
@@ -69,8 +73,7 @@ public class Data implements Serializable {
             @Serial
             private static final long serialVersionUID = 1L;
 
-            String ip;
-            String deviceName;
+            public String opponentIP = "";
         }
 
         public static class User implements Serializable {

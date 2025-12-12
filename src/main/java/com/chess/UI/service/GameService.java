@@ -28,6 +28,7 @@ public class GameService extends AbstractService{
     public static GameWindow gameWindow;
     public static JLabel tipLabel;
     public static int aiDepth = 3;
+    public static boolean isVisitor;
 
     //棋子初始化方法
     public void initPieces(Consumer<Piece> consumer){
@@ -61,7 +62,7 @@ public class GameService extends AbstractService{
         if(gameMode == GameMode.playOnWebsite) {
             gameRecord.webOpponentName = WebsiteService.getService().getOpponentName();
         }
-        System.out.println(myPart);
+        System.out.println("myPart: " + myPart);
         gameRecord.myPart = myPart;
     }
     //根据一个Move对象来更新所有棋子和状态(用于联网和AI)
@@ -92,7 +93,11 @@ public class GameService extends AbstractService{
                 if(piece != Piece.Null_Piece){
                     addLivingPieceAndSetBounds(i, j, piece);
                     piece.pieceComponent.addMouseLocationMonitor(gameWindow);
-                    piece.pieceComponent.setActive(piece.part == gameRecord.listOfPart.getLast());
+                    if(gameRecord.gameMode == GameMode.playWithAI && gameRecord.listOfPart.getLast() != gameRecord.myPart){
+                        piece.pieceComponent.setActive(false);
+                    }else {
+                        piece.pieceComponent.setActive(piece.part == gameRecord.listOfPart.getLast());
+                    }
                 }
             }
         }

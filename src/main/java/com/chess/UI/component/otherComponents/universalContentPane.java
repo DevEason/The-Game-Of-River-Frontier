@@ -6,6 +6,7 @@ import com.chess.Game.GameRecord.State;
 import com.chess.Game.Model.*;
 import com.chess.UI.service.GameService;
 
+import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.font.GlyphVector;
@@ -14,6 +15,7 @@ import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class universalContentPane extends JPanel {
     private final Data.AccountInfo.Skin skin;
@@ -23,8 +25,8 @@ public class universalContentPane extends JPanel {
 
     private final int textSize;
     private final int textHeight;
-    private final int width;
-    private final int height;
+    public final int width;
+    public final int height;
     private final int sideLength;
     private final int stripeHeight;
 
@@ -34,6 +36,7 @@ public class universalContentPane extends JPanel {
     private boolean seeHistory = false;
 
     private BufferedImage snapShot;
+    BgPhoto bgPhoto = null;
 
     public static List<Place> validPlaces = null;
     public static Place nearestValidPlace = Place.NULL_PLACE;
@@ -61,6 +64,21 @@ public class universalContentPane extends JPanel {
         if(skin == Data.AccountInfo.Skin.Wooden_Background){
             this.colorList = generateRandomWoodenColor(stripeHeight, height);
         }
+    }
+
+    public universalContentPane(Data.AccountInfo.Skin skin, String text,
+                                String font, int textSize, int textHeight,
+                                int width, int height,
+                                int sideLength, int stripeHeight, BgPhoto bgPhoto){
+        this(skin, text, font, textSize, textHeight, width, height, sideLength, stripeHeight);
+        this.bgPhoto = bgPhoto;
+    }
+
+    public universalContentPane(Data.AccountInfo.Skin skin, String text,
+                                String font, int textSize, int textHeight, int width, int height,
+                                int sideLength,int stripeHeight,boolean forGame,boolean seeHistory, BgPhoto bgPhoto){
+        this(skin, text, font, textSize, textHeight, width, height, sideLength, stripeHeight, forGame, seeHistory);
+        this.bgPhoto = bgPhoto;
     }
 
     public universalContentPane(Data.AccountInfo.Skin skin, String text,
@@ -146,58 +164,68 @@ public class universalContentPane extends JPanel {
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-        if(skin == Data.AccountInfo.Skin.Wooden_Background){
-            // 画木板桌面
-            if(forGame) {
-                if(snapShot == null){
-                    snapShot = new BufferedImage(250, height, BufferedImage.TYPE_INT_ARGB);
-                    Graphics2D snapShotG2d = snapShot.createGraphics();
-                    int index = 0;
-                    for (int y = 0; y < height; y += stripeHeight) {
-                        snapShotG2d.setColor(colorList.get(index++));
-                        snapShotG2d.fillRect(0, y, 250, stripeHeight);
+        //画背景
+        if(Data.data.accountInfo.skin == Data.AccountInfo.Skin.Classic){
+            if(skin == Data.AccountInfo.Skin.Wooden_Background){
+                // 画木板桌面
+                if(forGame) {
+                    if(snapShot == null){
+                        snapShot = new BufferedImage(250, height, BufferedImage.TYPE_INT_ARGB);
+                        Graphics2D snapShotG2d = snapShot.createGraphics();
+                        int index = 0;
+                        for (int y = 0; y < height; y += stripeHeight) {
+                            snapShotG2d.setColor(colorList.get(index++));
+                            snapShotG2d.fillRect(0, y, 250, stripeHeight);
+                        }
+                        snapShotG2d.dispose();
                     }
-                    snapShotG2d.dispose();
-                }
-                g2d.drawImage(snapShot,0,0,null);
-                g2d.drawImage(snapShot,1050,0,null);
-                //画棋盘
-                g2d.drawImage(chessBoard,250,0,this);
-            }else {
-                if(snapShot == null){
-                    snapShot = new BufferedImage(width,height,BufferedImage.TYPE_INT_ARGB);
-                    Graphics2D snapShotG2d = snapShot.createGraphics();
-                    int index = 0;
-                    for (int y = 0; y < height; y += stripeHeight) {
-                        snapShotG2d.setColor(colorList.get(index++));
-                        snapShotG2d.fillRect(0, y, width, stripeHeight);
+                    g2d.drawImage(snapShot,0,0,null);
+                    g2d.drawImage(snapShot,1050,0,null);
+                    //画棋盘
+                    g2d.drawImage(chessBoard,250,0,this);
+                }else {
+                    if(snapShot == null){
+                        snapShot = new BufferedImage(width,height,BufferedImage.TYPE_INT_ARGB);
+                        Graphics2D snapShotG2d = snapShot.createGraphics();
+                        int index = 0;
+                        for (int y = 0; y < height; y += stripeHeight) {
+                            snapShotG2d.setColor(colorList.get(index++));
+                            snapShotG2d.fillRect(0, y, width, stripeHeight);
+                        }
+                        snapShotG2d.dispose();
                     }
-                    snapShotG2d.dispose();
+                    g2d.drawImage(snapShot,0,0,null);
                 }
-                g2d.drawImage(snapShot,0,0,null);
-            }
-        }else if(skin == Data.AccountInfo.Skin.Grid_Background){
-            // 画背景：从上到下颜色渐变
-            GradientPaint gp = new GradientPaint(
-                    0, 0, new Color(143, 175, 254),      // 起始颜色（顶部）
-                    0, height, new Color(99, 132, 255) // 结束颜色（底部）
-            );
-            g2d.setPaint(gp);
-            g2d.fillRect(0, 0, width, height);
+            }else if(skin == Data.AccountInfo.Skin.Grid_Background){
+                // 画背景：从上到下颜色渐变
+                GradientPaint gp = new GradientPaint(
+                        0, 0, new Color(143, 175, 254),      // 起始颜色（顶部）
+                        0, height, new Color(99, 132, 255) // 结束颜色（底部）
+                );
+                g2d.setPaint(gp);
+                g2d.fillRect(0, 0, width, height);
 
-            //画方格
-            g2d.setColor(Color.white);
-            //画横线
-            for (int i = 1; i <= height/sideLength; i++) {
-                int y = sideLength * i;
-                g2d.drawLine(0,y,width,y);
+                //画方格
+                g2d.setColor(Color.white);
+                //画横线
+                for (int i = 1; i <= height/sideLength; i++) {
+                    int y = sideLength * i;
+                    g2d.drawLine(0,y,width,y);
+                }
+                //画竖线
+                for (int i = 1; i <= width/sideLength; i++) {
+                    int x = sideLength * i;
+                    g2d.drawLine(x,0,x,height);
+                }
             }
-            //画竖线
-            for (int i = 1; i <= width/sideLength; i++) {
-                int x = sideLength * i;
-                g2d.drawLine(x,0,x,height);
+        }else if(Data.data.accountInfo.skin == Data.AccountInfo.Skin.Photo){
+            if(forGame) {
+                g2d.drawImage(chessBoard,250,0,this);
+            }else{
+                g2d.drawImage(bgPhoto.getScaledImage(width, height), 0, 0, null);
             }
         }
+
         if (text != null) {
             //画text字样
             Font font = new Font(this.font, Font.BOLD, textSize);
@@ -315,5 +343,51 @@ public class universalContentPane extends JPanel {
         BufferedImage snapShot = new BufferedImage(getWidth(), getHeight(), BufferedImage.TYPE_INT_ARGB);
         paintComponent(snapShot.createGraphics());
         return snapShot;
+    }
+
+    public enum BgPhoto {
+        MeiHua("/image/bg1.png"),
+        TaiJi("/image/bg2.png"),
+        HeiShan("/image/bg3.png"),
+        ZhuZi("/image/bg4.png"),
+        HongRi("/image/bg5.png");
+
+        private Image image;
+        private Image scaledImage;
+        private final String path;
+
+        BgPhoto(String path) {
+            this.path = path;
+        }
+
+        public Image getScaledImage(int preferredWidth, int preferredHeight) {
+            if(scaledImage == null){
+                if(image == null){
+                    System.out.println("image == null, try load: " + path);
+                    try {
+                        image = ImageIO.read(Objects.requireNonNull(universalContentPane.class.getResource(path)));
+                        System.out.println(image.getWidth(null) + " " + image.getHeight(null));
+                    } catch (Exception e) {
+                        throw new RuntimeException("图片加载失败: " + path, e);
+                    }
+                }
+                int imgW = image.getWidth(null);
+                int imgH = image.getHeight(null);
+                if (imgW <= 0 || imgH <= 0) {
+                    throw new IllegalStateException("图片大小不合法");
+                }
+
+                int width, height;
+                if ((double) preferredWidth / imgW * imgH < preferredHeight) {
+                    height = preferredHeight;
+                    width = (int) ((double) preferredHeight / imgH * imgW);
+                } else {
+                    width = preferredWidth;
+                    height = (int) ((double) preferredWidth / imgW * imgH);
+                }
+                scaledImage = image.getScaledInstance(width, height, Image.SCALE_SMOOTH);
+            }
+            return scaledImage;
+        }
     }
 }
