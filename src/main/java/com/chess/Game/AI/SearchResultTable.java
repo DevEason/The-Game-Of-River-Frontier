@@ -107,9 +107,23 @@ public class SearchResultTable
      */
     public void clearTable()
     {
-        for (int i = 0; i < TABLE_SIZE; i++)
+        for (int i = 0; i < LOCKS_NUM; i++)
         {
-            table[i] = null;
+            locks[i].writeLock().lock();
+        }
+        try {
+            {
+                for (int i = 0; i < TABLE_SIZE; i++)
+                {
+                    table[i] = null;
+                }
+            }
+        } finally
+        {
+            for (int i = LOCKS_NUM - 1; i >= 0; i--)
+            {
+                locks[i].writeLock().unlock();
+            }
         }
     }
 }

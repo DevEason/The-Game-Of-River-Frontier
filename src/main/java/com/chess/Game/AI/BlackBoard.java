@@ -21,6 +21,10 @@ public class BlackBoard
     }
     public Move getBestMove()
     {
+        if (this.bestMove.get() == Move.NULL_MOVE)
+        {
+            return Move.NULL_MOVE;
+        }
         return this.bestMove.get();
     }
 
