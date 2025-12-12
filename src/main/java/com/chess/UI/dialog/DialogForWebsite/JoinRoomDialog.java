@@ -53,7 +53,8 @@ public class JoinRoomDialog extends AbstractDialog<WebsiteService> {
                     label.setForeground(Color.BLACK);
                 });
         addComponent(this, "JoinRoomDialog.betterTextField.enterOpponentIP",
-                new BetterTextField(true), "cell 1 1, span 2 1, grow");
+                new BetterTextField(true), "cell 1 1, span 2 1, grow",
+                betterTextField -> betterTextField.setText(Data.data.accountInfo.lan.opponentIP));
         addComponent(this, "JoinRoomDialog.betterButton.join",
                 new BetterButton("加入"), "cell 1 2, grow", betterButton -> {
                     betterButton.addActionListener(_ -> {

@@ -26,7 +26,7 @@ public class BetterComboBox<E> extends JComboBox<E> {
                 label.setHorizontalAlignment(CENTER);
                 label.setFont(new Font("黑体", Font.PLAIN, 16));
                 if (isSelected) {
-                    label.setBackground(new Color(200, 220, 255));
+                    label.setBackground(new Color(184, 210, 255));
                     label.setForeground(Color.BLACK);
                 } else {
                     label.setBackground(Color.WHITE);

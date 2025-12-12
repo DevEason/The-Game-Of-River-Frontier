@@ -62,7 +62,7 @@ public class GameService extends AbstractService{
         if(gameMode == GameMode.playOnWebsite) {
             gameRecord.webOpponentName = WebsiteService.getService().getOpponentName();
         }
-        System.out.println(myPart);
+        System.out.println("myPart: " + myPart);
         gameRecord.myPart = myPart;
     }
     //根据一个Move对象来更新所有棋子和状态(用于联网和AI)

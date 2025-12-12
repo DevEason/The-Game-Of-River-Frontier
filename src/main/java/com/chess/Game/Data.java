@@ -73,7 +73,7 @@ public class Data implements Serializable {
             @Serial
             private static final long serialVersionUID = 1L;
 
-            String opponentIP = "";
+            public String opponentIP = "";
         }
 
         public static class User implements Serializable {
