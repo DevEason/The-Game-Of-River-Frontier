@@ -1,6 +1,7 @@
 package com.chess.UI.dialog.DialogForSetting;
 
 import com.chess.Game.Data;
+import com.chess.UI.component.otherComponents.BetterComboBox;
 import com.chess.UI.component.otherComponents.BetterSlider;
 import com.chess.UI.component.otherComponents.universalContentPane;
 import com.chess.UI.dialog.AbstractDialog;
@@ -66,8 +67,8 @@ public class SettingDialog extends AbstractDialog<AbstractService> {
 //                        photo.addActionListener(_ -> Data.data.accountInfo.skin = Data.AccountInfo.Skin.Photo);
 //                        JMenu.add(classic); JMenu.add(photo);
 //                    });
-            addComponent(this, "settingDialogForVisitor.ComboBox.setSkin",
-                    new JComboBox<>(new String[]{"经典", "图片"}) {{
+            addComponent(this, "settingDialogForVisitor.BetterComboBox.setSkin",
+                    new BetterComboBox<>(new String[]{"经典", "图片"}) {{
                         setSelectedIndex(Data.data.accountInfo.skin == Data.AccountInfo.Skin.Classic ? 0 : 1);
                     }}, "cell 1 2, growx", combo -> {
                         combo.addActionListener(_ -> {

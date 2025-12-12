@@ -120,6 +120,7 @@ public class GameWindow extends AbstractWindow<GameService> {
                 GameService.currentGameIndex = gameRecord.gameID;
                 GameService.currentStep = gameRecord.listOfMove.size();
                 GameService.gameWindow = this;
+                myPart = gameRecord.myPart;
                 if(gameRecord.gameMode == GameMode.playWithAI) GameService.myPart = gameRecord.myPart;
                 service.reinstatePieces(gameRecord);
             }else{
