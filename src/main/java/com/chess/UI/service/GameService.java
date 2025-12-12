@@ -28,6 +28,7 @@ public class GameService extends AbstractService{
     public static GameWindow gameWindow;
     public static JLabel tipLabel;
     public static int aiDepth = 3;
+    public static boolean isVisitor;
 
     //棋子初始化方法
     public void initPieces(Consumer<Piece> consumer){

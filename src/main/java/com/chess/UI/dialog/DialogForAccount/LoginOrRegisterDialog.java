@@ -8,6 +8,7 @@ import com.chess.UI.component.JField.BetterPasswordField;
 import com.chess.UI.component.JField.BetterTextField;
 import com.chess.UI.dialog.AbstractDialog;
 import com.chess.UI.service.AccountService;
+import com.chess.UI.service.GameService;
 import com.chess.UI.window.AbstractWindow;
 import net.miginfocom.swing.MigLayout;
 
@@ -86,19 +87,19 @@ public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
                 new BetterPasswordField(false), "cell 1 1,span 3 1, grow");
         addComponent(this, "loginWindow.loginOrRegisterDialog.button.login",
                 new BetterButton("登录"), "cell 1 2, grow",
-            button -> { button.addActionListener(_ -> {
+            button -> button.addActionListener(_ -> {
                     String inputUserName = ((BetterTextField) getComponent(
                         "loginWindow.loginOrRegisterDialog.BetterTextField.login.enterUserName")).getText();
                     String inputPassword = new String(((BetterPasswordField) getComponent(
                         "loginWindow.loginOrRegisterDialog.BetterPasswordField.login.enterPassword")).getPassword());
                     synchronized (DataManager.class){
                         if(service.loginJudge(inputUserName,inputPassword,this)){
+                            GameService.isVisitor = false;
                             this.closeDialog();
                             parent.hideWindow();
                             getEntryWindow().openWindow();
                         }
-                    }});
-                }
+                    }})
             );
 
     }
@@ -137,7 +138,7 @@ public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
                 new BetterPasswordField(false), "cell 1 2,span 3 1, grow");
         addComponent(this, "loginWindow.loginOrRegisterDialog.button.register",
                 new BetterButton("注册"), "cell 1 3, grow",
-                button -> { button.addActionListener(_ -> {
+                button -> button.addActionListener(_ -> {
                     String inputUserName = ((BetterTextField) getComponent(
                         "loginWindow.loginOrRegisterDialog.BetterTextField.register.enterUserName")).getText();
                     String password1 = new String(((BetterPasswordField) getComponent(
@@ -145,14 +146,14 @@ public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
                     String password2 = new String(((BetterPasswordField) getComponent(
                         "loginWindow.loginOrRegisterDialog.BetterPasswordField.register.enterPasswordAgain")).getPassword());
                     if(service.registerJudge(inputUserName,password1,password2,this)){
+                        GameService.isVisitor = false;
                         this.closeDialog();
                         parent.hideWindow();
                         getEntryWindow().openWindow();
                         synchronized (DataManager.class){
                             DataManager.initData(inputUserName,password1);
                         }
-                    }});
-                }
+                    }})
         );
 
     }

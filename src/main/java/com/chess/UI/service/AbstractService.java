@@ -9,9 +9,7 @@ import java.util.function.Function;
 
 /**
  * AbstractService是所有窗口业务层实现的顶层抽象。
- * 这个类只进行各项实际业务处理，不负责UI相关内容，特别要求：
- * - 不能编写任何构造方法
- * 开始享用吧！
+ * 这个类只进行各项实际业务处理，不负责UI相关内容
  */
 public abstract class AbstractService {
 
@@ -20,8 +18,6 @@ public abstract class AbstractService {
     private AbstractDialog<? extends AbstractService> dialog;
     private Function<String, Component> componentGetter;
 //    private static Map<String,Component> componentMap;
-
-    public Boolean isVisitor;
 
     /**
      * 方便AbstractWindows进行服务配置，快速指定当前Service所属的窗口。
@@ -77,24 +73,24 @@ public abstract class AbstractService {
 //        }
 //        return null;
 //    }
-
-    /**
-     * 获取当前业务实现的所属窗口
-     * @return 窗口
-     */
-    protected final AbstractWindow<? extends AbstractService> getWindow(){
-        return this.window;
-    }
-
-    /**
-     * 获取当前业务实现的所属面板
-     * @return 面板
-     */
-    protected final AbstractPanel<? extends AbstractService> getPanel(){
-        return this.panel;
-    }
-
-    protected final AbstractDialog<? extends AbstractService> getDialog(){
-        return this.dialog;
-    }
+//
+//    /**
+//     * 获取当前业务实现的所属窗口
+//     * @return 窗口
+//     */
+//    protected final AbstractWindow<? extends AbstractService> getWindow(){
+//        return this.window;
+//    }
+//
+//    /**
+//     * 获取当前业务实现的所属面板
+//     * @return 面板
+//     */
+//    protected final AbstractPanel<? extends AbstractService> getPanel(){
+//        return this.panel;
+//    }
+//
+//    protected final AbstractDialog<? extends AbstractService> getDialog(){
+//        return this.dialog;
+//    }
 }

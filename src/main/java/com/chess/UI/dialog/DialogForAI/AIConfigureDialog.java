@@ -80,7 +80,7 @@ public class AIConfigureDialog extends AbstractDialog<GameService> {
                     if(messageLabel != null) messageLabel.setText("");
                 }));
         addComponent(this, "AIConfigureDialog.BetterSlider.chooseAIDepth",
-                new BetterSlider(1, 6, 3), "cell 3 1, span 1 3, grow",
+                new BetterSlider(1, 8, Data.data.accountInfo.defaultAIDepth), "cell 3 1, span 1 3, grow",
                 betterSlider -> this.betterSlider = betterSlider);
         addComponent(this, "AIConfigureDialog.JLabel.stateMessage",
                 new JLabel("", SwingConstants.CENTER), "cell 0 4, span 3 1, grow",

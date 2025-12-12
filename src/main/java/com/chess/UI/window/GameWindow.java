@@ -145,9 +145,8 @@ public class GameWindow extends AbstractWindow<GameService> {
             if(gameMode == GameMode.playWithMyself || gameMode == GameMode.playWithAI){
                 addComponent(this,"gameWindow.button.regret",
                         new BetterButton("悔棋", 20, 50, "/image/regret.png", 20),
-                        new Point(1130, 740), new Dimension(100,40), betterButton -> {
-                            betterButton.addActionListener(_ -> service.regret());
-                        });
+                        new Point(1130, 740), new Dimension(100,40), betterButton ->
+                                betterButton.addActionListener(_ -> service.regret()));
             }
             if(gameMode == GameMode.playOnWebsite){
                 addComponent(this, "gameWindow.JLabel.PartTip", new JLabel("", SwingConstants.LEADING),
@@ -178,9 +177,8 @@ public class GameWindow extends AbstractWindow<GameService> {
             if(gameMode == GameMode.playWithMyself){
                 addComponent(this, "gameWindow.BetterButton.AITips",
                         new BetterButton("AI提示", 20, 50, "/image/robot.png", 20),
-                        new Point(1130, 680), new Dimension(130, 40), betterButton -> {
-                            betterButton.addActionListener(_ -> service.AISuggestion());
-                        });
+                        new Point(1130, 680), new Dimension(130, 40), betterButton ->
+                                betterButton.addActionListener(_ -> service.AISuggestion()));
             }
             addComponent(this, "gameWindow.JLabel.tips", new JLabel("", SwingConstants.CENTER),
                     new Point(1060, 100), new Dimension(220,40), label -> {

@@ -5,6 +5,7 @@ import com.chess.UI.component.button.BetterButton;
 import com.chess.UI.component.otherComponents.universalContentPane;
 import com.chess.UI.dialog.DialogForAccount.LoginOrRegisterDialog;
 import com.chess.UI.service.AccountService;
+import com.chess.UI.service.GameService;
 import net.miginfocom.swing.MigLayout;
 
 import java.awt.*;
@@ -47,24 +48,20 @@ public class LoginWindow extends AbstractWindow<AccountService> {
         }
         addComponent(this,"loginWindow.button.login",
             new BetterButton("登录"),"cell 0 1, grow",button ->
-            button.addActionListener(_ -> {
-                new LoginOrRegisterDialog(this,"登录").openDialog();
-            })
+            button.addActionListener(_ -> new LoginOrRegisterDialog(this,"登录").openDialog())
         );
         addComponent(this,"loginWindow.button.register",
             new BetterButton("注册"),"cell 0 2, grow",button ->
-            button.addActionListener(_ -> {
-                new LoginOrRegisterDialog(this,"注册").openDialog();
-            })
+            button.addActionListener(_ -> new LoginOrRegisterDialog(this,"注册").openDialog())
         );
         if (!noVisitorOption) {
             addComponent(this,"loginWindow.button.visitor",
                     new BetterButton("游客模式"),"cell 0 3, grow",button ->
                             button.addActionListener(_ -> {
-                                service.isVisitor = true;
+                                GameService.isVisitor = true;
                                 this.hideWindow();
                                 getEntryWindowForVisitor().openWindow();
-                                System.out.println("点击游客模式按钮，修改AbstractService.isVisitor为"+service.isVisitor);
+                                System.out.println("点击游客模式按钮，修改GameService.isVisitor为" + GameService.isVisitor);
                             })
             );
         }
