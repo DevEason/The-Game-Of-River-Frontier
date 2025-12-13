@@ -62,6 +62,9 @@ public class Data implements Serializable {
         public int buttonAlpha = 130;
         public int sliderAlpha = 200;
 
+        public int defaultVolume = 30;
+        public static int historySoundIndex;
+
         public int winAI = 0;
         public int winOnline = 0;
         public double level;

@@ -1,5 +1,8 @@
 package com.chess.UI.window;
 
+import com.chess.Game.Audio.AudioLoader;
+import com.chess.Game.Audio.ChessSound;
+import com.chess.Game.Audio.SoundType;
 import com.chess.Game.Data;
 import com.chess.UI.component.button.BetterButton;
 import com.chess.UI.component.otherComponents.universalContentPane;
@@ -25,10 +28,13 @@ public class LoginWindow extends AbstractWindow<AccountService> {
                 this.hideWindow();
                 getEntryWindowForVisitor().openWindow();
             }else{
+                AudioLoader.releaseAllAudio();
                 System.exit(0);
             }
         });
         initWindowContent();
+        AudioLoader.preloadAudio();
+        ChessSound.playSound(SoundType.LOGIN,true);
     }
 
     public static LoginWindow getLoginWindow(){return loginWindow;}
@@ -63,6 +69,8 @@ public class LoginWindow extends AbstractWindow<AccountService> {
                                 GameService.isVisitor = true;
                                 this.hideWindow();
                                 getEntryWindowForVisitor().openWindow();
+                                ChessSound.stopSound(SoundType.LOGIN);
+                                ChessSound.playSound(SoundType.CENTRAL_HALL,true);
                                 System.out.println("点击游客模式按钮，修改GameService.isVisitor为" + GameService.isVisitor);
                             })
             );

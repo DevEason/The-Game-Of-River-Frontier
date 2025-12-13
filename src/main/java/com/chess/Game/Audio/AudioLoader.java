@@ -2,89 +2,135 @@ package com.chess.Game.Audio;
 
 import javax.sound.sampled.*;
 import java.io.File;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 
 public class AudioLoader
 {
+    private static final Map<String, Clip> clipMap = new ConcurrentHashMap<> ();
+    private static final String SOUND_DIRECTORY = "src/main/resources/Sound/";
+
+
+    /**
+     * 预加载所有音频文件
+     * @return void
+     */
+    public static void preloadAudio()
+    {
+        for (SoundType type : SoundType.values())
+        {
+            String filePath = SOUND_DIRECTORY + type.getFilename();
+            int volume = type.getVolume();
+            try
+            {
+                File audioFile = new File(filePath);
+                if (!audioFile.exists())
+                {
+                    System.err.println("在" + filePath + "找不到对应音频文件");
+                    continue;
+                }
+                //确保上次已经全部释放
+                Clip oldClip = clipMap.get(filePath);
+                if (oldClip != null)
+                {
+                    oldClip.stop();
+                    oldClip.close();
+                    clipMap.remove(filePath);
+                }
+                //预加载
+                AudioInputStream audioStream = AudioSystem.getAudioInputStream(audioFile);
+                AudioFormat audioFormat = audioStream.getFormat();
+                AudioFormat decodedFormat = new AudioFormat
+                        (
+                                AudioFormat.Encoding.PCM_SIGNED,
+                                audioFormat.getSampleRate(),
+                                16,
+                                audioFormat.getChannels(),
+                                audioFormat.getChannels() * 2,
+                                audioFormat.getSampleRate(),
+                                false
+                        );
+                AudioInputStream decodedStream = AudioSystem.getAudioInputStream(decodedFormat, audioStream);
+                DataLine.Info info = new DataLine.Info(Clip.class, decodedFormat);
+                Clip clip = (Clip) AudioSystem.getLine(info);
+                clip.open(decodedStream);
+                //设置音量
+                setVolume(clip, volume);
+                //保存
+                decodedStream.close();
+                audioStream.close();
+                clipMap.put(filePath, clip);
+                System.out.println("预加载音频：" + filePath);
+            }
+            catch (Exception e)
+            {
+                System.err.println("加载音频文件时出错：" + filePath);
+            }
+        }
+    }
+
+    /**
+     * 设置音频音量
+     * @param clip 要设置的音频
+     * @param volume 音量
+     * @return void
+     */
+    public static void setVolume(Clip clip, int volume)
+    {
+        if (clip.isControlSupported(FloatControl.Type.MASTER_GAIN))
+        {
+            FloatControl volumeControl = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
+            float minVolume = volumeControl.getMinimum();
+            float maxVolume = volumeControl.getMaximum();
+            if (volume <= 0)
+            {
+                volumeControl.setValue(minVolume);
+            } else if (volume >= 100)
+            {
+                volumeControl.setValue(maxVolume);
+            } else
+            {
+                float dB = 20f * (float) Math.log10(Math.max(0.0001f, volume / 100.0f));
+                dB = Math.max(minVolume, Math.min(maxVolume, dB));
+                volumeControl.setValue(dB);
+            }
+        }
+    }
+
     /**
      * 加载并播放音频文件
      * @param filePath 音频路径
      * @param loop 是否循环播放
-     * @param volume 音量
      * @return void
      */
-    public static void loadAndPlay(String filePath, boolean loop, int volume)
+    public static void loadAndPlay(String filePath, boolean loop)
     {
         try
         {
-            // 创建音频文件并确认文件存在
-            File audioFile = new File(filePath);
-            if (!audioFile.exists())
+            Clip clip = clipMap.get(filePath);
+            //检查是否预加载
+            if (clip == null)
             {
-                System.err.println("在" + filePath + "找不到对应音频文件");
+                System.err.println("音频未预加载：" + filePath);
                 return;
-            } else
-            {
-                System.out.println("正在加载音频文件...");
             }
-            //加载音频
-            AudioInputStream audioStream = AudioSystem.getAudioInputStream(audioFile);
-            AudioFormat audioFormat = audioStream.getFormat();
-            //确保使用兼容的PCM格式
-            AudioFormat decodedFormat = new AudioFormat
-                    (
-                            AudioFormat.Encoding.PCM_SIGNED,
-                            audioFormat.getSampleRate(),
-                            16,
-                            audioFormat.getChannels(),
-                            audioFormat.getChannels() * 2,
-                            audioFormat.getSampleRate(),
-                            false
-                    );
-            AudioInputStream decodedStream = AudioSystem.getAudioInputStream(decodedFormat, audioStream);
-            //创建Clip
-            DataLine.Info info = new DataLine.Info(Clip.class, decodedFormat);
-            Clip clip = (Clip) AudioSystem.getLine(info);
-            clip.open(decodedStream);
-            //设置音量
-            FloatControl volumeControl = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
-            if (volume == 0)
-            {
-                volumeControl.setValue(0);
-            } else
-            {
-                float dB = 20f * (float) Math.log10(volume / 100.0f);
-                volumeControl.setValue(dB);
-            }
+            //从头开始
+            clip.stop();
+            clip.setFramePosition(0);
             if (loop)
             {
-                //循环播放
                 clip.loop(Clip.LOOP_CONTINUOUSLY);
-                System.out.println("音频正在循环播放...");
+                System.out.println("音频文件已循环播放...");
             } else
             {
-                //播放一次且播放完毕后自动关闭资源
                 clip.start();
-                System.out.println("音频播放成功！");
-                Thread cleanUpThread = new Thread
-                    (() ->
-                    {
-                        try
-                        {
-                            Thread.sleep((long)(clip.getMicrosecondLength() / 1000));
-                            clip.close();
-                            decodedStream.close();
-                            audioStream.close();
-                        } catch (Exception e)
-                        {
-                            // 忽略异常
-                        }
-                    });
-                cleanUpThread.setDaemon(true);
-                cleanUpThread.start();
+                System.out.println("音频文件已成功播放！");
             }
-        } catch (Exception e)
+        }
+        catch (Exception e)
         {
-            System.err.println("音频播放错误：" + e.getMessage());
+            System.err.println("音频播放出错：" + e.getMessage());
         }
     }
 
@@ -97,17 +143,31 @@ public class AudioLoader
     {
         try
         {
-            File audioFile = new File(filePath);
-            if (!audioFile.exists())
+            Clip clip = clipMap.get(filePath);
+            if (clip != null)
             {
-                System.err.println("在" + filePath + "找不到文件");
-                return;
+                clip.stop();
+                System.out.println("音频文件已关闭：" + filePath);
             }
-            AudioInputStream audioInputStream = AudioSystem.getAudioInputStream(audioFile);
-            audioInputStream.close();
         } catch (Exception e)
         {
             System.err.println("关闭音频文件错误：" + e.getMessage());
         }
+    }
+
+    /**
+     * 释放所有音频文件
+     * @return void
+     */
+    public static void releaseAllAudio()
+    {
+        for (Clip clip : clipMap.values())
+        {
+            clip.stop();
+            clip.close();
+            System.out.println("音频文件已释放：" + clip);
+        }
+        clipMap.clear();
+        System.out.println("所有音频文件已释放！");
     }
 }

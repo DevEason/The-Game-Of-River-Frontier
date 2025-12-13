@@ -168,6 +168,27 @@ public enum State
     }
 
     /**
+     * 判断两个棋盘是否一样
+     * @param pieces1 棋盘1
+     * @param pieces2 棋盘2
+     * @return 是否一样
+     */
+    public static boolean isSame(Piece[][] pieces1, Piece[][] pieces2)
+    {
+        for (int x = 0; x < pieces1.length; x++)
+        {
+            for (int y = 0; y < pieces1[x].length; y++)
+            {
+                if (!pieces1[x][y].equals(pieces2[x][y]))
+                {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
      * 判断是否是和棋
      * @param currentPieces 棋盘棋子情况
      * @param gameRecord 当前棋局记录
@@ -175,24 +196,25 @@ public enum State
      */
     public static boolean isDraw(Piece[][] currentPieces, GameRecord gameRecord)
     {
+        GameRecord previousGameRecord = gameRecord.clone();
         if (bothAgreeToDraw)
         {
             return true;
         }
-        List<Piece[][]> listOfPieces = gameRecord.listOfPieces;
-        List<Part> listOfPart = gameRecord.listOfPart;
+        List<Piece[][]> listOfPieces = previousGameRecord.listOfPieces;
+        List<Part> listOfPart = previousGameRecord.listOfPart;
         if (listOfPart.isEmpty())
         {
             return false;
         }
-        Part currentPart = listOfPart.getLast();
-        List<State> listOfState = gameRecord.listOfState;
+        Part currentPart = Part.getOpposite(listOfPart.getLast());
+        List<State> listOfState = previousGameRecord.listOfState;
         int samePiecesCount = 0;
         for (int i = 0; i < listOfPieces.size() - 1; i++)
         {
             Piece[][] selectedPieces = listOfPieces.get(i);
             Part selectedPart = listOfPart.get(i);
-            if (selectedPieces.equals(currentPieces) && selectedPart.equals(currentPart))
+            if (isSame(selectedPieces, currentPieces) && selectedPart.equals(currentPart))
             {
                 samePiecesCount++;
             }

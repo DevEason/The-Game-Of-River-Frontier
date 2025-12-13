@@ -1,5 +1,8 @@
 package com.chess.UI.window;
 
+import com.chess.Game.Audio.AudioLoader;
+import com.chess.Game.Audio.ChessSound;
+import com.chess.Game.Audio.SoundType;
 import com.chess.Game.Data;
 import com.chess.Game.GameRecord.GameMode;
 import com.chess.UI.component.button.BetterButton;
@@ -20,6 +23,7 @@ public class EntryWindowForVisitor extends AbstractWindow<EntryService>{
         super("中国象棋欢迎你~", new Dimension(1000,800), false, EntryService.class);
         //设定窗口关闭行为: 保存数据并退出程序
         this.setCloseAction(_ -> {
+            AudioLoader.releaseAllAudio();
             //游客模式不需要也不可以savaData
             System.exit(0);
         });
@@ -79,7 +83,6 @@ public class EntryWindowForVisitor extends AbstractWindow<EntryService>{
                 "cell 1 3, grow",button ->
                     button.addActionListener(_ -> closeAction.accept(this))
         );
-
     }
     public void updateButton(){
         entryWindowForVisitor.getComponent("entryWindowForVisitor.button.playWithMyself").repaint();

@@ -188,6 +188,7 @@ public class universalContentPane extends JPanel {
         g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         //画背景
         if(Data.data.accountInfo.skin == Data.AccountInfo.Skin.Classic || bgPhoto == null){
+            Data.AccountInfo.historySoundIndex = 0;
             if(skin == Data.AccountInfo.Skin.Wooden_Background){
                 // 画木板桌面
                 if(forGame) {
@@ -228,6 +229,7 @@ public class universalContentPane extends JPanel {
                 }
             }
         }else if(Data.data.accountInfo.skin == Data.AccountInfo.Skin.Photo){
+            Data.AccountInfo.historySoundIndex = 1;
             if(forGame) drawGameWindow(g2d);
             else g2d.drawImage(getScaledImage(), bgX, bgY, null);
         }

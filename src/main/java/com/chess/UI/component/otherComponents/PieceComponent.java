@@ -1,6 +1,10 @@
 package com.chess.UI.component.otherComponents;
 
 import com.chess.Game.AI.ParallelAlphaBeta;
+import com.chess.Game.Audio.ChessSound;
+import com.chess.Game.Audio.SoundType;
+import com.chess.Game.Audio.ChessSound;
+import com.chess.Game.Audio.SoundType;
 import com.chess.Game.Data;
 import com.chess.Game.GameRecord.GameMode;
 import com.chess.Game.GameRecord.GameRecord;
@@ -76,6 +80,7 @@ public class PieceComponent extends JComponent {
                         isSelected = !isSelected;
                         if (isSelected) {
                             //如果左键选中
+                            ChessSound.playSound(SoundType.PIECE_SELSECT, false);
                             GameService.gameContentPaneListener.stopShowing(); isSelected = true;
                             if(GameService.tipLabel != null) GameService.tipLabel.setText("");
                             selectedX = e.getX();
@@ -92,11 +97,19 @@ public class PieceComponent extends JComponent {
                                 //更新位置参数
                                 pieceCenterX = nearestValidPoint.x;
                                 pieceCenterY = nearestValidPoint.y;
+
                                 Place previousPlace = Place.copyPlace(piece.currentPlace);
                                 piece.currentPlace = universalContentPane.nearestValidPlace;
                                 //吃子
                                 Piece p = Piece.currentPieces[piece.currentPlace.x][piece.currentPlace.y];
-                                if(p != Piece.Null_Piece) p.pieceComponent.goDie(true);
+                                if(p != Piece.Null_Piece)
+                                {
+                                    p.pieceComponent.goDie(true);
+                                    ChessSound.playCaptureSound();
+                                } else
+                                {
+                                    ChessSound.playSound(SoundType.PIECE_MOVE, false);
+                                }
                                 //记录
                                 GameService.currentStep++;
                                 Piece[][] pieces = Piece.copyCurrentPieces();
@@ -109,6 +122,14 @@ public class PieceComponent extends JComponent {
                                     gameRecord.listOfPieces.add(Piece.copyCurrentPieces()); //记录当前Move之后的棋盘
 
                                     State state = State.checkState(Piece.copyCurrentPieces(), piece.part, gameRecord);
+                                    if (State.isOver(state))
+                                    {
+                                        ChessSound.playStateSound(state, piece.part);
+                                        ChessSound.stopSound(SoundType.GAME_START);
+                                    } else if (state == State.Red_Be_Checked || state == State.Black_Be_Checked)
+                                    {
+                                        ChessSound.playStateSound(state, piece.part);
+                                    }
                                     gameRecord.listOfState.add(state); //记录当前Move之后的棋局状态
                                     System.out.println(state + "\n======");
 
@@ -125,6 +146,7 @@ public class PieceComponent extends JComponent {
                                     WebsiteService.getService().setGameComeEnd(State.isOver(state));
                                 }else { //AI
                                     inActivateAllPieces();
+                                    WebsiteService.getService().setGameComeEnd(State.isOver(state));
                                     if(!State.isOver(GameService.gameRecord.listOfState.getLast())){
                                         new Thread(() -> {
                                             int i = 0;
@@ -148,6 +170,7 @@ public class PieceComponent extends JComponent {
                                                 else {
                                                     previousHasEnd[0] = false;
                                                     GameService.updatePieceAndRecord(aiMove[0], () -> GameService.highlightMove(aiMove[0]));
+                                                    ChessSound.playSound(SoundType.PIECE_MOVE, false);
                                                     SwingUtilities.invokeLater(() -> {
                                                         synchronized (aiSearchingLock) {aiSearchingLock.notifyAll();}
                                                         previousHasEnd[0] = true;
@@ -161,6 +184,7 @@ public class PieceComponent extends JComponent {
                                 }
                             } else {
                                 //走子不合法
+                                ChessSound.playSound(SoundType.INVALID, false);
                                 //显示不合法原因
                                 Point nearestPoint = ChessBoard.getNearestGridPoint(new Point(pieceCenterX,pieceCenterY));
                                 Place to = ChessBoard.convertPointToPlace(nearestPoint);

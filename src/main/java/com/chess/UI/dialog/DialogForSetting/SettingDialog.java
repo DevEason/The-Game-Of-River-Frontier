@@ -1,5 +1,6 @@
 package com.chess.UI.dialog.DialogForSetting;
 
+import com.chess.Game.Audio.ChessSound;
 import com.chess.Game.Data;
 import com.chess.Game.GameRecord.GameMode;
 import com.chess.Game.GameRecord.State;
@@ -112,8 +113,14 @@ public class SettingDialog extends AbstractDialog<GameService> {
                 new BetterComboBox<>(new String[]{"经典", "图片"}) {{
                     setSelectedIndex(Data.data.accountInfo.skin == Data.AccountInfo.Skin.Classic ? 0 : 1);
                 }}, "cell 5 2, span 3 1, grow", combo -> combo.addActionListener(_ -> {
-                    if (combo.getSelectedIndex() == 0) Data.data.accountInfo.skin = Data.AccountInfo.Skin.Classic;
-                    else Data.data.accountInfo.skin = Data.AccountInfo.Skin.Photo;
+                    if (combo.getSelectedIndex() == 0) {
+                        Data.data.accountInfo.skin = Data.AccountInfo.Skin.Classic;
+                        Data.AccountInfo.historySoundIndex = 0;
+                    }
+                    else {
+                        Data.data.accountInfo.skin = Data.AccountInfo.Skin.Photo;
+                        Data.AccountInfo.historySoundIndex = 1;
+                    }
                     getContentPane().repaint();
                     parent.repaint();
                 }));
