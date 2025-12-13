@@ -1,5 +1,6 @@
 package com.chess.UI.dialog.DialogForSetting;
 
+import com.chess.Game.Audio.ChessSound;
 import com.chess.Game.Data;
 import com.chess.UI.component.JField.BetterTextField;
 import com.chess.UI.component.otherComponents.BetterComboBox;
@@ -81,8 +82,10 @@ public class SettingDialog extends AbstractDialog<GameService> {
                     int index = combo.getSelectedIndex();
                     if (index == 0) {
                         Data.data.accountInfo.skin = Data.AccountInfo.Skin.Classic;
+                        Data.AccountInfo.historySoundIndex = 0;
                     } else {
                         Data.data.accountInfo.skin = Data.AccountInfo.Skin.Photo;
+                        Data.AccountInfo.historySoundIndex = 1;
                     }
                     getContentPane().repaint();
                     parent.repaint();

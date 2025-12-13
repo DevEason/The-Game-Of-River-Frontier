@@ -154,6 +154,23 @@ public class ChessSound
     }
 
     /**
+     * 播放历史音效
+     * @return void
+     */
+    public static void playHistorySound()
+    {
+        switch (Data.AccountInfo.historySoundIndex)
+        {
+            case 0:
+                playSound(SoundType.HISTORY0, true);
+                break;
+            case 1:
+                playSound(SoundType.HISTORY1, true);
+                break;
+        }
+    }
+
+    /**
      * 停止指定类型的音频
      * @param type 音频类型
      * @return void
@@ -182,5 +199,15 @@ public class ChessSound
         stopSound(SoundType.GAME_WIN);
         stopSound(SoundType.GAME_LOSE);
         stopSound(SoundType.GAME_DRAW);
+    }
+
+    /**
+     * 停止历史音频
+     * @return void
+     */
+    public static void stopHistorySound()
+    {
+        stopSound(SoundType.HISTORY0);
+        stopSound(SoundType.HISTORY1);
     }
 }

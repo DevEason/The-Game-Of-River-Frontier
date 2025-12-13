@@ -29,8 +29,6 @@ public class EntryWindowForVisitor extends AbstractWindow<EntryService>{
         });
         //初始化窗口组件
         initWindowContent();
-        ChessSound.stopSound(SoundType.LOGIN);
-        ChessSound.playSound(SoundType.CENTRAL_HALL,true);
     }
 
     public static EntryWindowForVisitor getEntryWindowForVisitor(){

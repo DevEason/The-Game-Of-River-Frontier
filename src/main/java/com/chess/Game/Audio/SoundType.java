@@ -6,7 +6,8 @@ public enum SoundType
     LOGIN("login.wav", 30),
     CENTRAL_HALL("central_hall.wav", 30),
     GAME_START("start.wav", 20),
-    HISTORY("history.wav", 25),
+    HISTORY0("history0.wav", 20),
+    HISTORY1("history1.wav", 27),
     LAN("lan.wav", 30),
 
     //棋子操作

@@ -27,13 +27,11 @@ public class HistoryWindow extends AbstractWindow<HistoryService> {
         super("历史战绩", new Dimension(1000,800), false, HistoryService.class);
         setCloseAction(_ -> {
             this.dispose();
-            ChessSound.stopSound(SoundType.HISTORY);
+            ChessSound.stopHistorySound();
             getEntryWindow().openWindow();
             ChessSound.playSound(SoundType.CENTRAL_HALL, true);
         });
         initWindowContent();
-        ChessSound.stopSound(SoundType.CENTRAL_HALL);
-        ChessSound.playSound(SoundType.HISTORY, true);
     }
 
     @Override
@@ -114,6 +112,8 @@ public class HistoryWindow extends AbstractWindow<HistoryService> {
                 new BetterTextField(true),"cell 2 0, grow",
                 field -> field.addKeyListener(service.refreshListAdapter()));
         initRecordList();
+        ChessSound.stopSound(SoundType.CENTRAL_HALL);
+        ChessSound.playHistorySound();
     }
 
     public void initRecordList(){

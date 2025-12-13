@@ -88,9 +88,6 @@ public class GameWindow extends AbstractWindow<GameService> {
                         if ((AbstractWindow<?>)parentDialog.getParent() == EntryWindow.getEntryWindow() || (AbstractWindow<?>)parentDialog.getParent() == EntryWindowForVisitor.getEntryWindowForVisitor())
                         {
                             ChessSound.playSound(SoundType.CENTRAL_HALL, true);
-                        } else
-                        {
-                            ChessSound.playSound(SoundType.HISTORY, true);
                         }
                         parentDialog.openDialog();
                     }
@@ -101,9 +98,6 @@ public class GameWindow extends AbstractWindow<GameService> {
                     if (parentWindow == EntryWindow.getEntryWindow() || parentWindow == EntryWindowForVisitor.getEntryWindowForVisitor())
                     {
                         ChessSound.playSound(SoundType.CENTRAL_HALL, true);
-                    } else
-                    {
-                        ChessSound.playSound(SoundType.HISTORY, true);
                     }
                 }
             }
@@ -150,7 +144,7 @@ public class GameWindow extends AbstractWindow<GameService> {
                     true,false, universalContentPane.BgPhoto.HongRi));
             if(gameRecord != null){
                 //gameRecord非空代表继续游戏，此时需要恢复上次的棋局
-                ChessSound.stopSound(SoundType.HISTORY);
+                ChessSound.stopHistorySound();
                 ChessSound.playSound(SoundType.GAME_START, true);
                 setTitle("继续游戏：" + gameRecord.gameName);
                 //关键！PieceComponent就是靠下面这个索引来读取和存储gameRecord的

@@ -67,6 +67,8 @@ public class LoginWindow extends AbstractWindow<AccountService> {
                                 GameService.isVisitor = true;
                                 this.hideWindow();
                                 getEntryWindowForVisitor().openWindow();
+                                ChessSound.stopSound(SoundType.LOGIN);
+                                ChessSound.playSound(SoundType.CENTRAL_HALL,true);
                                 System.out.println("点击游客模式按钮，修改GameService.isVisitor为" + GameService.isVisitor);
                             })
             );

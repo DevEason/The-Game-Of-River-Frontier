@@ -57,6 +57,7 @@ public class Data implements Serializable {
         public int defaultAIDepth = 4;
         public int defaultVolume = 30;
         public int buttonAlpha = 255;
+        public static int historySoundIndex;
 
         /**
          * 游戏皮肤
