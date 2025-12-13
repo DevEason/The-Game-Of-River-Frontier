@@ -86,4 +86,11 @@ public class EntryWindowForVisitor extends AbstractWindow<EntryService>{
                     button.addActionListener(_ -> closeAction.accept(this))
         );
     }
+    public void updateButton(){
+        entryWindowForVisitor.getComponent("entryWindowForVisitor.button.playWithMyself").repaint();
+        entryWindowForVisitor.getComponent("entryWindowForVisitor.button.playWithAI").repaint();
+        entryWindowForVisitor.getComponent("entryWindowForVisitor.button.account").repaint();
+        entryWindowForVisitor.getComponent("entryWindowForVisitor.button.setting").repaint();
+        entryWindowForVisitor.getComponent("entryWindowForVisitor.button.quit").repaint();
+    }
 }

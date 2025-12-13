@@ -9,6 +9,7 @@ import com.chess.Game.GameRecord.State;
 import com.chess.Game.Model.Part;
 import com.chess.Game.Model.Piece;
 import com.chess.UI.component.button.BetterButton;
+import com.chess.UI.component.otherComponents.BetterSlider;
 import com.chess.UI.component.otherComponents.universalContentPane;
 import com.chess.UI.component.panel.DisplayPanel;
 import com.chess.UI.dialog.AbstractDialog;
@@ -18,6 +19,8 @@ import com.chess.UI.service.WebsiteService;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 public class GameWindow extends AbstractWindow<GameService> {
     private final GameMode gameMode;
@@ -25,6 +28,7 @@ public class GameWindow extends AbstractWindow<GameService> {
     AbstractWindow<?> parentWindow = null;
     AbstractDialog<?> parentDialog = null;
     Part myPart;
+    JLabel partTip;
 
     public GameWindow(GameMode gameMode, Object parent, GameRecord gameRecord, Part myPart) {
         super(gameMode.toString(), new Dimension(1300,837), false, GameService.class);
@@ -209,6 +213,26 @@ public class GameWindow extends AbstractWindow<GameService> {
                             else label.setText("<html>我方：<font color='red'>红方</font>");
                             label.setText(label.getText() +
                                     "<br>AI搜索深度：<font color='purple'>" + GameService.aiDepth + "</font></html>");
+                            partTip = label;
+                        });
+                addComponent(this, "gameWindow.JLabel.AIDepth", new JLabel("AI深度", SwingConstants.CENTER),
+                        new Point(1060, 500), new Dimension(250, 100), label -> {
+                            label.setFont(new Font("黑体", Font.BOLD, 28));
+                            label.setForeground(Color.BLACK);
+                        });
+                addComponent(this, "gameWindow.BetterSlider.AIDepth",
+                        new BetterSlider(1, 8, Data.data.accountInfo.defaultAIDepth),
+                        new Point(1160, 580), new Dimension(50, 150), betterSlider -> {
+                            betterSlider.addMouseListener(new MouseAdapter() {
+                                @Override
+                                public void mouseReleased(MouseEvent e) {
+                                    GameService.aiDepth = betterSlider.getValue();
+                                    if(myPart == Part.Black) partTip.setText("<html>我方：<font color='black'>黑方</font>");
+                                    else partTip.setText("<html>我方：<font color='red'>红方</font>");
+                                    partTip.setText(partTip.getText() +
+                                            "<br>AI搜索深度：<font color='purple'>" + GameService.aiDepth + "</font></html>");
+                                }
+                            });
                         });
             }
             if(gameMode == GameMode.playWithMyself){

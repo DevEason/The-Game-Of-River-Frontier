@@ -5,7 +5,7 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
-public class BetterSlider extends JComponent {
+public class BetterSlider extends JSlider {
 
     private final int min;
     private final int max;

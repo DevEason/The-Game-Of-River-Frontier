@@ -3,6 +3,7 @@ package com.chess.Game;
 import com.chess.Game.GameRecord.GameMode;
 import com.chess.Game.GameRecord.GameRecord;
 
+import java.awt.*;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -55,6 +56,7 @@ public class Data implements Serializable {
         public LAN lan = new LAN();
         public int defaultAIDepth = 4;
         public int defaultVolume = 30;
+        public int buttonAlpha = 255;
 
         /**
          * 游戏皮肤

@@ -44,7 +44,7 @@ public class EntryWindow extends AbstractWindow<EntryService>{
     protected void initWindowContent() {
         //首先设置窗口的根容器（一个窗口有且仅有一个根容器）
         setContentPane(new universalContentPane(Data.AccountInfo.Skin.Grid_Background,
-            "中国象棋","楷体",100,150,1000,800,40,1, universalContentPane.BgPhoto.TaiJi));//自己写的，比较美观
+            "中国象棋","楷体",100,150,1000,800,40,1, universalContentPane.BgPhoto.MeiHua));
         //设置布局
         setLayout(new MigLayout("insets 0",
                 "20%[28%]4%[28%]20%",
@@ -104,5 +104,15 @@ public class EntryWindow extends AbstractWindow<EntryService>{
                     closeAction.accept(this))
         );
 
+    }
+
+    public void updateButton(){
+        entryWindow.getComponent("entryWindow.button.playWithMyself").repaint();
+        entryWindow.getComponent("entryWindow.button.playWithAI").repaint();
+        entryWindow.getComponent("entryWindow.button.playOnWebsite").repaint();
+        entryWindow.getComponent("entryWindow.button.account").repaint();
+        entryWindow.getComponent("entryWindow.button.history").repaint();
+        entryWindow.getComponent("entryWindow.button.setting").repaint();
+        entryWindow.getComponent("entryWindow.button.quit").repaint();
     }
 }

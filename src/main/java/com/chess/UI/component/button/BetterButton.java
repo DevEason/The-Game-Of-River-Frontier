@@ -1,5 +1,6 @@
 package com.chess.UI.component.button;
 
+import com.chess.Game.Data;
 import com.chess.UI.service.GameService;
 
 import javax.swing.*;
@@ -128,13 +129,15 @@ public class BetterButton extends JButton {
         if (text != null) {
             if(mouseHover){    //鼠标悬浮时，外边框高亮
                 g2d.setColor(new Color(255, 244, 244));
-                g2d.fillRoundRect(0,0,getWidth(),getHeight(),10,10);
-                g2d.setColor(new Color(244, 208, 170));
+                g2d.setStroke(new BasicStroke(2f));
+                g2d.drawRoundRect(1,1,getWidth()-2,getHeight()-2,10,10);
+                g2d.setColor(new Color(244, 208, 170, Data.data.accountInfo.buttonAlpha));
                 g2d.fillRoundRect(2,2,getWidth()-4,getHeight()-4,10,10);
             }else {     //鼠标离开时，外边框恢复
                 g2d.setColor(new Color(130, 90, 38));
-                g2d.fillRoundRect(0,0,getWidth(),getHeight(),10,10);
-                g2d.setColor(new Color(249, 186, 114));
+                g2d.setStroke(new BasicStroke(2f));
+                g2d.drawRoundRect(1,1,getWidth()-2,getHeight()-2,10,10);
+                g2d.setColor(new Color(249, 186, 114, Data.data.accountInfo.buttonAlpha));
                 g2d.fillRoundRect(2,2,getWidth()-4,getHeight()-4,10,10);
             }
             //取字
