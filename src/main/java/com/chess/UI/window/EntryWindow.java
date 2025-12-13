@@ -1,5 +1,6 @@
 package com.chess.UI.window;
 
+import com.chess.Game.Audio.AudioLoader;
 import com.chess.Game.Audio.ChessSound;
 import com.chess.Game.Audio.SoundType;
 import com.chess.Game.Data;
@@ -26,6 +27,7 @@ public class EntryWindow extends AbstractWindow<EntryService>{
         //设定窗口关闭行为: 保存数据并退出程序
         this.setCloseAction(_ -> {
             DataManager.saveData();
+            AudioLoader.releaseAllAudio();
             System.exit(0);
         });
         //初始化窗口组件
@@ -98,7 +100,8 @@ public class EntryWindow extends AbstractWindow<EntryService>{
         addComponent(this,"entryWindow.button.quit",
                 new BetterButton("退出","/image/leave.png", 120),
                 "cell 1 4, grow",button ->
-            button.addActionListener(_ -> closeAction.accept(this))
+            button.addActionListener(_ ->
+                    closeAction.accept(this))
         );
 
     }

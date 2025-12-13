@@ -40,7 +40,6 @@ public class GameWindow extends AbstractWindow<GameService> {
         {
             ChessSound.stopSound(SoundType.CENTRAL_HALL);
         }
-        ChessSound.playSound(SoundType.GAME_START, true);
         setCloseAction(_ -> {
             GameService.gameContentPaneListener.stopShowing();
             if(gameMode == GameMode.playOnWebsite) {
@@ -64,7 +63,7 @@ public class GameWindow extends AbstractWindow<GameService> {
             }else{
                 this.hideWindow();
                 ChessSound.stopSound(SoundType.GAME_START);
-                ChessSound.playSound(SoundType.CENTRAL_HALL, true);
+                ChessSound.stopStateSound();
                 service.initPieces(piece -> piece.pieceComponent.refreshPiece());
                 if(gameMode == GameMode.seeHistory){
                     //查看历史记录：要保存当前播放到哪一步
@@ -77,13 +76,32 @@ public class GameWindow extends AbstractWindow<GameService> {
                     System.out.println(Data.data.listOfGameRecord.get(GameService.currentGameIndex));
                 }
                 if(gameMode == GameMode.playWithAI){
+                    ChessSound.stopSound(SoundType.GAME_START);
                     if(gameRecord != null){
                         HistoryWindow.getHistoryWindow().openWindow();
                     }else{
                         ((AbstractWindow<?>)parentDialog.getParent()).openWindow();
+                        if ((AbstractWindow<?>)parentDialog.getParent() == EntryWindow.getEntryWindow() || (AbstractWindow<?>)parentDialog.getParent() == EntryWindowForVisitor.getEntryWindowForVisitor())
+                        {
+                            ChessSound.playSound(SoundType.CENTRAL_HALL, true);
+                        } else
+                        {
+                            ChessSound.playSound(SoundType.HISTORY, true);
+                        }
                         parentDialog.openDialog();
                     }
-                }else parentWindow.openWindow();
+                }else
+                {
+                    ChessSound.stopSound(SoundType.GAME_START);
+                    parentWindow.openWindow();
+                    if (parentWindow == EntryWindow.getEntryWindow() || parentWindow == EntryWindowForVisitor.getEntryWindowForVisitor())
+                    {
+                        ChessSound.playSound(SoundType.CENTRAL_HALL, true);
+                    } else
+                    {
+                        ChessSound.playSound(SoundType.HISTORY, true);
+                    }
+                }
             }
         });
         initWindowContent();
@@ -92,7 +110,9 @@ public class GameWindow extends AbstractWindow<GameService> {
     private void ExitWebsiteGame(){
         WebsiteService.getService().existGame();
         this.hideWindow();
+        ChessSound.playSound(SoundType.CENTRAL_HALL, true);
         ChessSound.stopSound(SoundType.GAME_START);
+        ChessSound.stopStateSound();
         service.initPieces(piece -> piece.pieceComponent.refreshPiece());
         if(WebsiteService.getService().isGameComeEnd()) System.out.println(Data.data.listOfGameRecord.get(GameService.currentGameIndex));
         else Data.data.listOfGameRecord.removeLast();
@@ -126,6 +146,8 @@ public class GameWindow extends AbstractWindow<GameService> {
                     true,false, universalContentPane.BgPhoto.HongRi));
             if(gameRecord != null){
                 //gameRecord非空代表继续游戏，此时需要恢复上次的棋局
+                ChessSound.stopSound(SoundType.HISTORY);
+                ChessSound.playSound(SoundType.GAME_START, true);
                 setTitle("继续游戏：" + gameRecord.gameName);
                 //关键！PieceComponent就是靠下面这个索引来读取和存储gameRecord的
                 GameService.gameRecord = gameRecord;
@@ -138,6 +160,7 @@ public class GameWindow extends AbstractWindow<GameService> {
                 service.reinstatePieces(gameRecord);
             }else{
                 //开始新游戏
+                ChessSound.playSound(SoundType.GAME_START, true);
                 GameService.currentStep = 0;
                 GameService.myPart = myPart;
                 //初始化棋子位置

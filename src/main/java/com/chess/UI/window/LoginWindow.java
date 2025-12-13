@@ -1,5 +1,6 @@
 package com.chess.UI.window;
 
+import com.chess.Game.Audio.AudioLoader;
 import com.chess.Game.Audio.ChessSound;
 import com.chess.Game.Audio.SoundType;
 import com.chess.Game.Data;
@@ -27,10 +28,12 @@ public class LoginWindow extends AbstractWindow<AccountService> {
                 this.hideWindow();
                 getEntryWindowForVisitor().openWindow();
             }else{
+                AudioLoader.releaseAllAudio();
                 System.exit(0);
             }
         });
         initWindowContent();
+        AudioLoader.preloadAudio();
         ChessSound.playSound(SoundType.LOGIN,true);
     }
 

@@ -1,5 +1,7 @@
 package com.chess.UI.dialog.DialogForWebsite;
 
+import com.chess.Game.Audio.ChessSound;
+import com.chess.Game.Audio.SoundType;
 import com.chess.Game.Data;
 import com.chess.UI.component.button.BetterButton;
 import com.chess.UI.component.otherComponents.universalContentPane;
@@ -15,6 +17,8 @@ public class WebsiteDialog extends AbstractDialog<WebsiteService> {
     public WebsiteDialog() {
         super(EntryWindow.getEntryWindow(), "网络连接", new Dimension(600, 500), WebsiteService.class);
         initWebsiteDialog();
+        ChessSound.stopSound(SoundType.CENTRAL_HALL);
+        ChessSound.playSound(SoundType.LAN, true);
     }
 
     private void initWebsiteDialog(){
@@ -37,5 +41,11 @@ public class WebsiteDialog extends AbstractDialog<WebsiteService> {
                         new JoinRoomDialog(this).openDialog();
                     });
                 });
+        setCloseAction(
+                dialog -> {
+                    ChessSound.stopSound(SoundType.LAN);
+                    ChessSound.playSound(SoundType.CENTRAL_HALL, true);
+                }
+        );
     }
 }

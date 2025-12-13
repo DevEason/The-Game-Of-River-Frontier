@@ -1,6 +1,8 @@
 package com.chess.UI.service;
 
 import com.chess.Game.AI.ParallelAlphaBeta;
+import com.chess.Game.Audio.ChessSound;
+import com.chess.Game.Audio.SoundType;
 import com.chess.Game.Data;
 import com.chess.Game.GameRecord.*;
 import com.chess.Game.Model.ChessBoard;
@@ -330,6 +332,7 @@ public class GameService extends AbstractService{
             Place target = previousMove.from;
             piece.currentPlace = target;
 
+            ChessSound.playSound(SoundType.REGRET, false);
             piece.pieceComponent.movePieceWithAnimationForRegret(
                     piece.pieceComponent.getLocation(),
                     PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(target)),

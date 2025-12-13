@@ -12,17 +12,15 @@ import java.util.concurrent.Executors;
 public class ChessSound
 {
     //单例实例：全局应该只有一个音频播放实例
-    public static int volume = Data.data.accountInfo.defaultVolume;
-    private static final ChessSound instance = new ChessSound(volume);//要改为调节的音量
+    private static final ChessSound instance = new ChessSound();//要改为调节的音量
     private static final String soundDirectory = "src/main/resources/Sound/";
     private static boolean enabled = true;
 
     private static ExecutorService soundExecutor;
 
-    private ChessSound(int volume)
+    private ChessSound()
     {
-        ChessSound.volume = volume;
-        //创建2个线程
+        //创建线程
         soundExecutor = Executors.newFixedThreadPool(1);
         //检查音效目录是否存在
         File soundDir = new File(soundDirectory);
@@ -31,16 +29,6 @@ public class ChessSound
             System.err.println("找不到" + soundDir + "目录");
             enabled = false;
         }
-    }
-
-    /**
-     * 调节音量
-     * @param volume 音量
-     * @return void
-     */
-    public static void setVolume(int volume)
-    {
-        ChessSound.volume = volume;
     }
 
     /**
@@ -59,7 +47,7 @@ public class ChessSound
                 (() ->
                 {
                     String filePath = soundDirectory + type.getFilename();
-                    AudioLoader.loadAndPlay(filePath, loop, volume);
+                    AudioLoader.loadAndPlay(filePath, loop);
                 });
     }
 
@@ -67,7 +55,7 @@ public class ChessSound
      * 播放吃子音效
      * @return void
      */
-    public void playCaptureSound()
+    public static void playCaptureSound()
     {
         Random rand = new Random();
         int index = rand.nextInt(19) + 1;
@@ -121,7 +109,7 @@ public class ChessSound
      * @param part 本方
      * @return void
      */
-    public void playStateSound(State state, Part part)
+    public static void playStateSound(State state, Part part)
     {
         switch (state)
         {
@@ -182,5 +170,17 @@ public class ChessSound
                     String filePath = soundDirectory + type.getFilename();
                     AudioLoader.closeAudio(filePath);
                 });
+    }
+
+    /**
+     * 停止状态音频
+     * @return void
+     */
+    public static void stopStateSound()
+    {
+        stopSound(SoundType.CHECK);
+        stopSound(SoundType.GAME_WIN);
+        stopSound(SoundType.GAME_LOSE);
+        stopSound(SoundType.GAME_DRAW);
     }
 }
