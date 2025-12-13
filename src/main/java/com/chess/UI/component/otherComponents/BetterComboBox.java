@@ -12,9 +12,9 @@ public class BetterComboBox<E> extends JComboBox<E> {
     }
 
     private void initUI() {
-        setFont(new Font("黑体", Font.PLAIN, 16));
+        setFont(new Font("黑体", Font.PLAIN, 18));
         setForeground(Color.BLACK);
-        setBackground(new Color(245, 245, 245));
+        setBackground(new Color(228, 236, 251));
         setFocusable(false);
         setBorder(BorderFactory.createLineBorder(new Color(180, 180, 180), 1, true));
 
@@ -24,7 +24,7 @@ public class BetterComboBox<E> extends JComboBox<E> {
                                                           int index, boolean isSelected, boolean cellHasFocus) {
                 JLabel label = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
                 label.setHorizontalAlignment(CENTER);
-                label.setFont(new Font("黑体", Font.PLAIN, 16));
+                label.setFont(new Font("黑体", Font.PLAIN, 18));
                 if (isSelected) {
                     label.setBackground(new Color(184, 210, 255));
                     label.setForeground(Color.BLACK);
@@ -41,7 +41,7 @@ public class BetterComboBox<E> extends JComboBox<E> {
             protected JButton createArrowButton() {
                 JButton button = new JButton("▼");
                 button.setBorder(BorderFactory.createEmptyBorder());
-                button.setBackground(new Color(230, 230, 230));
+                button.setBackground(new Color(205, 221, 249, 198));
                 button.setFocusable(false);
                 return button;
             }

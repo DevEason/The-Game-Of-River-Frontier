@@ -27,8 +27,10 @@ public class GameService extends AbstractService{
     public static GameRecord gameRecord;
     public static GameWindow gameWindow;
     public static JLabel tipLabel;
+    public static JLabel aiThinkingLabel;
     public static int aiDepth = 3;
     public static boolean isVisitor;
+    boolean aiThinking = false;
 
     //棋子初始化方法
     public void initPieces(Consumer<Piece> consumer){
@@ -369,8 +371,28 @@ public class GameService extends AbstractService{
             if(piece != Piece.Null_Piece) piece.pieceComponent.setActive(false);
         }
         new Thread(() -> {
+            new Thread(() -> {
+                aiThinking = true;
+                while (true){
+                    if(!aiThinking) break;
+                    aiThinkingLabel.setText("AI思考中");
+                    synchronized (this) {try{this.wait(300);}catch(InterruptedException _){}}
+                    if(!aiThinking) break;
+                    aiThinkingLabel.setText("AI思考中.");
+                    synchronized (this) {try{this.wait(300);}catch(InterruptedException _){}}
+                    if(!aiThinking) break;
+                    aiThinkingLabel.setText("AI思考中..");
+                    synchronized (this) {try{this.wait(300);}catch(InterruptedException _){}}
+                    if(!aiThinking) break;
+                    aiThinkingLabel.setText("AI思考中...");
+                    synchronized (this) {try{this.wait(400);}catch(InterruptedException _){}}
+                }
+                aiThinkingLabel.setText("");
+            }).start();
             highlightAISuggestion(ParallelAlphaBeta.search(Piece.copyCurrentPieces(), gameRecord.listOfPart.getLast(),
                     6, gameRecord));
+            aiThinking = false;
+            synchronized (this) {this.notifyAll();}
             for(PieceInnerListener listener : GameService.listeners){
                 listener.changeActivityByPart(Part.getOpposite(gameRecord.listOfPart.getLast()));
             }

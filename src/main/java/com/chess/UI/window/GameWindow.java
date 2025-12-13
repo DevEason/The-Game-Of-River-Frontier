@@ -38,6 +38,7 @@ public class GameWindow extends AbstractWindow<GameService> {
         setCloseAction(_ -> {
             GameService.gameContentPaneListener.stopShowing();
             if(gameMode == GameMode.playOnWebsite) {
+                //联机游戏
                 if (!State.isOver(GameService.gameRecord.listOfState.getLast()) && WebsiteService.getService().isEnemyInGame()) {
                     UIManager.put("OptionPane.messageFont", new Font("微软雅黑", Font.PLAIN, 18));
                     UIManager.put("OptionPane.buttonFont", new Font("黑体", Font.BOLD, 16));
@@ -56,6 +57,7 @@ public class GameWindow extends AbstractWindow<GameService> {
                     ExitWebsiteGame();
                 }
             }else{
+                //自娱自乐 和 AI陪练
                 this.hideWindow();
                 service.initPieces(piece -> piece.pieceComponent.refreshPiece());
                 if(gameMode == GameMode.seeHistory){
@@ -66,7 +68,9 @@ public class GameWindow extends AbstractWindow<GameService> {
                 } else{
                     //从中途开始下棋，需要更新HistoryWindow中显示的棋局情况
                     if(gameRecord != null) parentWindow.initWindowContent();
-                    System.out.println(Data.data.listOfGameRecord.get(GameService.currentGameIndex));
+                    if(!Data.data.accountInfo.saveUnstartedGame && gameRecord == null
+                            && Data.data.listOfGameRecord.getLast().listOfMove.isEmpty()) Data.data.listOfGameRecord.removeLast();
+                    else System.out.println(Data.data.listOfGameRecord.get(GameService.currentGameIndex));
                 }
                 if(gameMode == GameMode.playWithAI){
                     if(gameRecord != null){
@@ -176,28 +180,28 @@ public class GameWindow extends AbstractWindow<GameService> {
                             label.setForeground(Color.BLACK);
                             if(myPart == Part.Black) label.setText("<html>我方：<font color='black'>黑方</font>");
                             else label.setText("<html>我方：<font color='red'>红方</font>");
-                            label.setText(label.getText() +
-                                    "<br>AI搜索深度：<font color='purple'>" + GameService.aiDepth + "</font></html>");
                             partTip = label;
                         });
                 addComponent(this, "gameWindow.JLabel.AIDepth", new JLabel("AI深度", SwingConstants.CENTER),
                         new Point(1060, 500), new Dimension(250, 100), label -> {
-                            label.setFont(new Font("黑体", Font.BOLD, 28));
+                            label.setFont(new Font("黑体", Font.BOLD, 25));
                             label.setForeground(Color.BLACK);
                         });
                 addComponent(this, "gameWindow.BetterSlider.AIDepth",
-                        new BetterSlider(1, 8, Data.data.accountInfo.defaultAIDepth),
-                        new Point(1160, 580), new Dimension(50, 150), betterSlider -> {
-                            betterSlider.addMouseListener(new MouseAdapter() {
-                                @Override
-                                public void mouseReleased(MouseEvent e) {
-                                    GameService.aiDepth = betterSlider.getValue();
-                                    if(myPart == Part.Black) partTip.setText("<html>我方：<font color='black'>黑方</font>");
-                                    else partTip.setText("<html>我方：<font color='red'>红方</font>");
-                                    partTip.setText(partTip.getText() +
-                                            "<br>AI搜索深度：<font color='purple'>" + GameService.aiDepth + "</font></html>");
-                                }
-                            });
+                        new BetterSlider(1, 8, GameService.aiDepth),
+                        new Point(1160, 580), new Dimension(50, 150), betterSlider ->
+                                betterSlider.addMouseListener(new MouseAdapter() {
+                            @Override
+                            public void mouseReleased(MouseEvent e) {
+                                GameService.aiDepth = betterSlider.getValue();
+                            }
+                        }));
+                addComponent(this, "gameWindow.JLabel.AIThinking",
+                        new JLabel("", SwingConstants.LEFT), new Point(1130, 440), new Dimension(250, 100),
+                        label -> {
+                            GameService.aiThinkingLabel = label;
+                            label.setFont(new Font("黑体", Font.BOLD, 24));
+                            label.setForeground(Color.BLACK);
                         });
             }
             if(gameMode == GameMode.playWithMyself){
@@ -205,6 +209,13 @@ public class GameWindow extends AbstractWindow<GameService> {
                         new BetterButton("AI提示", 20, 50, "/image/robot.png", 20),
                         new Point(1130, 680), new Dimension(130, 40), betterButton ->
                                 betterButton.addActionListener(_ -> service.AISuggestion()));
+                addComponent(this, "gameWindow.JLabel.AIThinking",
+                        new JLabel("", SwingConstants.LEFT), new Point(1130, 600), new Dimension(250, 100),
+                        label -> {
+                            GameService.aiThinkingLabel = label;
+                            label.setFont(new Font("黑体", Font.BOLD, 24));
+                            label.setForeground(Color.BLACK);
+                        });
             }
             addComponent(this, "gameWindow.JLabel.tips", new JLabel("", SwingConstants.CENTER),
                     new Point(1060, 100), new Dimension(220,40), label -> {

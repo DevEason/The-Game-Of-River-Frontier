@@ -3,7 +3,6 @@ package com.chess.Game;
 import com.chess.Game.GameRecord.GameMode;
 import com.chess.Game.GameRecord.GameRecord;
 
-import java.awt.*;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -52,11 +51,13 @@ public class Data implements Serializable {
         private static final long serialVersionUID = 1L;
 
         public User user = new User();
-        public Skin skin = Skin.Classic; //枚举类已经包含对象，不用也无法创建对象
+        public Skin skin = Skin.Photo; //枚举类已经包含对象，不用也无法创建对象
         public LAN lan = new LAN();
         public int defaultAIDepth = 4;
         public int defaultVolume = 30;
-        public int buttonAlpha = 255;
+        public int buttonAlpha = 130;
+        public int sliderAlpha = 200;
+        public boolean saveUnstartedGame = true;
 
         /**
          * 游戏皮肤

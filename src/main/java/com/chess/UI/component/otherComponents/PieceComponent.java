@@ -39,6 +39,7 @@ public class PieceComponent extends JComponent {
     //线程
     private Thread thread;
     private volatile boolean running;
+    private boolean aiThinking = false;
     //被吃的棋子队列
     public static int deathRedIndex = 0;
     public static int deathBlackIndex = 0;
@@ -120,8 +121,28 @@ public class PieceComponent extends JComponent {
                                     WebsiteService.getService().setGameComeEnd(State.isOver(state));
                                     if(!State.isOver(GameService.gameRecord.listOfState.getLast())){
                                         new Thread(() -> {
+                                            new Thread(() -> {
+                                                aiThinking = true;
+                                                while (true){
+                                                    if(!aiThinking) break;
+                                                    GameService.aiThinkingLabel.setText("AI思考中");
+                                                    synchronized (this) {try{this.wait(300);}catch(InterruptedException _){}}
+                                                    if(!aiThinking) break;
+                                                    GameService.aiThinkingLabel.setText("AI思考中.");
+                                                    synchronized (this) {try{this.wait(300);}catch(InterruptedException _){}}
+                                                    if(!aiThinking) break;
+                                                    GameService.aiThinkingLabel.setText("AI思考中..");
+                                                    synchronized (this) {try{this.wait(300);}catch(InterruptedException _){}}
+                                                    if(!aiThinking) break;
+                                                    GameService.aiThinkingLabel.setText("AI思考中...");
+                                                    synchronized (this) {try{this.wait(400);}catch(InterruptedException _){}}
+                                                }
+                                                GameService.aiThinkingLabel.setText("");
+                                            }).start();
                                             Move aiMove = ParallelAlphaBeta.search(Piece.copyCurrentPieces(), Part.getOpposite(GameService.gameRecord.myPart),
                                                     GameService.aiDepth, GameService.gameRecord);
+                                            aiThinking = false;
+                                            synchronized (this) {this.notifyAll();}
                                             System.out.println("currentPieces: " + GameRecord.PiecesToString(Piece.copyCurrentPieces()));
                                             System.out.println("AIPart: " + Part.getOpposite(GameService.gameRecord.myPart));
                                             System.out.println("aiMove" + aiMove);

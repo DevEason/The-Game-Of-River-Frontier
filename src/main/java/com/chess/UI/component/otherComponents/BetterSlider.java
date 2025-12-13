@@ -1,5 +1,7 @@
 package com.chess.UI.component.otherComponents;
 
+import com.chess.Game.Data;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
@@ -68,11 +70,14 @@ public class BetterSlider extends JSlider {
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
         //背景
-        g2.setColor(new Color(217, 226, 251));
+        g2.setColor(new Color(217, 226, 251, Data.data.accountInfo.sliderAlpha));
         g2.fillRoundRect(2, 2, getWidth() - 4, getHeight() - 4, 20, 20);
+        g2.setColor(new Color(122, 130, 255, 255));
+        g2.setStroke(new BasicStroke(2f));
+        g2.drawRoundRect(1, 1, getWidth() - 2, getHeight() - 2, 20, 20);
 
         //滑动条
-        g2.setColor(new Color(115, 152, 246));
+        g2.setColor(new Color(115, 152, 246, Data.data.accountInfo.sliderAlpha));
         g2.fillRoundRect(2, getHeight() - viewHeight - 2, getWidth() - 4, viewHeight, 20, 20);
 
         //数值

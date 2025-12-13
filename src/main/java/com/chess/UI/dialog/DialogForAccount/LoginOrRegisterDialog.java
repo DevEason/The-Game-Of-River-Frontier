@@ -56,7 +56,7 @@ public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
 
     protected void initDialogContent() {
         setContentPane(new universalContentPane(Data.AccountInfo.Skin.Grid_Background,
-            null,"黑体",-1,-1,500,dialogHeight,40,1, universalContentPane.BgPhoto.TaiJi));
+            null,"黑体",-1,-1,500,dialogHeight,40,1));
         if (title.equals("登录")) initLoginContent();
         if (title.equals("注册")) initRegisterContent();
     }

@@ -132,13 +132,13 @@ public class HistoryWindow extends AbstractWindow<HistoryService> {
                         JMenuItem deleteRecord = new JMenuItem("删除该记录");
                             deleteRecord.setFont(new Font("仿宋",Font.BOLD,18));
                             deleteRecord.addActionListener(_ -> service.deleteRecord(gameRecord));
-                            deleteRecord.setBackground(new Color(255, 211, 135, 255));
+                            deleteRecord.setBackground(new Color(196, 207, 255, 255));
                         JMenuItem changeGameName = new JMenuItem("重命名");
                             changeGameName.setFont(new Font("仿宋",Font.BOLD,18));
                             changeGameName.addActionListener(_ ->
                                     new GameNameChangeDialog(this,gameRecord).openDialog());
-                            changeGameName.setBackground(new Color(255, 211, 135, 255));
-                        menu.setBackground(new Color(244, 159, 105, 255));
+                            changeGameName.setBackground(new Color(196, 207, 255, 255));
+                        menu.setBackground(new Color(73, 113, 232, 255));
                         menu.add(changeGameName);
                         menu.add(deleteRecord);
                     });

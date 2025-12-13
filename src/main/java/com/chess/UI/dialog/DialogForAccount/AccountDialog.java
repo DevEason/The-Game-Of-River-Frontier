@@ -32,40 +32,34 @@ public class AccountDialog extends AbstractDialog<AccountService> {
     protected void initDialogContent() {
         getContentPane().removeAll();
         setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
-            "账户","黑体",40,75,500,700,40,1, universalContentPane.BgPhoto.TaiJi));
+            "账户","黑体",40,75,500,700,40,1,
+                universalContentPane.BgPhoto.TaiJi, -8, -10));
         setLayout(new MigLayout("insets 0","20%[60%]20%","20%[10%]5%[10%]5%[10%]5%[10%]5%[10%]10%"));
         addComponent(this,"entryWindow.accountDialog.JLabel.userName",
             new JLabel("用户名："+Data.data.accountInfo.user.userName,SwingConstants.CENTER),
             "cell 0 0, grow",label -> label.setFont(new Font("黑体",Font.BOLD,30)));
         addComponent(this,"entryWindow.accountDialog.button.changeName",
-            new BetterButton("更改用户名"),"cell 0 1, grow",button ->{
-                button.addActionListener(_ -> {
-                    new UserNameChangeDialog(this).openDialog();
-            });
-        });
+            new BetterButton("更改用户名"),"cell 0 1, grow",button ->
+                        button.addActionListener(_ ->
+                                new UserNameChangeDialog(this).openDialog()));
         addComponent(this,"entryWindow.accountDialog.button.changePassword",
-            new BetterButton("修改密码"),"cell 0 2, grow",button ->{
-                button.addActionListener(_ -> {
-                    new PasswordChangeDialog(this).openDialog();
-            });
-        });
+            new BetterButton("修改密码"),"cell 0 2, grow",button ->
+                        button.addActionListener(_ ->
+                                new PasswordChangeDialog(this).openDialog()));
         addComponent(this,"entryWindow.accountDialog.button.changePassword",
-        new BetterButton("退出登录"),"cell 0 3, grow",button ->{
-            button.addActionListener(_ -> {
-                closeDialog();
-                parent.hideWindow();
-                LoginWindow.getLoginWindow().openWindow();
-                synchronized (DataManager.class){
-                    DataManager.saveData();
-                    Data.data = new Data();
-                }
-            });
-        });
+        new BetterButton("退出登录"),"cell 0 3, grow",button ->
+                        button.addActionListener(_ -> {
+            closeDialog();
+            parent.hideWindow();
+            LoginWindow.getLoginWindow().openWindow();
+            synchronized (DataManager.class){
+                DataManager.saveData();
+                Data.data = new Data();
+            }
+        }));
         addComponent(this,"entryWindow.accountDialog.button.changePassword",
-        new BetterButton("注销账号"),"cell 0 4, grow",button ->{
-            button.addActionListener(_ -> {
-                new AccountDeleteDialog(this).openDialog();
-            });
-        });
+        new BetterButton("注销账号"),"cell 0 4, grow",button ->
+                        button.addActionListener(_ ->
+                                new AccountDeleteDialog(this).openDialog()));
     }
 }
