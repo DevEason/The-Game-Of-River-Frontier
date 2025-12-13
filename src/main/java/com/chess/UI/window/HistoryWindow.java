@@ -43,8 +43,7 @@ public class HistoryWindow extends AbstractWindow<HistoryService> {
                     label.setForeground(Color.BLACK);
                 });
         addComponent(this, "historyWindow.label.chessLevelValue",
-                new JLabel(String.valueOf(Data.data.accountInfo.user.level),
-                        SwingConstants.CENTER), "cell 1 0, grow",
+                new JLabel(String.format("%.1f", Data.data.accountInfo.level), SwingConstants.CENTER), "cell 1 0, grow",
                 label -> {
                     label.setFont(new Font("黑体", Font.BOLD, 30));
                     label.setForeground(Color.BLACK);
@@ -84,7 +83,7 @@ public class HistoryWindow extends AbstractWindow<HistoryService> {
                     label.setForeground(Color.BLACK);
                 });
         addComponent(this, "historyWindow.label.aiBattleValue",
-                new JLabel("0/" + Data.getGameNum(GameMode.playWithAI),
+                new JLabel(Data.data.accountInfo.winAI + "/" + Data.getGameNum(GameMode.playWithAI),
                         SwingConstants.CENTER), "cell 1 3, grow",
                 label -> {
                     label.setFont(new Font("黑体", Font.BOLD, 30));
@@ -98,7 +97,7 @@ public class HistoryWindow extends AbstractWindow<HistoryService> {
                     label.setForeground(Color.BLACK);
                 });
         addComponent(this, "historyWindow.label.websiteBattleValue",
-                new JLabel("0/" + Data.getGameNum(GameMode.playOnWebsite),
+                new JLabel(Data.data.accountInfo.winOnline + "/" + Data.getGameNum(GameMode.playOnWebsite),
                         SwingConstants.CENTER), "cell 1 4, grow",
                 label -> {
                     label.setFont(new Font("黑体", Font.BOLD, 30));
@@ -161,7 +160,7 @@ public class HistoryWindow extends AbstractWindow<HistoryService> {
         remove(getComponent("historyWindow.label.aiBattleValue"));
         remove(getComponent("historyWindow.label.websiteBattleValue"));
         addComponent(this, "historyWindow.label.chessLevelValue",
-                new JLabel(String.valueOf(Data.data.accountInfo.user.level),
+                new JLabel(String.valueOf(Data.data.accountInfo.level),
                         SwingConstants.CENTER), "cell 1 0, grow",
                 label -> {
                     label.setFont(new Font("黑体", Font.BOLD, 30));

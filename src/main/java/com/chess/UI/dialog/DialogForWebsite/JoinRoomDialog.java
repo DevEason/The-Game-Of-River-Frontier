@@ -71,7 +71,7 @@ public class JoinRoomDialog extends AbstractDialog<WebsiteService> {
                     });
                 });
         addComponent(this, "JoinRoomDialog.JLabel.stateMessage",
-                new JLabel("", SwingConstants.CENTER), "cell 0 3, span 4 1, grow", label -> {
+                new JLabel("", SwingConstants.LEFT), "cell 0 3, span 4 1, grow", label -> {
                     label.setFont(new Font("黑体", Font.PLAIN, 25));
                     label.setForeground(Color.BLACK);
                     getService().initJoinRoomLabel(label);

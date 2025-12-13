@@ -45,6 +45,7 @@ public class WebsiteService extends AbstractService {
     private final int port = 8088;
     private String opponentIP;
     private String opponentName;
+    private double opponentLevel;
     private final Object heartBeatLock = new Object();
     private JLabel myPartLabel;
     private JLabel enemyPartLabel;
@@ -82,7 +83,9 @@ public class WebsiteService extends AbstractService {
                         System.out.println("成功建立通信，对手IP：" + opponentIP);
                         //启动通信(按照收发时序规则，客户端先发后收)
                         sendChatToClient(Data.data.accountInfo.user.userName);
+                        sendChatToClient(String.format("%2f",Data.data.accountInfo.level));
                         opponentName = (String) Objects.requireNonNull(receiveMessageFromClient()).message;
+                        opponentLevel = Double.parseDouble((String) Objects.requireNonNull(receiveMessageFromClient()).message);
                     }catch(IOException e){
                         succeedInConnect = false;
                         System.out.println("连接对手失败");
@@ -178,7 +181,9 @@ public class WebsiteService extends AbstractService {
                     System.out.println("成功加入房间");
                     //启动通信(按照收发时序规则，客户端先收后发)
                     opponentName = (String) Objects.requireNonNull(receiveMessageFromHost()).message;
+                    opponentLevel = Double.parseDouble((String) Objects.requireNonNull(receiveMessageFromHost()).message);
                     sendChatToHost(Data.data.accountInfo.user.userName);
+                    sendChatToHost(String.format("%2f",Data.data.accountInfo.level));
                     System.out.println("成功建立通信");
                     //更新UI提示
                     joinThreadRunning = false;
@@ -315,6 +320,7 @@ public class WebsiteService extends AbstractService {
                             if(CreateRoomLabel != null) CreateRoomLabel.setText(
                                     "<html>成功连接对手<br>对手名字: " + opponentName +
                                             "<br>对手IP: " + this.opponentIP +
+                                            "<br>对手等级：" + opponentLevel +
                                             "<br>对方心跳：" + beatCount + "</html>");
                             if(gameWindowHearBeatTip != null) gameWindowHearBeatTip.setText("<html>" +
                                     (enemyInGame ? "对方已进入游戏" : "对方未在游戏中") +
@@ -422,6 +428,7 @@ public class WebsiteService extends AbstractService {
                             if(JoinRoomLabel != null) JoinRoomLabel.setText(
                                     "<html>成功加入房间<br>对手名字: " + opponentName +
                                             "<br>对手IP: " + this.opponentIP +
+                                            "<br>对手等级：" + opponentLevel +
                                             "<br>对方心跳：" + beatCount + "</html>");
                             if(gameWindowHearBeatTip != null) gameWindowHearBeatTip.setText("<html>" +
                                     (enemyInGame ? "对方已进入游戏" : "对方未在游戏中") +
@@ -438,8 +445,8 @@ public class WebsiteService extends AbstractService {
                             handleChatMsg(msg);
                             break;
                         case MOVE:
-                            GameService.updatePieceAndRecord((Move)msg.message);
-                            GameService.highlightMove((Move)msg.message);
+                            GameService.updatePieceAndRecord((Move)msg.message,
+                                    () -> GameService.highlightMove((Move)msg.message));
                             break;
                     }
                 }else{
@@ -584,6 +591,7 @@ public class WebsiteService extends AbstractService {
             else CreateRoomLabel.setText(
                         "<html>成功连接对手<br>对手名字: " + opponentName +
                                 "<br>对手IP: " + opponentIP +
+                                "<br>对手等级：" + opponentLevel +
                                 "<br>对方心跳：</html>");
         }).start();
     }
@@ -607,6 +615,7 @@ public class WebsiteService extends AbstractService {
             if(succeedInJoin) JoinRoomLabel.setText(
                     "<html>成功加入房间<br>对手名字: " + opponentName +
                             "<br>对手IP: " + this.opponentIP +
+                            "<br>对手等级：" + opponentLevel +
                             "<br>对方心跳：</html>");
             else JoinRoomLabel.setText("加入房间失败");
         }).start();
@@ -668,6 +677,9 @@ public class WebsiteService extends AbstractService {
     }
     public String getOpponentName(){
         return opponentName;
+    }
+    public double getOpponentLevel(){
+        return opponentLevel;
     }
     public boolean isGameComeEnd(){
         return gameComeEnd;

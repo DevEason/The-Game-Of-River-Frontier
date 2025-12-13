@@ -355,4 +355,13 @@ public enum State
                state == Red_Be_Stalemate || state == Black_Be_Stalemate ||
                state == Draw || state == Red_Surrender || state == Black_Surrender;
     }
+
+    public static boolean isWin(Part part, State state){
+        return switch (part) {
+            case Red -> state == Black_Be_Checkmate || state == Black_Be_Stalemate ||
+                    state == Black_Surrender;
+            case Black -> state == Red_Be_Checkmate || state == Red_Be_Stalemate ||
+                    state == Red_Surrender;
+        };
+    }
 }

@@ -30,7 +30,7 @@ public class HistoryService extends AbstractService{
         if(State.isOver(gameRecord.listOfState.getLast())){
             new GameWindow(GameMode.seeHistory,HistoryWindow.getHistoryWindow(), gameRecord, null).openWindow();
         }else{
-            new GameWindow(gameRecord.gameMode,HistoryWindow.getHistoryWindow(), gameRecord, null).openWindow();
+            new GameWindow(gameRecord.gameMode,HistoryWindow.getHistoryWindow(), gameRecord, gameRecord.myPart).openWindow();
         }
         HistoryWindow.getHistoryWindow().hideWindow();
     }
@@ -43,10 +43,13 @@ public class HistoryService extends AbstractService{
                 JOptionPane.YES_NO_OPTION,JOptionPane.INFORMATION_MESSAGE, AccountService.icon,
                 new String[]{"确认删除", "取消"},"确认删除");
         if(option == JOptionPane.YES_OPTION) {
+            if(gameRecord.gameMode == GameMode.playWithAI &&
+                    State.isWin(gameRecord.myPart, gameRecord.listOfState.getLast())) Data.data.accountInfo.winAI--;
+            if(gameRecord.gameMode == GameMode.playOnWebsite &&
+                    State.isWin(gameRecord.myPart, gameRecord.listOfState.getLast())) Data.data.accountInfo.winOnline--;
             Data.data.listOfGameRecord.removeIf(record -> record != null && record.gameID == gameRecord.gameID);
-            Data.data.listOfGameRecord.forEach(record -> {
-                record.gameID = Data.data.listOfGameRecord.indexOf(record);
-            });
+            Data.data.listOfGameRecord.forEach(record -> record.gameID = Data.data.listOfGameRecord.indexOf(record));
+            Data.updateChessLevel();
             HistoryWindow.getHistoryWindow().refreshText();
             HistoryWindow.getHistoryWindow().initRecordList();
         }

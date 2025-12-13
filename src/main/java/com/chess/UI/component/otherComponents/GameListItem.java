@@ -16,6 +16,7 @@ public class GameListItem extends JComponent {
     private final GameRecord gameRecord;
     private boolean mouseOver = false;
     private Runnable clickAction = () -> {};
+    private Image image;
 
     private final JPopupMenu popupMenu = new JPopupMenu();
 
@@ -122,6 +123,27 @@ public class GameListItem extends JComponent {
             if(gameRecord.myPart != null) g2d.drawString("我方：" + gameRecord.myPart.getName(), 180, 32);
             else g2d.drawString("我方:未记录", 175, 32);
         }
+        //状态标识
+        int imageX = 230, imageY = 36;
+        if(!State.isOver(gameRecord.listOfState.getLast())){
+            //未完待续
+            g2d.drawImage(getImage("/image/toContinue.png"), imageX, imageY, this);
+        }else if(gameRecord.gameMode != GameMode.playWithMyself && gameRecord.myPart != null){
+            if(gameRecord.listOfState.getLast() == State.Draw){
+                //平
+                g2d.drawImage(getImage("/image/draw.png"), imageX, imageY, this);
+            }else if(State.isWin(gameRecord.myPart, gameRecord.listOfState.getLast())){
+                //胜
+                g2d.drawImage(getImage("/image/victory.png"), imageX, imageY, this);
+            }else{
+                //负
+                g2d.drawImage(getImage("/image/lose.png"), imageX, imageY, this);
+            }
+        }else if(gameRecord.gameMode == GameMode.playWithMyself){
+            g2d.drawImage(getImage("/image/gameMachine.png"), imageX, imageY, this);
+        }else{
+            g2d.drawImage(getImage("/image/unknown.png"), imageX, imageY, this);
+        }
         //外边框
         g2d.setStroke(new BasicStroke(0.5f));
         g2d.setColor(new Color(33, 23, 10, 255));
@@ -143,5 +165,16 @@ public class GameListItem extends JComponent {
 
     private int getCenterX(Graphics gr, int start, int containerWidth, String text){
         return start + (containerWidth - gr.getFontMetrics().stringWidth(text)) / 2;
+    }
+
+    private Image getImage(String iconPath){
+        if(image == null){
+            java.net.URL resource = getClass().getResource(iconPath);
+            if (resource == null) return null;
+            ImageIcon imageIcon = new ImageIcon(resource);
+            Image scaledImage = imageIcon.getImage().getScaledInstance(-1, 35, Image.SCALE_SMOOTH);
+            image = new ImageIcon(scaledImage).getImage();
+        }
+        return image;
     }
 }

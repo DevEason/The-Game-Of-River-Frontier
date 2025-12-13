@@ -41,7 +41,7 @@ public class BetterComboBox<E> extends JComboBox<E> {
             protected JButton createArrowButton() {
                 JButton button = new JButton("▼");
                 button.setBorder(BorderFactory.createEmptyBorder());
-                button.setBackground(new Color(205, 221, 249, 198));
+                button.setBackground(new Color(205, 221, 249));
                 button.setFocusable(false);
                 return button;
             }

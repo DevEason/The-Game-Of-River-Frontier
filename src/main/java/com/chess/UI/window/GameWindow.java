@@ -7,10 +7,12 @@ import com.chess.Game.GameRecord.State;
 import com.chess.Game.Model.Part;
 import com.chess.Game.Model.Piece;
 import com.chess.UI.component.button.BetterButton;
+import com.chess.UI.component.button.CheckButton;
 import com.chess.UI.component.otherComponents.BetterSlider;
 import com.chess.UI.component.otherComponents.universalContentPane;
 import com.chess.UI.component.panel.DisplayPanel;
 import com.chess.UI.dialog.AbstractDialog;
+import com.chess.UI.dialog.DialogForSetting.SettingDialog;
 import com.chess.UI.service.AccountService;
 import com.chess.UI.service.GameService;
 import com.chess.UI.service.WebsiteService;
@@ -70,9 +72,12 @@ public class GameWindow extends AbstractWindow<GameService> {
                     if(gameRecord != null) parentWindow.initWindowContent();
                     if(!Data.data.accountInfo.saveUnstartedGame && gameRecord == null
                             && Data.data.listOfGameRecord.getLast().listOfMove.isEmpty()) Data.data.listOfGameRecord.removeLast();
-                    else System.out.println(Data.data.listOfGameRecord.get(GameService.currentGameIndex));
+                    else {
+                        System.out.println(Data.data.listOfGameRecord.get(GameService.currentGameIndex));
+                    }
                 }
                 if(gameMode == GameMode.playWithAI){
+                    Data.data.accountInfo.winAI += State.isWin(myPart, GameService.gameRecord.listOfState.getLast()) ? 1: 0;
                     if(gameRecord != null){
                         HistoryWindow.getHistoryWindow().openWindow();
                     }else{
@@ -81,6 +86,7 @@ public class GameWindow extends AbstractWindow<GameService> {
                     }
                 }else parentWindow.openWindow();
             }
+            Data.updateChessLevel();
         });
         initWindowContent();
         //ChessSound.playSound(GAME_START);
@@ -90,7 +96,10 @@ public class GameWindow extends AbstractWindow<GameService> {
         WebsiteService.getService().existGame();
         this.hideWindow();
         service.initPieces(piece -> piece.pieceComponent.refreshPiece());
-        if(WebsiteService.getService().isGameComeEnd()) System.out.println(Data.data.listOfGameRecord.get(GameService.currentGameIndex));
+        if(WebsiteService.getService().isGameComeEnd()) {
+            Data.data.accountInfo.winOnline += State.isWin(myPart, GameService.gameRecord.listOfState.getLast()) ? 1: 0;
+            System.out.println(Data.data.listOfGameRecord.get(GameService.currentGameIndex));
+        }
         else Data.data.listOfGameRecord.removeLast();
         EntryWindow.getEntryWindow().openWindow();
         parentDialog.openDialog();
@@ -130,6 +139,7 @@ public class GameWindow extends AbstractWindow<GameService> {
                 GameService.gameWindow = this;
                 myPart = gameRecord.myPart;
                 GameService.aiDepth = gameRecord.aiDepth;
+                GameService.aiPlayForMe = false;
                 if(gameRecord.gameMode == GameMode.playWithAI) GameService.myPart = gameRecord.myPart;
                 service.reinstatePieces(gameRecord);
             }else{
@@ -155,7 +165,7 @@ public class GameWindow extends AbstractWindow<GameService> {
             if(gameMode == GameMode.playWithMyself || gameMode == GameMode.playWithAI){
                 addComponent(this,"gameWindow.button.regret",
                         new BetterButton("悔棋", 20, 50, "/image/regret.png", 20),
-                        new Point(1130, 740), new Dimension(100,40), betterButton ->
+                        new Point(1100, 740), new Dimension(100,40), betterButton ->
                                 betterButton.addActionListener(_ -> service.regret()));
             }
             if(gameMode == GameMode.playOnWebsite){
@@ -183,13 +193,13 @@ public class GameWindow extends AbstractWindow<GameService> {
                             partTip = label;
                         });
                 addComponent(this, "gameWindow.JLabel.AIDepth", new JLabel("AI深度", SwingConstants.CENTER),
-                        new Point(1060, 500), new Dimension(250, 100), label -> {
+                        new Point(1110, 490), new Dimension(250, 100), label -> {
                             label.setFont(new Font("黑体", Font.BOLD, 25));
                             label.setForeground(Color.BLACK);
                         });
                 addComponent(this, "gameWindow.BetterSlider.AIDepth",
                         new BetterSlider(1, 8, GameService.aiDepth),
-                        new Point(1160, 580), new Dimension(50, 150), betterSlider ->
+                        new Point(1210, 570), new Dimension(50, 150), betterSlider ->
                                 betterSlider.addMouseListener(new MouseAdapter() {
                             @Override
                             public void mouseReleased(MouseEvent e) {
@@ -203,11 +213,26 @@ public class GameWindow extends AbstractWindow<GameService> {
                             label.setFont(new Font("黑体", Font.BOLD, 24));
                             label.setForeground(Color.BLACK);
                         });
+                addComponent(this, "gameWindow.JLabel.AIPlayForMe",
+                        new JLabel("AI替我下", SwingConstants.CENTER),
+                        new Point(1075, 620), new Dimension(150, 50), label -> {
+                            label.setFont(new Font("黑体", Font.BOLD, 22));
+                            label.setForeground(Color.BLACK);
+                        });
+                addComponent(this, "gameWindow.CheckButton.AIPlayForMe",
+                        new CheckButton(), new Point(1110, 670), new Dimension(80, 45),
+                        checkButton -> checkButton.addMouseListener(new MouseAdapter() {
+                            @Override
+                            public void mouseClicked(MouseEvent e) {
+                                checkButton.actionPerformer();
+                                GameService.aiPlayForMe = checkButton.isSelected();
+                            }
+                        }));
             }
             if(gameMode == GameMode.playWithMyself){
                 addComponent(this, "gameWindow.BetterButton.AITips",
                         new BetterButton("AI提示", 20, 50, "/image/robot.png", 20),
-                        new Point(1130, 680), new Dimension(130, 40), betterButton ->
+                        new Point(1100, 680), new Dimension(130, 40), betterButton ->
                                 betterButton.addActionListener(_ -> service.AISuggestion()));
                 addComponent(this, "gameWindow.JLabel.AIThinking",
                         new JLabel("", SwingConstants.LEFT), new Point(1130, 600), new Dimension(250, 100),
@@ -223,6 +248,10 @@ public class GameWindow extends AbstractWindow<GameService> {
                         label.setForeground(new Color(103, 42, 17));
                         service.initTipLabel(label);
                     });
+            addComponent(this, "gameWindow.BetterButton.setting",
+                    new BetterButton(null, "/image/setting.png"), new Point(1210, 735),
+                    new Dimension(45, 50), betterButton ->
+                            betterButton.addActionListener(_ -> new SettingDialog(this).openDialog()));
         }
 
     }
