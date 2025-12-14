@@ -116,12 +116,10 @@ public class PieceComponent extends JComponent {
                                     gameRecord.listOfPieces.add(Piece.copyCurrentPieces()); //记录当前Move之后的棋盘
 
                                     State state = State.checkState(Piece.copyCurrentPieces(), piece.part, gameRecord);
-                                    if (State.isOver(state))
-                                    {
+                                    if (State.isOver(state)) {
                                         ChessSound.playStateSound(state, GameService.gameRecord.myPart);
                                         ChessSound.stopSound(SoundType.GAME_START);
-                                    } else if (state == State.Red_Be_Checked || state == State.Black_Be_Checked)
-                                    {
+                                    } else if (state == State.Red_Be_Checked || state == State.Black_Be_Checked) {
                                         ChessSound.playStateSound(state, GameService.gameRecord.myPart);
                                     }
                                     gameRecord.listOfState.add(state); //记录当前Move之后的棋局状态

@@ -192,7 +192,7 @@ public class GameWindow extends AbstractWindow<GameService> {
                                         ((JLabel)getComponent("gameWindow.JLabel.AIPlayTip")).setText("");
                                         service.regret();
                                     }
-                                    else ((JLabel)getComponent("gameWindow.JLabel.AIPlayTip")).setText("AI还在落子，暂不能悔棋");
+                                    else ((JLabel)getComponent("gameWindow.JLabel.AIPlayTip")).setText("<html>AI还在落子<br>暂不能悔棋</html>");
                                 }));
             }
             if(gameMode == GameMode.playOnWebsite){
@@ -247,7 +247,7 @@ public class GameWindow extends AbstractWindow<GameService> {
                             label.setForeground(Color.BLACK);
                         });
                 addComponent(this, "gameWindow.JLabel.AIPlayTip",
-                        new JLabel("", SwingConstants.CENTER), new Point(1060, 420), new Dimension(200, 50), label -> {
+                        new JLabel("", SwingConstants.CENTER), new Point(1060, 380), new Dimension(200, 100), label -> {
                             label.setFont(new Font("黑体", Font.BOLD, 22));
                             label.setForeground(Color.RED);
                         });
