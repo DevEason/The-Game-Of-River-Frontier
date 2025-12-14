@@ -119,11 +119,11 @@ public class PieceComponent extends JComponent {
                                     State state = State.checkState(Piece.copyCurrentPieces(), piece.part, gameRecord);
                                     if (State.isOver(state))
                                     {
-                                        ChessSound.playStateSound(state, piece.part);
+                                        ChessSound.playStateSound(state, GameService.gameRecord.myPart);
                                         ChessSound.stopSound(SoundType.GAME_START);
                                     } else if (state == State.Red_Be_Checked || state == State.Black_Be_Checked)
                                     {
-                                        ChessSound.playStateSound(state, piece.part);
+                                        ChessSound.playStateSound(state, GameService.gameRecord.myPart);
                                     }
                                     gameRecord.listOfState.add(state); //记录当前Move之后的棋局状态
                                     System.out.println(state + "\n======");
