@@ -34,7 +34,7 @@ public class GameService extends AbstractService{
     public static boolean isVisitor;
     boolean aiThinking = false;
     public static boolean aiPlayForMe = false;
-    public static boolean canRegret = true;
+    public static boolean aiEndPlay = true;
 
     //棋子初始化方法
     public void initPieces(Consumer<Piece> consumer){
@@ -84,8 +84,15 @@ public class GameService extends AbstractService{
         currentStep++;
         gameRecord.listOfMove.add(move);
         gameRecord.listOfPieces.add(Piece.copyCurrentPieces());
-        gameRecord.listOfState.add(State.checkState(Piece.copyCurrentPieces(), gameRecord.listOfPart.getLast(), gameRecord));
+        State state = State.checkState(Piece.copyCurrentPieces(), gameRecord.listOfPart.getLast(), gameRecord);
+        gameRecord.listOfState.add(state);
         gameRecord.listOfPart.add(Part.getOpposite(gameRecord.listOfPart.getLast()));
+        if (State.isOver(state)) {
+            ChessSound.playStateSound(state, GameService.gameRecord.myPart);
+            ChessSound.stopSound(SoundType.GAME_START);
+        } else if (state == State.Red_Be_Checked || state == State.Black_Be_Checked) {
+            ChessSound.playStateSound(state, GameService.gameRecord.myPart);
+        }
         movePieceAndUpdatePlace(move, displayForward, inProcess);
         WebsiteService.getService().setGameComeEnd(State.isOver(gameRecord.listOfState.getLast()));
     }

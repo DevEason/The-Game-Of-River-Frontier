@@ -188,7 +188,7 @@ public class GameWindow extends AbstractWindow<GameService> {
                         new BetterButton("悔棋", 20, 50, "/image/regret.png", 20),
                         new Point(1100, 740), new Dimension(100,40), betterButton ->
                                 betterButton.addActionListener(_ -> {
-                                    if(GameService.canRegret) {
+                                    if(GameService.aiEndPlay && PieceComponent.previousMoveHasEnd) {
                                         ((JLabel)getComponent("gameWindow.JLabel.AIPlayTip")).setText("");
                                         service.regret();
                                     }

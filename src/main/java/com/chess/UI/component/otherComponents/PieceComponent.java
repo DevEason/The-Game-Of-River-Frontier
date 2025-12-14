@@ -43,7 +43,7 @@ public class PieceComponent extends JComponent {
     private volatile boolean running;
     private boolean aiThinking = false;
     private static final Object aiSearchingLock = new Object();
-    private volatile boolean previousMoveHasEnd;
+    public static volatile boolean previousMoveHasEnd;
     private int i;
     //被吃的棋子队列
     public static int deathRedIndex = 0;
@@ -221,7 +221,7 @@ public class PieceComponent extends JComponent {
                 previousMoveHasEnd = true;
                 Move[] aiMove = new Move[1];
                 Part aiPart;
-                GameService.canRegret = false;
+                GameService.aiEndPlay = false;
                 while (true){
                     if (State.isOver(GameService.gameRecord.listOfState.getLast())) break;
                     //加锁并等待：机机对战必须等到上一步完全做完再做下一步，否则会ArrayIndexOutOfBoundException: index -1 out of length
@@ -252,7 +252,7 @@ public class PieceComponent extends JComponent {
                     if(moveOnlyOnce) break;
                     i++;
                 }
-                GameService.canRegret = true;
+                GameService.aiEndPlay = true;
             }).start();
         }
     }
