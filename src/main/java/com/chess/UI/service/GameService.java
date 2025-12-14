@@ -34,6 +34,7 @@ public class GameService extends AbstractService{
     public static boolean isVisitor;
     boolean aiThinking = false;
     public static boolean aiPlayForMe = false;
+    public static boolean canRegret = true;
 
     //棋子初始化方法
     public void initPieces(Consumer<Piece> consumer){

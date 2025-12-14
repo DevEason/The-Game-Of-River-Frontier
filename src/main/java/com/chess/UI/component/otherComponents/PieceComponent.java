@@ -136,7 +136,7 @@ public class PieceComponent extends JComponent {
                                     inActivateAllPieces();
                                     WebsiteService.getService().sendMoveToOtherSide(gameRecord.listOfMove.getLast());
                                     WebsiteService.getService().setGameComeEnd(State.isOver(state));
-                                }else handleAIMove(Part.getOpposite(GameService.myPart));
+                                }else handleAIMove(Part.getOpposite(GameService.myPart), true);
                             } else {
                                 //走子不合法
                                 ChessSound.playSound(SoundType.INVALID, false);
@@ -213,7 +213,7 @@ public class PieceComponent extends JComponent {
         });
     }
 
-    public void handleAIMove(Part part) {
+    public void handleAIMove(Part part, boolean moveOnlyOnce) {
         inActivateAllPieces();
         if(!State.isOver(GameService.gameRecord.listOfState.getLast())){
             new Thread(() -> {
@@ -221,6 +221,7 @@ public class PieceComponent extends JComponent {
                 previousMoveHasEnd = true;
                 Move[] aiMove = new Move[1];
                 Part aiPart;
+                GameService.canRegret = false;
                 while (true){
                     if (State.isOver(GameService.gameRecord.listOfState.getLast())) break;
                     //加锁并等待：机机对战必须等到上一步完全做完再做下一步，否则会ArrayIndexOutOfBoundException: index -1 out of length
@@ -248,8 +249,10 @@ public class PieceComponent extends JComponent {
                         System.out.println("break");
                         break;
                     }
+                    if(moveOnlyOnce) break;
                     i++;
                 }
+                GameService.canRegret = true;
             }).start();
         }
     }

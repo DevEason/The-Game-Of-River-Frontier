@@ -187,7 +187,13 @@ public class GameWindow extends AbstractWindow<GameService> {
                 addComponent(this,"gameWindow.button.regret",
                         new BetterButton("悔棋", 20, 50, "/image/regret.png", 20),
                         new Point(1100, 740), new Dimension(100,40), betterButton ->
-                                betterButton.addActionListener(_ -> service.regret()));
+                                betterButton.addActionListener(_ -> {
+                                    if(GameService.canRegret) {
+                                        ((JLabel)getComponent("gameWindow.JLabel.AIPlayTip")).setText("");
+                                        service.regret();
+                                    }
+                                    else ((JLabel)getComponent("gameWindow.JLabel.AIPlayTip")).setText("AI还在落子，暂不能悔棋");
+                                }));
             }
             if(gameMode == GameMode.playOnWebsite){
                 addComponent(this, "gameWindow.JLabel.PartTip", new JLabel("", SwingConstants.LEADING),
@@ -255,7 +261,7 @@ public class GameWindow extends AbstractWindow<GameService> {
                                     checkButton.actionPerformer();
                                     GameService.aiPlayForMe = checkButton.isSelected();
                                     if (GameService.aiPlayForMe)
-                                        Piece.Null_Piece.pieceComponent.handleAIMove(GameService.myPart);
+                                        Piece.Null_Piece.pieceComponent.handleAIMove(GameService.myPart, false);
                                 }else{
                                     ((JLabel)getComponent("gameWindow.JLabel.AIPlayTip")).setText("当前轮到AI落子");
                                 }
