@@ -41,6 +41,10 @@ public class PieceComponent extends JComponent {
     //线程
     private Thread thread;
     private volatile boolean running;
+    private boolean aiThinking = false;
+    private static final Object aiSearchingLock = new Object();
+    private volatile boolean previousMoveHasEnd;
+    private int i;
     //被吃的棋子队列
     public static int deathRedIndex = 0;
     public static int deathBlackIndex = 0;
@@ -92,19 +96,14 @@ public class PieceComponent extends JComponent {
                                 //更新位置参数
                                 pieceCenterX = nearestValidPoint.x;
                                 pieceCenterY = nearestValidPoint.y;
-
                                 Place previousPlace = Place.copyPlace(piece.currentPlace);
                                 piece.currentPlace = universalContentPane.nearestValidPlace;
                                 //吃子
                                 Piece p = Piece.currentPieces[piece.currentPlace.x][piece.currentPlace.y];
-                                if(p != Piece.Null_Piece)
-                                {
+                                if(p != Piece.Null_Piece) {
                                     p.pieceComponent.goDie(true);
                                     ChessSound.playCaptureSound();
-                                } else
-                                {
-                                    ChessSound.playSound(SoundType.PIECE_MOVE, false);
-                                }
+                                }else ChessSound.playSound(SoundType.PIECE_MOVE, false);
                                 //记录
                                 GameService.currentStep++;
                                 Piece[][] pieces = Piece.copyCurrentPieces();
@@ -130,29 +129,16 @@ public class PieceComponent extends JComponent {
 
                                     gameRecord.listOfPart.add(Part.getOpposite(piece.part)); //记录下一步走子方
                                 //换方
-                                if(GameService.gameRecord.gameMode == GameMode.playWithMyself) changePiecesActivityByPart(piece.part);
+                                if(GameService.gameRecord.gameMode == GameMode.playWithMyself) {
+                                    if(GameService.gameRecord.listOfState.getLast() == State.Draw && !Data.data.accountInfo.canMoveWhenDraw){
+                                        inActivateAllPieces();
+                                    }else changePiecesActivityByPart(piece.part);
+                                }
                                 else if(GameService.gameRecord.gameMode == GameMode.playOnWebsite){
                                     inActivateAllPieces();
                                     WebsiteService.getService().sendMoveToOtherSide(gameRecord.listOfMove.getLast());
-                                }else { //AI
-                                    inActivateAllPieces();
                                     WebsiteService.getService().setGameComeEnd(State.isOver(state));
-                                    if(!State.isOver(GameService.gameRecord.listOfState.getLast())){
-                                        new Thread(() -> {
-                                            Move aiMove = ParallelAlphaBeta.search(Piece.copyCurrentPieces(), Part.getOpposite(GameService.gameRecord.myPart),
-                                                    GameService.aiDepth, GameService.gameRecord);
-                                            System.out.println("currentPieces: " + GameRecord.PiecesToString(Piece.copyCurrentPieces()));
-                                            System.out.println("AIPart: " + Part.getOpposite(GameService.gameRecord.myPart));
-                                            System.out.println("aiMove" + aiMove);
-                                            if(aiMove == Move.NULL_MOVE) System.out.println("异常：AI走子返回了NULL_MOVE");
-                                            else
-                                            {
-                                                GameService.updatePieceAndRecord(aiMove, () -> GameService.highlightMove(aiMove));
-                                                ChessSound.playSound(SoundType.PIECE_MOVE, false);
-                                            }
-                                        }).start();
-                                    }
-                                }
+                                }else handleAIMove(Part.getOpposite(GameService.myPart), true);
                             } else {
                                 //走子不合法
                                 ChessSound.playSound(SoundType.INVALID, false);
@@ -202,15 +188,11 @@ public class PieceComponent extends JComponent {
             }
             @Override
             public void toInActivateExceptMe(Piece source) {
-                if(piece != source) {
-                    isActive = false;
-                }
+                if(piece != source) isActive = false;
             }
             @Override
             public void toActivate(Piece source) {
-                if(piece.isAlive()) {
-                    isActive = true;
-                }
+                if(piece.isAlive()) isActive = true;
             }
             @Override
             public void changeActivityByPart(Part part){
@@ -218,9 +200,7 @@ public class PieceComponent extends JComponent {
                     if(part == piece.part){
                         isHover = false;
                         isActive = false;
-                    }else{
-                        isActive = true;
-                    }
+                    }else isActive = true;
                 }
             }
             @Override
@@ -233,6 +213,75 @@ public class PieceComponent extends JComponent {
                 changeColor(false);
             }
         });
+    }
+
+    public void handleAIMove(Part part, boolean moveOnlyOnce) {
+        inActivateAllPieces();
+        if(!State.isOver(GameService.gameRecord.listOfState.getLast())){
+            new Thread(() -> {
+                i = 0;
+                previousMoveHasEnd = true;
+                Move[] aiMove = new Move[1];
+                Part aiPart;
+                GameService.canRegret = false;
+                while (true){
+                    if (State.isOver(GameService.gameRecord.listOfState.getLast())) break;
+                    //加锁并等待：机机对战必须等到上一步完全做完再做下一步，否则会ArrayIndexOutOfBoundException: index -1 out of length
+                    if (i >= 1 && !previousMoveHasEnd) synchronized (aiSearchingLock){try {aiSearchingLock.wait();} catch (InterruptedException _) {}}
+                    //开始αβ搜索
+                    startAIThinkingUI();
+                    aiPart = (i % 2 == 0) ? part : Part.getOpposite(part);
+                    aiMove[0] = ParallelAlphaBeta.search(Piece.copyCurrentPieces(), aiPart, GameService.aiDepth, GameService.gameRecord);
+                    stopAIThinkingUI();
+                    //AI走子完成
+                    //System.out.println("currentPieces: " + GameRecord.PiecesToString(Piece.copyCurrentPieces()));
+                    System.out.println("AICurrentPart: " + aiPart);
+                    System.out.println("aiMove: " + aiMove[0]);
+                    if (i >= 1) GameService.gameContentPaneListener.stopShowing();
+                    if (aiMove[0] == Move.NULL_MOVE) System.out.println("异常：AI走子返回了NULL_MOVE");
+                    else { //放音乐
+                        ChessSound.playSound(SoundType.PIECE_MOVE, false);
+                        previousMoveHasEnd = false;
+                        //更新UI，更新游戏记录，自动换方
+                        GameService.updatePieceAndRecord(aiMove[0], null);
+                        GameService.highlightMove(aiMove[0]);
+                    }
+                    if(!GameService.aiPlayForMe && i % 2 != 0) {
+                        changePiecesActivityByPart(aiPart);
+                        System.out.println("break");
+                        break;
+                    }
+                    if(moveOnlyOnce) break;
+                    i++;
+                }
+                GameService.canRegret = true;
+            }).start();
+        }
+    }
+
+    private void stopAIThinkingUI() {
+        aiThinking = false;
+        synchronized (this) {this.notifyAll();}
+    }
+    private void startAIThinkingUI() {
+        new Thread(() -> {
+            aiThinking = true;
+            while (true){
+                if(!aiThinking) break;
+                GameService.aiThinkingLabel.setText("AI思考中");
+                synchronized (this) {try{this.wait(300);}catch(InterruptedException _){}}
+                if(!aiThinking) break;
+                GameService.aiThinkingLabel.setText("AI思考中.");
+                synchronized (this) {try{this.wait(300);}catch(InterruptedException _){}}
+                if(!aiThinking) break;
+                GameService.aiThinkingLabel.setText("AI思考中..");
+                synchronized (this) {try{this.wait(300);}catch(InterruptedException _){}}
+                if(!aiThinking) break;
+                GameService.aiThinkingLabel.setText("AI思考中...");
+                synchronized (this) {try{this.wait(400);}catch(InterruptedException _){}}
+            }
+            GameService.aiThinkingLabel.setText("");
+        }).start();
     }
     public void changeColor(boolean green, boolean yellow){
         this.green = green; this.yellow = yellow;
@@ -261,19 +310,19 @@ public class PieceComponent extends JComponent {
         //把棋子移动到墓碑位置
         if(piece.part == Part.Red){
             if(piece.role == Role.Boss){
-                if(animation) movePieceWithAnimation(getLocation(),ChessBoard.redTomb[15], 4, null);
+                if(animation) movePieceWithAnimation(getLocation(),ChessBoard.redTomb[15], 4,  true);
                 else setLocation(ChessBoard.redTomb[15]);
             }else{
-                if(animation) movePieceWithAnimation(getLocation(),ChessBoard.redTomb[deathRedIndex], 4, null);
+                if(animation) movePieceWithAnimation(getLocation(),ChessBoard.redTomb[deathRedIndex], 4, true);
                 else setLocation(ChessBoard.redTomb[deathRedIndex]);
             }
             deathRedIndex++;
         }else{
             if(piece.role == Role.Boss){
-                if(animation) movePieceWithAnimation(getLocation(),ChessBoard.blackTomb[15], 4, null);
+                if(animation) movePieceWithAnimation(getLocation(),ChessBoard.blackTomb[15], 4, true);
                 else setLocation(ChessBoard.blackTomb[15]);
             }else{
-                if(animation) movePieceWithAnimation(getLocation(),ChessBoard.blackTomb[deathBlackIndex], 4, null);
+                if(animation) movePieceWithAnimation(getLocation(),ChessBoard.blackTomb[deathBlackIndex], 4, true);
                 else setLocation(ChessBoard.blackTomb[deathBlackIndex]);
             }
             deathBlackIndex++;
@@ -322,15 +371,12 @@ public class PieceComponent extends JComponent {
     //根据选中情况设置响应/不响应
     private void changePiecesActivityBySelected(boolean toActivate) {
         for (GameService.PieceInnerListener listener : GameService.listeners) {
-            if(toActivate){
-                listener.toActivate(piece);
-            }else{
-                listener.toInActivateExceptMe(piece);
-            }
+            if(toActivate)listener.toActivate(piece);
+            else listener.toInActivateExceptMe(piece);
         }
     }
     //让所有棋子失去相应（用于AI和联网）
-    private void inActivateAllPieces(){
+    public void inActivateAllPieces(){
         for (GameService.PieceInnerListener listener : GameService.listeners) {
             listener.toInActivateAll();
         }
@@ -354,19 +400,33 @@ public class PieceComponent extends JComponent {
         }
     }
     //棋子移动的动画
-    public void movePieceWithAnimation(Point start, Point end, int stepLength, Runnable onFinish){
+    public void movePieceWithAnimation(Point start, Point end, int stepLength, Runnable inProcess, Runnable onFinish, boolean notifyAISearchLock){
         if(piece.isAlive()) getParent().setComponentZOrder(PieceComponent.this, 0);
         new Thread(() -> {
-            pureMovePieceWithAnimation(start, end, stepLength);
-            if(piece.isAlive()){
-                changePiecesActivityByPart(Part.getOpposite(GameService.gameRecord.listOfPart.get(GameService.currentStep)));
-            }
+            pureMovePieceWithAnimation(start, end, stepLength, () -> {
+                if(notifyAISearchLock && (GameService.aiPlayForMe || i % 2 == 0)){
+                    previousMoveHasEnd = true;
+                    synchronized (aiSearchingLock){aiSearchingLock.notifyAll();}
+                }
+            });
+            if(inProcess == null){
+                if(piece.isAlive()){
+                    changePiecesActivityByPart(Part.getOpposite(GameService.gameRecord.listOfPart.get(GameService.currentStep)));
+                }
+            } else inProcess.run();
             if (onFinish != null) {
-                try{ Thread.sleep(200);
-                } catch (InterruptedException _) {}
+                try{ Thread.sleep(200);} catch (InterruptedException _) {}
                 onFinish.run();
             }
         }).start();
+    }
+
+    public void movePieceWithAnimation(Point start, Point end, int stepLength, Runnable inProcess, Runnable onFinish){
+        movePieceWithAnimation(start, end, stepLength, inProcess ,onFinish, false);
+    }
+
+    public void movePieceWithAnimation(Point start, Point end, int stepLength, boolean notifyAISearchLock){
+        movePieceWithAnimation(start, end, stepLength, null ,null, notifyAISearchLock);
     }
 
     public void movePieceWithAnimationForRegret(Point start, Point end, int stepLength, Runnable onFinish){
@@ -388,6 +448,10 @@ public class PieceComponent extends JComponent {
     }
 
     private void pureMovePieceWithAnimation(Point start, Point end, int stepLength) {
+        pureMovePieceWithAnimation(start, end, stepLength, null);
+    }
+
+    private void pureMovePieceWithAnimation(Point start, Point end, int stepLength, Runnable onFinish) {
         int steps = (int) start.distance(end) / stepLength;
         for (int i = 0; i < steps; i++) {
             double t = (double) i / steps;
@@ -398,6 +462,7 @@ public class PieceComponent extends JComponent {
             try{ Thread.sleep(1);
             } catch (InterruptedException _) {}
         }
+        if(onFinish != null) onFinish.run();
     }
 
     //设置碰撞箱为圆形（默认是矩形）
@@ -448,7 +513,7 @@ public class PieceComponent extends JComponent {
 
         // 4. 上方高光弧（玻璃质感）
         Shape oldClip = g2d.getClip();
-        g2d.setClip(new java.awt.geom.Ellipse2D.Double(x, y, ChessBoard.displayedDiameter, ChessBoard.displayedDiameter));
+        g2d.setClip(new Ellipse2D.Double(x, y, ChessBoard.displayedDiameter, ChessBoard.displayedDiameter));
         g2d.setPaint(new GradientPaint(
                 x, y, new Color(255, 255, 255, 160),
                 x, y + ChessBoard.displayedDiameter / 2f, new Color(255, 255, 255, 0)
