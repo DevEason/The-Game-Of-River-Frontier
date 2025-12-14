@@ -5,7 +5,7 @@ import com.chess.Game.DataManager;
 import com.chess.UI.component.JField.BetterPasswordField;
 import com.chess.UI.component.JField.BetterTextField;
 import com.chess.UI.component.button.BetterButton;
-import com.chess.UI.component.otherComponents.universalContentPane;
+import com.chess.UI.component.panel.universalContentPane;
 import com.chess.UI.dialog.AbstractDialog;
 import com.chess.UI.service.AccountService;
 import net.miginfocom.swing.MigLayout;

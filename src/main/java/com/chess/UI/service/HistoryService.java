@@ -49,7 +49,7 @@ public class HistoryService extends AbstractService{
                     State.isWin(gameRecord.myPart, gameRecord.listOfState.getLast())) Data.data.accountInfo.winOnline--;
             Data.data.listOfGameRecord.removeIf(record -> record != null && record.gameID == gameRecord.gameID);
             Data.data.listOfGameRecord.forEach(record -> record.gameID = Data.data.listOfGameRecord.indexOf(record));
-            Data.updateChessLevel();
+            Data.updateGameResult(); Data.updateChessLevel();
             HistoryWindow.getHistoryWindow().refreshText();
             HistoryWindow.getHistoryWindow().initRecordList();
         }

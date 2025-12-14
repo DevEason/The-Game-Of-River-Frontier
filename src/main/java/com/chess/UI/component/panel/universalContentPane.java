@@ -1,9 +1,10 @@
-package com.chess.UI.component.otherComponents;
+package com.chess.UI.component.panel;
 
 import com.chess.Game.Data;
 import com.chess.Game.GameRecord.GameRecord;
 import com.chess.Game.GameRecord.State;
 import com.chess.Game.Model.*;
+import com.chess.UI.component.otherComponents.PieceComponent;
 import com.chess.UI.service.GameService;
 
 import javax.imageio.ImageIO;

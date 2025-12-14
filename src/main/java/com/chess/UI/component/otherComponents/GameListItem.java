@@ -4,7 +4,6 @@ import com.chess.Game.GameRecord.GameMode;
 import com.chess.Game.GameRecord.GameRecord;
 import com.chess.Game.GameRecord.State;
 import com.chess.Game.Model.Part;
-import com.chess.UI.service.WebsiteService;
 
 import javax.swing.*;
 import java.awt.*;
@@ -82,9 +81,9 @@ public class GameListItem extends JComponent {
         g2d.drawString(gameRecord.gameName, 60, 35);
         //游戏模式
         g2d.setColor(new Color(14, 9, 41));
-        g2d.setFont(new Font("黑体", Font.PLAIN, 13));
-        g2d.drawString(gameRecord.gameMode.name(),
-                getWidth() - g2d.getFontMetrics().stringWidth(gameRecord.gameMode.name()) - 15, 30);
+        g2d.setFont(new Font("黑体", Font.BOLD, 15));
+        g2d.drawString(gameRecord.gameMode.toSimpleString(),
+                getWidth() - g2d.getFontMetrics().stringWidth(gameRecord.gameMode.toSimpleString()) - 15, 27);
         //游戏开始时间
         g2d.setFont(new Font("黑体", Font.PLAIN, 15));
         g2d.setColor(Color.BLACK);
@@ -109,11 +108,11 @@ public class GameListItem extends JComponent {
             g2d.setFont(new Font("黑体", Font.PLAIN, 15));
             g2d.drawString("AI深度:" + gameRecord.aiDepth, 280, 30);
         }
-        //网络对战的对手
+        //网络对战的对手和等级
         if(gameRecord.gameMode == GameMode.playOnWebsite){
             g2d.setColor(new Color(8, 10, 46));
             g2d.setFont(new Font("黑体", Font.PLAIN, 15));
-            g2d.drawString("对手:" + gameRecord.webOpponentName, 290, 30);
+            g2d.drawString("对手:" + gameRecord.webOpponentName + " [" + gameRecord.webOpponentLevel + "级]", 290, 30);
         }
         //我方
         if(gameRecord.gameMode == GameMode.playWithAI || gameRecord.gameMode == GameMode.playOnWebsite){
