@@ -172,7 +172,12 @@ public class HistoryWindow extends AbstractWindow<HistoryService> {
             .filter(gameRecord -> gameRecord.gameName != null &&
                         (gameRecord.gameName.contains(search) || gameRecord.gameMode.name().contains(search) ||
                                 gameRecord.startTime.toString().contains(search) ||
-                                gameRecord.listOfState.getLast().name().contains(search)))
+                                gameRecord.listOfState.getLast().toString().contains(search) ||
+                                ("AI深度: " + gameRecord.aiDepth).contains(search) ||
+                                String.valueOf(gameRecord.gameID).contains(search) ||
+                                (gameRecord.listOfMove.size() + "步").contains(search) ||
+                                gameRecord.webOpponentName.contains(search) ||
+                                (gameRecord.myPart != null && ("我方：" + gameRecord.myPart.getName()).contains(search))))
             .sorted((a, b) -> Integer.compare(b.gameID, a.gameID)) // 按gameID倒序排列
             .forEach(gameRecord ->      //GameListItem是自定义列表Item组件，很好看的
                     this.addComponent(listPanel, "historyWindow.scrollPanel.item."+ gameRecord.gameID,
