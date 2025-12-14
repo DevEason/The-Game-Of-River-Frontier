@@ -62,7 +62,12 @@ public class GameService extends AbstractService{
                     Move aiMove = ParallelAlphaBeta.search(Piece.copyCurrentPieces(), Part.getOpposite(GameService.gameRecord.myPart),
                             GameService.aiDepth, GameService.gameRecord);
                     stopAIThinkingUI();
-                    updatePieceAndRecord(aiMove, () -> highlightMove(aiMove));
+                    updatePieceAndRecord(aiMove, () -> {
+                        for(Piece piece : Piece.pieceList){
+                            if(piece != Piece.Null_Piece) piece.pieceComponent.setActive(piece.part == gameRecord.myPart && piece.isAlive());
+                        }
+                    });
+                    highlightMove(aiMove);
                 }
             ).start();
         }
@@ -74,33 +79,13 @@ public class GameService extends AbstractService{
         gameRecord.myPart = myPart;
     }
     //根据一个Move对象来更新所有棋子和状态(用于联网和AI)
-    public static void updatePieceAndRecord(Move move){
+    public static void updatePieceAndRecord(Move move, Runnable inProcess){
         currentStep++;
-        movePieceAndUpdatePlace(move, displayForward, 2, () -> {
-            gameRecord.listOfMove.add(move);
-            gameRecord.listOfPieces.add(Piece.copyCurrentPieces());
-            gameRecord.listOfState.add(State.checkState(Piece.copyCurrentPieces(), gameRecord.listOfPart.getLast(), gameRecord));
-            gameRecord.listOfPart.add(Part.getOpposite(gameRecord.listOfPart.getLast()));
-            for(Piece piece : Piece.pieceList){
-                if(piece != Piece.Null_Piece) piece.pieceComponent.setActive(piece.part == gameRecord.myPart && piece.isAlive());
-            }
-
-        });
-
-        WebsiteService.getService().setGameComeEnd(State.isOver(gameRecord.listOfState.getLast()));
-    }
-    public static void updatePieceAndRecord(Move move, Runnable runnable){
-        currentStep++;
-        movePieceAndUpdatePlace(move, displayForward, 2, () -> {
-            gameRecord.listOfMove.add(move);
-            gameRecord.listOfPieces.add(Piece.copyCurrentPieces());
-            gameRecord.listOfState.add(State.checkState(Piece.copyCurrentPieces(), gameRecord.listOfPart.getLast(), gameRecord));
-            gameRecord.listOfPart.add(Part.getOpposite(gameRecord.listOfPart.getLast()));
-            for(Piece piece : Piece.pieceList){
-                if(piece != Piece.Null_Piece) piece.pieceComponent.setActive(piece.part == gameRecord.myPart && piece.isAlive());
-            }
-            runnable.run();
-        });
+        gameRecord.listOfMove.add(move);
+        gameRecord.listOfPieces.add(Piece.copyCurrentPieces());
+        gameRecord.listOfState.add(State.checkState(Piece.copyCurrentPieces(), gameRecord.listOfPart.getLast(), gameRecord));
+        gameRecord.listOfPart.add(Part.getOpposite(gameRecord.listOfPart.getLast()));
+        movePieceAndUpdatePlace(move, displayForward, inProcess);
         WebsiteService.getService().setGameComeEnd(State.isOver(gameRecord.listOfState.getLast()));
     }
     //恢复棋子原有布局并设置活性(用于恢复未结束棋局)，同时维护并更新piece.currentPlace和Piece.currentPieces
@@ -171,34 +156,33 @@ public class GameService extends AbstractService{
         }
     }
     //开启棋子移动的动画并更新棋子位置信息
-    private static void movePieceAndUpdatePlace(Move move, int moveOrientation, int stepLength, Runnable onFinish){
+    private static void movePieceAndUpdatePlace(Move move, int moveOrientation, Runnable onFinish){
         Piece piece = Move.getMovingPiece(move);
         if(moveOrientation == displayForward){
             Place target = move.to;
             piece.currentPlace = target;
             piece.pieceComponent.movePieceWithAnimation(piece.pieceComponent.getLocation(),
                     PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(target)),
-                    stepLength, () -> {
+                    2, () -> {
                         if((GameService.gameRecord.listOfState.getLast() == State.Draw && ! Data.data.accountInfo.canMoveWhenDraw)
                             || (State.isOver(GameService.gameRecord.listOfState.getLast()) && GameService.gameRecord.listOfState.getLast() != State.Draw)) {
                             piece.pieceComponent.inActivateAllPieces();
                         } else if(piece.isAlive()){
                             piece.pieceComponent.changePiecesActivityByPart(Part.getOpposite(GameService.gameRecord.listOfPart.get(GameService.currentStep)));
                         }
-                    },
-                    () -> {
+                    }, () -> {
                         if(move.isEat){
                             move.eatenPiece.pieceComponent.goDie(true);
                             Piece.updateCurrentPieces();
                         }
-                    });
+                    }, !move.isEat);
         }else if(moveOrientation == displayBackward){
             Place target = move.from;
             piece.currentPlace = target;
             piece.pieceComponent.movePieceWithAnimation(
                 piece.pieceComponent.getLocation(),
                 PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(target)),
-                stepLength, null, () -> {
+                    2, null, () -> {
                     if(move.isEat){
                         PieceComponent eatenPieceComponent = move.eatenPiece.pieceComponent;
                         move.eatenPiece.currentPlace = move.to;
@@ -315,7 +299,7 @@ public class GameService extends AbstractService{
                         currentStep ++;
                         ((DisplayPanel)gameWindow.getComponent(
                                 "gameWindow.panel.displayPanel")).notifyStepChange();
-                        movePieceAndUpdatePlace(move, displayForward, 2, () -> {
+                        movePieceAndUpdatePlace(move, displayForward, () -> {
                             try { Thread.sleep(300); } catch (InterruptedException _) {}
                         });
                     }else if(displayOrientation == displayBackward && currentStep > 0){
@@ -323,7 +307,7 @@ public class GameService extends AbstractService{
                         currentStep --;
                         ((DisplayPanel)gameWindow.getComponent(
                                 "gameWindow.panel.displayPanel")).notifyStepChange();
-                        movePieceAndUpdatePlace(prevoiusMove, displayBackward, 2, () -> {
+                        movePieceAndUpdatePlace(prevoiusMove, displayBackward, () -> {
                             try { Thread.sleep(300); } catch (InterruptedException _) {}
                         });
                     }else{
@@ -340,10 +324,10 @@ public class GameService extends AbstractService{
         }else{
             if(displayOrientation == displayForward){
                 Move move = gameRecord.listOfMove.get(currentStep);
-                movePieceAndUpdatePlace(move, displayForward, 2, null);
+                movePieceAndUpdatePlace(move, displayForward, null);
             }else if(displayOrientation == displayBackward){
                 Move previousMove = gameRecord.listOfMove.get(currentStep - 1);
-                movePieceAndUpdatePlace(previousMove, displayBackward, 2, null);
+                movePieceAndUpdatePlace(previousMove, displayBackward, null);
             }
         }
     }

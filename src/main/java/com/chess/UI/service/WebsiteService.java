@@ -337,7 +337,11 @@ public class WebsiteService extends AbstractService {
                             handleChatMsg(msg);
                             break;
                         case MOVE:
-                            GameService.updatePieceAndRecord((Move)msg.message);
+                            GameService.updatePieceAndRecord((Move)msg.message, () -> {
+                                for(Piece piece : Piece.pieceList){
+                                    if(piece != Piece.Null_Piece) piece.pieceComponent.setActive(piece.part == GameService.gameRecord.myPart && piece.isAlive());
+                                }
+                            });
                             GameService.highlightMove((Move)msg.message);
                             break;
                     }
@@ -445,8 +449,12 @@ public class WebsiteService extends AbstractService {
                             handleChatMsg(msg);
                             break;
                         case MOVE:
-                            GameService.updatePieceAndRecord((Move)msg.message,
-                                    () -> GameService.highlightMove((Move)msg.message));
+                            GameService.updatePieceAndRecord((Move)msg.message, () -> {
+                                for(Piece piece : Piece.pieceList){
+                                    if(piece != Piece.Null_Piece) piece.pieceComponent.setActive(piece.part == GameService.gameRecord.myPart && piece.isAlive());
+                                }
+                            });
+                            GameService.highlightMove((Move)msg.message);
                             break;
                     }
                 }else{
