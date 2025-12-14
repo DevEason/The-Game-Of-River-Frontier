@@ -63,11 +63,7 @@ public class GameService extends AbstractService{
                     Move aiMove = ParallelAlphaBeta.search(Piece.copyCurrentPieces(), Part.getOpposite(GameService.gameRecord.myPart),
                             GameService.aiDepth, GameService.gameRecord);
                     stopAIThinkingUI();
-                    updatePieceAndRecord(aiMove, () -> {
-                        for(Piece piece : Piece.pieceList){
-                            if(piece != Piece.Null_Piece) piece.pieceComponent.setActive(piece.part == gameRecord.myPart && piece.isAlive());
-                        }
-                    });
+                    updatePieceAndRecord(aiMove);
                     highlightMove(aiMove);
                 }
             ).start();
@@ -80,20 +76,26 @@ public class GameService extends AbstractService{
         gameRecord.myPart = myPart;
     }
     //根据一个Move对象来更新所有棋子和状态(用于联网和AI)
-    public static void updatePieceAndRecord(Move move, Runnable inProcess){
+    public static void updatePieceAndRecord(Move move){
+        //更新游戏记录
         currentStep++;
         gameRecord.listOfMove.add(move);
+        Move.getMovingPiece(move).currentPlace = move.to;
+        if(move.isEat) move.eatenPiece.currentPlace = Place.NULL_PLACE;
+        Piece.updateCurrentPieces();
         gameRecord.listOfPieces.add(Piece.copyCurrentPieces());
         State state = State.checkState(Piece.copyCurrentPieces(), gameRecord.listOfPart.getLast(), gameRecord);
         gameRecord.listOfState.add(state);
         gameRecord.listOfPart.add(Part.getOpposite(gameRecord.listOfPart.getLast()));
+        //音乐
         if (State.isOver(state)) {
             ChessSound.playStateSound(state, GameService.gameRecord.myPart);
             ChessSound.stopSound(SoundType.GAME_START);
         } else if (state == State.Red_Be_Checked || state == State.Black_Be_Checked) {
             ChessSound.playStateSound(state, GameService.gameRecord.myPart);
         }
-        movePieceAndUpdatePlace(move, displayForward, inProcess);
+        //
+        movePieceAndUpdatePlace(move, displayForward, null);
         WebsiteService.getService().setGameComeEnd(State.isOver(gameRecord.listOfState.getLast()));
     }
     //恢复棋子原有布局并设置活性(用于恢复未结束棋局)，同时维护并更新piece.currentPlace和Piece.currentPieces
@@ -172,14 +174,14 @@ public class GameService extends AbstractService{
             piece.pieceComponent.movePieceWithAnimation(piece.pieceComponent.getLocation(),
                     PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(target)),
                     2, () -> {
-                        if((GameService.gameRecord.listOfState.getLast() == State.Draw && ! Data.data.accountInfo.canMoveWhenDraw)
-                            || (State.isOver(GameService.gameRecord.listOfState.getLast()) && GameService.gameRecord.listOfState.getLast() != State.Draw)) {
+                        if ((GameService.gameRecord.listOfState.getLast() == State.Draw && !Data.data.accountInfo.canMoveWhenDraw)
+                                || (State.isOver(GameService.gameRecord.listOfState.getLast()) && GameService.gameRecord.listOfState.getLast() != State.Draw)) {
                             piece.pieceComponent.inActivateAllPieces();
-                        } else if(piece.isAlive()){
+                        } else if (piece.isAlive()) {
                             piece.pieceComponent.changePiecesActivityByPart(Part.getOpposite(GameService.gameRecord.listOfPart.get(GameService.currentStep)));
                         }
                     }, () -> {
-                        if(move.isEat){
+                        if (move.isEat) {
                             move.eatenPiece.pieceComponent.goDie(true);
                             Piece.updateCurrentPieces();
                         }
