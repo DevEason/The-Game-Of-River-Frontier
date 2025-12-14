@@ -81,20 +81,22 @@ public class GameService extends AbstractService{
     }
     //根据一个Move对象来更新所有棋子和状态(用于联网和AI)
     public static void updatePieceAndRecord(Move move, Runnable inProcess){
-        currentStep++;
-        gameRecord.listOfMove.add(move);
-        gameRecord.listOfPieces.add(Piece.copyCurrentPieces());
-        State state = State.checkState(Piece.copyCurrentPieces(), gameRecord.listOfPart.getLast(), gameRecord);
-        gameRecord.listOfState.add(state);
-        gameRecord.listOfPart.add(Part.getOpposite(gameRecord.listOfPart.getLast()));
-        if (State.isOver(state)) {
-            ChessSound.playStateSound(state, GameService.gameRecord.myPart);
-            ChessSound.stopSound(SoundType.GAME_START);
-        } else if (state == State.Red_Be_Checked || state == State.Black_Be_Checked) {
-            ChessSound.playStateSound(state, GameService.gameRecord.myPart);
-        }
-        movePieceAndUpdatePlace(move, displayForward, inProcess);
-        WebsiteService.getService().setGameComeEnd(State.isOver(gameRecord.listOfState.getLast()));
+        movePieceAndUpdatePlace(move, displayForward, () -> {
+            currentStep++;
+            gameRecord.listOfMove.add(move);
+            gameRecord.listOfPieces.add(Piece.copyCurrentPieces());
+            State state = State.checkState(Piece.copyCurrentPieces(), gameRecord.listOfPart.getLast(), gameRecord);
+            gameRecord.listOfState.add(state);
+            gameRecord.listOfPart.add(Part.getOpposite(gameRecord.listOfPart.getLast()));
+            gameContentPaneListener.update();
+            if (State.isOver(state)) {
+                ChessSound.playStateSound(state, GameService.gameRecord.myPart);
+                ChessSound.stopSound(SoundType.GAME_START);
+            } else if (state == State.Red_Be_Checked || state == State.Black_Be_Checked) {
+                ChessSound.playStateSound(state, GameService.gameRecord.myPart);
+            }
+            WebsiteService.getService().setGameComeEnd(State.isOver(gameRecord.listOfState.getLast()));
+        });
     }
     //恢复棋子原有布局并设置活性(用于恢复未结束棋局)，同时维护并更新piece.currentPlace和Piece.currentPieces
     public void reinstatePieces(GameRecord gameRecord){
