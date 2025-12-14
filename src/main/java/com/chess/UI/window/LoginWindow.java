@@ -44,12 +44,14 @@ public class LoginWindow extends AbstractWindow<AccountService> {
     protected void initWindowContent() {
         if(noVisitorOption){
             setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
-                    "登录/注册","黑体",40,80,300,400,40,1, universalContentPane.BgPhoto.TaiJi));
+                    "登录/注册","黑体",40,80,300,400,40,1,
+                    universalContentPane.BgPhoto.TaiJi, -8, -16));
             setLayout(new MigLayout("insets 0","20%[60%]20%","15%[15%]10%[15%]"));
 
         }else{
             setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
-                    "中国象棋欢迎你","黑体",40,110,400,550,40,1, universalContentPane.BgPhoto.TaiJi));
+                    "中国象棋欢迎你","黑体",40,110,400,550,40,1,
+                    universalContentPane.BgPhoto.TaiJi, -8, -16));
             setLayout(new MigLayout("insets 0","20%[60%]20%","13%[12%]6%[12%]6%[12%]"));
         }
         addComponent(this,"loginWindow.button.login",

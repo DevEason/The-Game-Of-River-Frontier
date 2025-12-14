@@ -20,13 +20,10 @@ import java.util.Objects;
 public class universalContentPane extends JPanel {
     private final Data.AccountInfo.Skin skin;
 
-    private final String text;
-    private final String font;
+    private final String text, font;
 
-    private final int textSize;
-    private final int textHeight;
-    public final int width;
-    public final int height;
+    private final int textSize, textHeight;
+    public final int width, height;
     private final int sideLength;
     private final int stripeHeight;
 
@@ -38,6 +35,7 @@ public class universalContentPane extends JPanel {
     private BufferedImage snapShot;
     BgPhoto bgPhoto = null;
     Image scaledImage = null;
+    int bgX = 0, bgY = 0;
 
     public static List<Place> validPlaces = null;
     public static Place nearestValidPlace = Place.NULL_PLACE;
@@ -85,11 +83,17 @@ public class universalContentPane extends JPanel {
     }
 
     public universalContentPane(Data.AccountInfo.Skin skin, String text,
-                                String font, int textSize, int textHeight,
-                                int width, int height,
+                                String font, int textSize, int textHeight, int width, int height,
                                 int sideLength, int stripeHeight, BgPhoto bgPhoto){
         this(skin, text, font, textSize, textHeight, width, height, sideLength, stripeHeight);
         this.bgPhoto = bgPhoto;
+    }
+
+    public universalContentPane(Data.AccountInfo.Skin skin, String text,
+                                String font, int textSize, int textHeight, int width, int height,
+                                int sideLength, int stripeHeight, BgPhoto bgPhoto, int bgX, int bgY){
+        this(skin, text, font, textSize, textHeight, width, height, sideLength, stripeHeight, bgPhoto);
+        this.bgX = bgX; this.bgY = bgY;
     }
 
     public universalContentPane(Data.AccountInfo.Skin skin, String text,
@@ -183,7 +187,7 @@ public class universalContentPane extends JPanel {
         g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         //画背景
-        if(Data.data.accountInfo.skin == Data.AccountInfo.Skin.Classic){
+        if(Data.data.accountInfo.skin == Data.AccountInfo.Skin.Classic || bgPhoto == null){
             Data.AccountInfo.historySoundIndex = 0;
             if(skin == Data.AccountInfo.Skin.Wooden_Background){
                 // 画木板桌面
@@ -226,11 +230,8 @@ public class universalContentPane extends JPanel {
             }
         }else if(Data.data.accountInfo.skin == Data.AccountInfo.Skin.Photo){
             Data.AccountInfo.historySoundIndex = 1;
-            if(forGame) {
-                drawGameWindow(g2d);
-            }else{
-                g2d.drawImage(getScaledImage(), 0, 0, null);
-            }
+            if(forGame) drawGameWindow(g2d);
+            else g2d.drawImage(getScaledImage(), bgX, bgY, null);
         }
 
         if (text != null) {
@@ -295,11 +296,9 @@ public class universalContentPane extends JPanel {
                 textY = 290;
             }
             Color innerColor;
-            if(part == Part.Black){
-                innerColor = new Color(23, 22, 19);
-            }else{
-                innerColor = new Color(180, 30, 30);
-            }
+            if(part == Part.Black) innerColor = new Color(23, 22, 19);
+            else innerColor = new Color(180, 30, 30);
+
             Shape textShape = new Font("黑体", Font.BOLD, 40).
                     createGlyphVector(g2d.getFontRenderContext(), state.toString()).getOutline();
 
@@ -321,7 +320,7 @@ public class universalContentPane extends JPanel {
         if(forGame && !seeHistory){
             g2d.setFont(new Font("黑体", Font.PLAIN, 25));
             g2d.setColor(Color.DARK_GRAY);
-            g2d.drawString(String.valueOf(GameService.currentStep), 1250, 75);
+            g2d.drawString(String.valueOf(GameService.currentStep), 1230, 75);
         }
 
         revalidate();

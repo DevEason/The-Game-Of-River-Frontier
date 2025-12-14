@@ -33,7 +33,8 @@ public class AIConfigureDialog extends AbstractDialog<GameService> {
     }
     private void initChoosePartDialog(){
         setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
-                "选择势力和AI搜索深度", "黑体", 26, 40, 500, 400, 30, 1, universalContentPane.BgPhoto.ZhuZi));
+                "选择势力和AI搜索深度", "黑体", 26, 40, 500, 400, 30, 1,
+                universalContentPane.BgPhoto.HeiShan, -70, 0));
         setLayout(new MigLayout("insets 0", "10%[2%]10%[18%]13%[20%]5%[12%]10%", "15%[12%]5%[12%]5%[12%]5%[12%]5%[12%]5%"));
         addComponent(this, "AIConfigureDialog.JLabel.myPart",
                 new JLabel("我：", SwingConstants.CENTER), "cell 0 0, span 2 1, grow",
@@ -92,7 +93,7 @@ public class AIConfigureDialog extends AbstractDialog<GameService> {
         addComponent(this, "AIConfigureDialog.JLabel.AIDepth",
                 new JLabel("AI搜索深度", SwingConstants.CENTER), "cell 2 1, span 1 3, grow",
                 label -> {
-                    label.setFont(new Font("黑体", Font.BOLD, 20));
+                    label.setFont(new Font("黑体", Font.BOLD, 22));
                     label.setForeground(Color.BLACK);
                 });
         addComponent(this, "AIConfigureDialog.BetterButton.next",

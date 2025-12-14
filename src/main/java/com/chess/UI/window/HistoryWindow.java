@@ -47,8 +47,7 @@ public class HistoryWindow extends AbstractWindow<HistoryService> {
                     label.setForeground(Color.BLACK);
                 });
         addComponent(this, "historyWindow.label.chessLevelValue",
-                new JLabel(String.valueOf(Data.data.accountInfo.user.level),
-                        SwingConstants.CENTER), "cell 1 0, grow",
+                new JLabel(String.format("%.1f", Data.data.accountInfo.level), SwingConstants.CENTER), "cell 1 0, grow",
                 label -> {
                     label.setFont(new Font("黑体", Font.BOLD, 30));
                     label.setForeground(Color.BLACK);
@@ -88,7 +87,7 @@ public class HistoryWindow extends AbstractWindow<HistoryService> {
                     label.setForeground(Color.BLACK);
                 });
         addComponent(this, "historyWindow.label.aiBattleValue",
-                new JLabel("0/" + Data.getGameNum(GameMode.playWithAI),
+                new JLabel(Data.data.accountInfo.winAI + "/" + Data.getGameNum(GameMode.playWithAI),
                         SwingConstants.CENTER), "cell 1 3, grow",
                 label -> {
                     label.setFont(new Font("黑体", Font.BOLD, 30));
@@ -102,7 +101,7 @@ public class HistoryWindow extends AbstractWindow<HistoryService> {
                     label.setForeground(Color.BLACK);
                 });
         addComponent(this, "historyWindow.label.websiteBattleValue",
-                new JLabel("0/" + Data.getGameNum(GameMode.playOnWebsite),
+                new JLabel(Data.data.accountInfo.winOnline + "/" + Data.getGameNum(GameMode.playOnWebsite),
                         SwingConstants.CENTER), "cell 1 4, grow",
                 label -> {
                     label.setFont(new Font("黑体", Font.BOLD, 30));
@@ -138,13 +137,13 @@ public class HistoryWindow extends AbstractWindow<HistoryService> {
                         JMenuItem deleteRecord = new JMenuItem("删除该记录");
                             deleteRecord.setFont(new Font("仿宋",Font.BOLD,18));
                             deleteRecord.addActionListener(_ -> service.deleteRecord(gameRecord));
-                            deleteRecord.setBackground(new Color(255, 211, 135, 255));
+                            deleteRecord.setBackground(new Color(196, 207, 255, 255));
                         JMenuItem changeGameName = new JMenuItem("重命名");
                             changeGameName.setFont(new Font("仿宋",Font.BOLD,18));
                             changeGameName.addActionListener(_ ->
                                     new GameNameChangeDialog(this,gameRecord).openDialog());
-                            changeGameName.setBackground(new Color(255, 211, 135, 255));
-                        menu.setBackground(new Color(244, 159, 105, 255));
+                            changeGameName.setBackground(new Color(196, 207, 255, 255));
+                        menu.setBackground(new Color(73, 113, 232, 255));
                         menu.add(changeGameName);
                         menu.add(deleteRecord);
                     });
@@ -167,7 +166,7 @@ public class HistoryWindow extends AbstractWindow<HistoryService> {
         remove(getComponent("historyWindow.label.aiBattleValue"));
         remove(getComponent("historyWindow.label.websiteBattleValue"));
         addComponent(this, "historyWindow.label.chessLevelValue",
-                new JLabel(String.valueOf(Data.data.accountInfo.user.level),
+                new JLabel(String.valueOf(Data.data.accountInfo.level),
                         SwingConstants.CENTER), "cell 1 0, grow",
                 label -> {
                     label.setFont(new Font("黑体", Font.BOLD, 30));

@@ -28,6 +28,7 @@ public class GameRecord implements Serializable
 
     public String gameName;
     public String webOpponentName;
+    public double webOpponentLevel;
     public Part myPart;
     public int gameID;
     public LocalDateTime startTime;

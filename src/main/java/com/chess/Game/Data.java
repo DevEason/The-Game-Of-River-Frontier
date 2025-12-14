@@ -2,8 +2,8 @@ package com.chess.Game;
 
 import com.chess.Game.GameRecord.GameMode;
 import com.chess.Game.GameRecord.GameRecord;
+import com.chess.Game.GameRecord.State;
 
-import java.awt.*;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -52,12 +52,22 @@ public class Data implements Serializable {
         private static final long serialVersionUID = 1L;
 
         public User user = new User();
-        public Skin skin = Skin.Classic; //枚举类已经包含对象，不用也无法创建对象
+        public Skin skin = Skin.Photo; //枚举类已经包含对象，不用也无法创建对象
         public LAN lan = new LAN();
+
+        public boolean saveUnstartedGame = true;
+        public boolean canMoveWhenDraw = true;
+
         public int defaultAIDepth = 4;
+        public int buttonAlpha = 130;
+        public int sliderAlpha = 200;
+
         public int defaultVolume = 30;
-        public int buttonAlpha = 255;
         public static int historySoundIndex;
+
+        public int winAI = 0;
+        public int winOnline = 0;
+        public double level;
 
         /**
          * 游戏皮肤
@@ -91,11 +101,27 @@ public class Data implements Serializable {
 
     public static int getGameNum(GameMode gameMode){
         int num = 0;
-        List<GameRecord> list = Data.data.listOfGameRecord;
+        List<GameRecord> list = data.listOfGameRecord;
         if(list.isEmpty()) return 0;
         for(GameRecord gameRecord : list){
             if(gameRecord.gameMode == gameMode) num ++;
         }
         return num;
+    }
+
+    public static void updateChessLevel(){
+        double result = 0;
+        for(GameRecord gameRecord : data.listOfGameRecord){
+            if(gameRecord.myPart != null){
+                if (gameRecord.gameMode == GameMode.playWithAI &&
+                        State.isWin(gameRecord.myPart, gameRecord.listOfState.getLast())) {
+                    result += gameRecord.aiDepth * 0.2;
+                } else if (gameRecord.gameMode == GameMode.playOnWebsite &&
+                        State.isWin(gameRecord.myPart, gameRecord.listOfState.getLast())) {
+                    result += gameRecord.webOpponentLevel * 0.5;
+                }
+            }
+        }
+        data.accountInfo.level = result;
     }
 }

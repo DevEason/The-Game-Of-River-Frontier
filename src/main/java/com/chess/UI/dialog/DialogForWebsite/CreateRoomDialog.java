@@ -4,6 +4,7 @@ import com.chess.Game.Data;
 import com.chess.UI.component.button.BetterButton;
 import com.chess.UI.component.otherComponents.universalContentPane;
 import com.chess.UI.dialog.AbstractDialog;
+import com.chess.UI.service.GameService;
 import com.chess.UI.service.WebsiteService;
 import com.chess.UI.service.WebsiteService.Side;
 import net.miginfocom.swing.MigLayout;
@@ -27,8 +28,9 @@ public class CreateRoomDialog extends AbstractDialog<WebsiteService> {
     }
     private void initCreateRoomDialog(){
         setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
-                "创建房间", "黑体", 25, 50, 600, 500, 30, 1, universalContentPane.BgPhoto.MeiHua));
-        setLayout(new MigLayout("insets 0", "10%[10%]5%[15%]15%[15%]5%[15%]10%", "20%[15%]10%[15%]5%[15%]5%[10%]5%"));
+                "创建房间", "黑体", 25, 50, 600, 500, 30, 1,
+                universalContentPane.BgPhoto.ZhuZi, -400, 0));
+        setLayout(new MigLayout("insets 0", "5%[10%]10%[15%]15%[15%]5%[15%]10%", "20%[15%]10%[15%]5%[15%]5%[10%]5%"));
         addComponent(this, "createRoomDialog.label.ip",
                 new JLabel("本机IP", SwingConstants.CENTER), "cell 0 0, grow", jLabel -> {
                     jLabel.setFont(new Font("黑体", Font.BOLD, 25));
@@ -61,7 +63,7 @@ public class CreateRoomDialog extends AbstractDialog<WebsiteService> {
                     });
                 });
         addComponent(this, "createRoomDialog.JLabel.stateMessage",
-                new JLabel("", SwingConstants.CENTER), "cell 0 2, span 4 1, grow",
+                new JLabel("", SwingConstants.LEFT), "cell 0 2, span 4 1, grow",
                 jLabel -> {
                     jLabel.setFont(new Font("黑体", Font.PLAIN, 25));
                     jLabel.setForeground(Color.BLACK);

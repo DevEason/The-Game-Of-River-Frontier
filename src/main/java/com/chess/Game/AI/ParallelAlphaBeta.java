@@ -286,6 +286,7 @@ public class ParallelAlphaBeta
             {
                 future.cancel(true);
                 System.err.println("搜索超时");
+                e.printStackTrace();
             } catch (Exception e)
             {
                 //忽略异常

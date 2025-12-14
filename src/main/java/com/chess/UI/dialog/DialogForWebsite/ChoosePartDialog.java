@@ -33,7 +33,7 @@ public class ChoosePartDialog extends AbstractDialog<WebsiteService> {
     }
     private void initChoosePartDialog(){
         setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
-                "选择势力", "黑体", 25, 50, 500, 400, 30, 1, universalContentPane.BgPhoto.ZhuZi));
+                "选择势力", "黑体", 25, 50, 500, 400, 30, 1, universalContentPane.BgPhoto.HeiShan));
         setLayout(new MigLayout("insets 0", "5%[20%]10%[12%]6%[12%]10%[20%]5%", "15%[12%]5%[12%]5%[12%]5%[12%]5%[12%]5%"));
         addComponent(this, "choosePartDialog.JLabel.myPart",
                 new JLabel("我方：", SwingConstants.CENTER), "cell 0 0, span 2 1, grow",
@@ -60,17 +60,20 @@ public class ChoosePartDialog extends AbstractDialog<WebsiteService> {
         addComponent(this, "choosePartDialog.BetterButton.selectRed",
                 new BetterButton("选择红方", Color.RED), "cell 1 1, span 2 1, grow",
                 betterButton -> betterButton.addActionListener(_ ->{
-                    getService().choosePart(side, Part.Red);
+                    if(!getService().isEnemyInGame()) getService().choosePart(side, Part.Red);
+                    else ((JLabel)getComponent("choosePartDialog.JLabel.stateMessage")).setText("对方已在游戏中，无法改变势力");
                 }));
         addComponent(this, "choosePartDialog.BetterButton.selectBlack",
                 new BetterButton("选择黑方", Color.BLACK), "cell 1 2, span 2 1, grow",
                 betterButton -> betterButton.addActionListener(_ ->{
-                    getService().choosePart(side, Part.Black);
+                    if(!getService().isEnemyInGame()) getService().choosePart(side, Part.Black);
+                    else ((JLabel)getComponent("choosePartDialog.JLabel.stateMessage")).setText("对方已在游戏中，无法改变势力");
                 }));
         addComponent(this, "choosePartDialog.BetterButton.randomSelect",
                 new BetterButton("随机选择", new Color(50, 73, 55)), "cell 1 3, span 2 1, grow",
                 betterButton -> betterButton.addActionListener(_ -> {
-                    getService().randomPart(side);
+                    if(!getService().isEnemyInGame()) getService().randomPart(side);
+                    else ((JLabel)getComponent("choosePartDialog.JLabel.stateMessage")).setText("对方已在游戏中，无法改变势力");
                 }));
         addComponent(this, "choosePartDialog.JLabel.stateMessage",
                 new JLabel("", SwingConstants.CENTER), "cell 0 4, span 3 1, grow",

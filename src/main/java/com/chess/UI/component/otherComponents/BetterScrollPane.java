@@ -3,10 +3,9 @@ package com.chess.UI.component.otherComponents;
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicScrollBarUI;
 import java.awt.*;
-import java.awt.image.BufferedImage;
 
 public class BetterScrollPane extends JScrollPane {
-    private static BufferedImage parentSnapshot;
+    private boolean hasBorder = true;
     public BetterScrollPane(JPanel listPanel) {
         super(listPanel);
         setBorder(BorderFactory.createEmptyBorder(15, 10, 15, 10));
@@ -56,20 +55,22 @@ public class BetterScrollPane extends JScrollPane {
         getVerticalScrollBar().setUnitIncrement(45);
     }
 
+    public BetterScrollPane(JPanel listPanel, boolean hasBorder){
+        this(listPanel);
+        this.hasBorder = hasBorder;
+    }
+
     @Override
     protected void paintComponent(Graphics g){
         Graphics2D g2 = (Graphics2D) g.create();
         //抗锯齿
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        //画背景（不能只设成透明，不然会有重影）
-//        if (parentSnapshot == null) {
-//            parentSnapshot = ((universalContentPane)getParent()).snapMyself();
-//        }
-//        g2.drawImage(parentSnapshot, -getX(), -getY(), null);
-        //画边框
-        g2.setStroke(new BasicStroke(2f));
-        g2.setColor(new Color(97, 58, 35));
-        g2.drawRoundRect(2, 2, getWidth()-4, getHeight()-4, 10, 10);
+        if(hasBorder){
+            //画边框
+            g2.setStroke(new BasicStroke(2f));
+            g2.setColor(new Color(97, 58, 35));
+            g2.drawRoundRect(2, 2, getWidth()-4, getHeight()-4, 10, 10);
+        }
     }
 }
