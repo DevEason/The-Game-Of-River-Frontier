@@ -12,6 +12,11 @@ import java.util.concurrent.*;
 import static com.chess.Game.GameRecord.State.getRestPieces;
 
 /**
+ * <b>Discription:</b>多核优化后的α-β剪枝算法（核心）
+ * <p>
+ * <br> 包括最主要search方法，及search调用的对于不同情况的进行的搜索模式的方法
+ * </p>
+ *
  * @author LWAN
  */
 public class ParallelAlphaBeta
