@@ -141,11 +141,11 @@ public class Data implements Serializable {
             if(myPart != null) isWin = State.isWin(myPart, lastState);
             if(gameRecord.gameMode == GameMode.playOnWebsite){
                 winOnline += isOver && isWin ? 1 : 0;
-                loseOnline += isOver && !isWin ? 1 : 0;
+                loseOnline += isOver && !isWin && lastState != State.Draw ? 1 : 0;
                 drawOnline += lastState == State.Draw ? 1 : 0;
             }else if(gameRecord.gameMode == GameMode.playWithAI){
                 winAI += isOver && isWin ? 1 : 0;
-                loseAI += isOver && !isWin ? 1 : 0;
+                loseAI += isOver && !isWin && lastState != State.Draw ? 1 : 0;
                 drawAI += lastState == State.Draw ? 1 : 0;
                 notOverAI += isOver ? 0 : 1;
             }
