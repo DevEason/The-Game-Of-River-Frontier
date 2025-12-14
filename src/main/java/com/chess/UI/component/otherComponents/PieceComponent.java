@@ -241,7 +241,7 @@ public class PieceComponent extends JComponent {
                         ChessSound.playSound(SoundType.PIECE_MOVE, false);
                         previousMoveHasEnd = false;
                         //更新UI，更新游戏记录，自动换方
-                        GameService.updatePieceAndRecord(aiMove[0], null);
+                        GameService.updatePieceAndRecord(aiMove[0]);
                         GameService.highlightMove(aiMove[0]);
                     }
                     if(!GameService.aiPlayForMe && i % 2 != 0) {
