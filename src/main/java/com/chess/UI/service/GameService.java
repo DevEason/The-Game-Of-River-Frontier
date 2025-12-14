@@ -77,6 +77,7 @@ public class GameService extends AbstractService{
     }
     //根据一个Move对象来更新所有棋子和状态(用于联网和AI)
     public static void updatePieceAndRecord(Move move){
+        //更新游戏记录
         currentStep++;
         gameRecord.listOfMove.add(move);
         Move.getMovingPiece(move).currentPlace = move.to;
@@ -86,13 +87,14 @@ public class GameService extends AbstractService{
         State state = State.checkState(Piece.copyCurrentPieces(), gameRecord.listOfPart.getLast(), gameRecord);
         gameRecord.listOfState.add(state);
         gameRecord.listOfPart.add(Part.getOpposite(gameRecord.listOfPart.getLast()));
+        //音乐
         if (State.isOver(state)) {
             ChessSound.playStateSound(state, GameService.gameRecord.myPart);
             ChessSound.stopSound(SoundType.GAME_START);
         } else if (state == State.Red_Be_Checked || state == State.Black_Be_Checked) {
             ChessSound.playStateSound(state, GameService.gameRecord.myPart);
         }
-
+        //
         movePieceAndUpdatePlace(move, displayForward, null);
         WebsiteService.getService().setGameComeEnd(State.isOver(gameRecord.listOfState.getLast()));
     }

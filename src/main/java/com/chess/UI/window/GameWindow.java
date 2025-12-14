@@ -256,7 +256,8 @@ public class GameWindow extends AbstractWindow<GameService> {
                         checkButton -> checkButton.addMouseListener(new MouseAdapter() {
                             @Override
                             public void mouseClicked(MouseEvent e) {
-                                if(GameService.gameRecord.listOfPart.getLast() == GameService.myPart || checkButton.isSelected()){
+                                if((GameService.gameRecord.listOfPart.getLast() == GameService.myPart && GameService.aiEndPlay && PieceComponent.previousMoveHasEnd)
+                                        || checkButton.isSelected()){
                                     ((JLabel)getComponent("gameWindow.JLabel.AIPlayTip")).setText("");
                                     checkButton.actionPerformer();
                                     GameService.aiPlayForMe = checkButton.isSelected();

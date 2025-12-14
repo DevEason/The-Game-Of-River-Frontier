@@ -43,7 +43,7 @@ public class PieceComponent extends JComponent {
     private volatile boolean running;
     private boolean aiThinking = false;
     private static final Object aiSearchingLock = new Object();
-    public static volatile boolean previousMoveHasEnd;
+    public static volatile boolean previousMoveHasEnd = true;
     private int i;
     //被吃的棋子队列
     public static int deathRedIndex = 0;
