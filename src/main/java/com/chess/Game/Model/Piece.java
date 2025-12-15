@@ -2,7 +2,6 @@ package com.chess.Game.Model;
 
 import com.chess.UI.component.otherComponents.PieceComponent;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -25,8 +24,8 @@ public enum Piece {
     Black_Horse1(Part.Black, "馬", Role.Horse, Value.Horse, Place.of(1,0)),
     Black_Horse2(Part.Black, "馬", Role.Horse, Value.Horse, Place.of(7,0)),
 
-    Black_Car1(Part.Black, "車", Role.Car, Value.Horse, Place.of(0,0)),
-    Black_Car2(Part.Black, "車", Role.Car, Value.Horse, Place.of(8,0)),
+    Black_Car1(Part.Black, "車", Role.Car, Value.Car, Place.of(0,0)),
+    Black_Car2(Part.Black, "車", Role.Car, Value.Car, Place.of(8,0)),
 
     Black_Cannon1(Part.Black, "炮", Role.Cannon, Value.Cannon, Place.of(1,2)),
     Black_Cannon2(Part.Black, "炮", Role.Cannon, Value.Cannon, Place.of(7,2)),
@@ -49,8 +48,8 @@ public enum Piece {
     Red_Horse1(Part.Red, "馬", Role.Horse, Value.Horse, Place.of(1,9)),
     Red_Horse2(Part.Red, "馬", Role.Horse, Value.Horse, Place.of(7,9)),
 
-    Red_Car1(Part.Red, "車", Role.Car, Value.Horse, Place.of(0,9)),
-    Red_Car2(Part.Red, "車", Role.Car, Value.Horse, Place.of(8,9)),
+    Red_Car1(Part.Red, "車", Role.Car, Value.Car, Place.of(0,9)),
+    Red_Car2(Part.Red, "車", Role.Car, Value.Car, Place.of(8,9)),
 
     Red_Cannon1(Part.Red, "砲", Role.Cannon, Value.Cannon, Place.of(1,7)),
     Red_Cannon2(Part.Red, "砲", Role.Cannon, Value.Cannon, Place.of(7,7)),

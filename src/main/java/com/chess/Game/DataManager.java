@@ -58,7 +58,7 @@ public class DataManager {
 
     }
 
-    public static boolean saveData(){
+    public static void saveData(){
         try{
             System.out.println("正在尝试保存当前账户的数据...");
             String userName = Data.data.accountInfo.user.userName;
@@ -68,20 +68,9 @@ public class DataManager {
             objectOutputStream.writeObject(Data.data);
             objectOutputStream.flush();
             System.out.println("成功保存数据，把"+userName+"的数据保存到了user/"+userName+"/data");
-            return true;
         } catch (Exception e) {
             System.out.println("保存数据异常，错误信息如下:");
             e.printStackTrace(System.err);
-            return false;
         }
-    }
-
-    //内部枚举类，但是可以通过类名被外部访问
-    public enum DataExceptionType {
-        UserNotFound,
-        MultiDirsWithSameName,
-        OnlyDataNotFound,
-        DataBeDamaged,
-
     }
 }

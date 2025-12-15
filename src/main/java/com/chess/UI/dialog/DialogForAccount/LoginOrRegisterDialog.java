@@ -61,9 +61,12 @@ public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
         if (title.equals("注册")) initRegisterContent();
     }
 
+    //注册
     private void initLoginContent() {
+        //布局
         setLayout(new MigLayout("insets 0",
                 "3%[33%]2%[24%]2%[33%]3%", "10%[20%]10%[20%]10%[20%]10%"));
+        //文字：请输入用户名
         addComponent(this, "loginWindow.loginOrRegisterDialog.JLabel.login.enterUserName",
                 new JLabel("请输入用户名", SwingConstants.CENTER), "cell 0 0, grow, center",
                 label -> {
@@ -71,6 +74,7 @@ public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
                     label.setForeground(Color.BLACK);
                 }
         );
+        //文字：请输入密码
         addComponent(this, "loginWindow.loginOrRegisterDialog.JLabel.login.enterPassword",
                 new JLabel("请输入密码", SwingConstants.CENTER), "cell 0 1, grow, center",
                 label -> {
@@ -78,13 +82,16 @@ public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
                     label.setForeground(Color.BLACK);
                 }
         );
+        //文字输入框：用户名
         addComponent(this, "loginWindow.loginOrRegisterDialog.BetterTextField.login.enterUserName",
                 new BetterTextField(false), "cell 1 0, span 3 1, grow",
                 betterTextField -> {
                     if(nameToRegisterOrLogin != null) betterTextField.setText(nameToRegisterOrLogin);
                 });
+        //密码输入框：密码
         addComponent(this, "loginWindow.loginOrRegisterDialog.BetterPasswordField.login.enterPassword",
                 new BetterPasswordField(false), "cell 1 1,span 3 1, grow");
+        //按钮：登录
         addComponent(this, "loginWindow.loginOrRegisterDialog.button.login",
                 new BetterButton("登录"), "cell 1 2, grow",
             button -> button.addActionListener(_ -> {
@@ -103,9 +110,13 @@ public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
             );
 
     }
+
+    //注册
     private void initRegisterContent() {
+        //布局
         setLayout(new MigLayout("insets 0",
                 "3%[33%]2%[24%]2%[33%]3%", "6%[16%]8%[16%]8%[16%]8%[16%]6%"));
+        //文字：请输入用户名
         addComponent(this, "loginWindow.loginOrRegisterDialog.JLabel.register.enterUserName",
                 new JLabel("请输入用户名", SwingConstants.CENTER), "cell 0 0, grow, center",
                 label -> {
@@ -113,6 +124,7 @@ public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
                     label.setForeground(Color.BLACK);
                 }
         );
+        //文字：请输入密码
         addComponent(this, "loginWindow.loginOrRegisterDialog.JLabel.register.enterPassword",
                 new JLabel("请输入密码", SwingConstants.CENTER), "cell 0 1, grow, center",
                 label -> {
@@ -120,6 +132,7 @@ public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
                     label.setForeground(Color.BLACK);
                 }
         );
+        //文字：请再次输入密码
         addComponent(this, "loginWindow.loginOrRegisterDialog.JLabel.register.enterPassword",
                 new JLabel("再次输入密码", SwingConstants.CENTER), "cell 0 2, grow, center",
                 label -> {
@@ -127,15 +140,19 @@ public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
                     label.setForeground(Color.BLACK);
                 }
         );
+        //文字输入框：用户名
         addComponent(this, "loginWindow.loginOrRegisterDialog.BetterTextField.register.enterUserName",
                 new BetterTextField(false), "cell 1 0, span 3 1, grow",
                 betterTextField -> {
                     if(nameToRegisterOrLogin != null) betterTextField.setText(nameToRegisterOrLogin);
                 });
+        //密码输入框：密码
         addComponent(this, "loginWindow.loginOrRegisterDialog.BetterPasswordField.register.enterPassword",
                 new BetterPasswordField(false), "cell 1 1,span 3 1, grow");
+        //密码输入框：再次输入密码
         addComponent(this, "loginWindow.loginOrRegisterDialog.BetterPasswordField.register.enterPasswordAgain",
                 new BetterPasswordField(false), "cell 1 2,span 3 1, grow");
+        //按钮：注册
         addComponent(this, "loginWindow.loginOrRegisterDialog.button.register",
                 new BetterButton("注册"), "cell 1 3, grow",
                 button -> button.addActionListener(_ -> {

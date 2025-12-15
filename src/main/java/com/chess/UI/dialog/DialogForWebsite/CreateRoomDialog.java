@@ -41,26 +41,21 @@ public class CreateRoomDialog extends AbstractDialog<WebsiteService> {
                 label.setForeground(Color.BLACK);
         });
         addComponent(this, "createRoomDialog.betterButton.refreshLocalIP",
-                new BetterButton("刷新"), "cell 3 0, grow", betterButton -> {
-                    betterButton.addActionListener(_ -> {
-                        ((JLabel) getComponent(
-                        "createRoomDialog.JLabel.LocalIP")).setText(getService().getLocalIP());
-                        System.out.println("刷新本机IP: " + service.getLocalIP());
-                    });
-                });
+                new BetterButton("刷新"), "cell 3 0, grow", betterButton ->
+                        betterButton.addActionListener(_ -> {
+                    ((JLabel) getComponent(
+                    "createRoomDialog.JLabel.LocalIP")).setText(getService().getLocalIP());
+                    System.out.println("刷新本机IP: " + service.getLocalIP());
+                }));
         addComponent(this, "createRoomDialog.betterButton.create",
-                new BetterButton("创建"), "cell 1 1, grow", betterButton -> {
-                    betterButton.addActionListener(_ -> {
-                        getService().createRoom();
-                    });
-                });
+                new BetterButton("创建"), "cell 1 1, grow", betterButton ->
+                        betterButton.addActionListener(_ -> getService().createRoom()));
         addComponent(this, "createRoomDialog.betterButton.cancel",
-                new BetterButton("取消"), "cell 2 1, grow", betterButton -> {
-                    betterButton.addActionListener(_ -> {
-                        getService().giveUpCreateRoom();
-                        ((JLabel)getComponent("createRoomDialog.JLabel.stateMessage")).setText("取消");
-                    });
-                });
+                new BetterButton("取消"), "cell 2 1, grow", betterButton ->
+                        betterButton.addActionListener(_ -> {
+                    getService().giveUpCreateRoom();
+                    ((JLabel)getComponent("createRoomDialog.JLabel.stateMessage")).setText("取消");
+                }));
         addComponent(this, "createRoomDialog.JLabel.stateMessage",
                 new JLabel("", SwingConstants.LEFT), "cell 0 2, span 4 1, grow",
                 jLabel -> {
@@ -69,13 +64,12 @@ public class CreateRoomDialog extends AbstractDialog<WebsiteService> {
                     getService().initCreateRoomLabel(jLabel);
                 });
         addComponent(this, "createRoomDialog.betterButton.choosePart",
-                new BetterButton(null, "/image/goNext.png", 0, 15), "cell 3 3, grow", betterButton -> {
-                    betterButton.addActionListener(_ -> {
-                        if(getService().isSucceedInConnect()){
-                            this.closeDialog();
-                            new ChoosePartDialog(this, Side.HOST).openDialog();
-                        }
-                    });
-                });
+                new BetterButton(null, "/image/goNext.png", 0, 15), "cell 3 3, grow",
+                betterButton -> betterButton.addActionListener(_ -> {
+                    if(getService().isSucceedInConnect()){
+                        this.closeDialog();
+                        new ChoosePartDialog(this, Side.HOST).openDialog();
+                    }
+                }));
     }
 }

@@ -35,9 +35,7 @@ public class GameNameChangeDialog extends AbstractDialog<HistoryService> {
         );
         addComponent(this, "historyWindow.gameNameChangeDialog.betterTextField.enterNewGameName",
                 new BetterTextField(true), "cell 1 0, span 2 1, grow",
-        betterTextField -> {
-                    betterTextField.setText(gameRecord.gameName);
-        });
+        betterTextField -> betterTextField.setText(gameRecord.gameName));
         addComponent(this, "historyWindow.gameNameChangeDialog.betterButton.confirm",
             new BetterButton("确定"), "cell 1 1, grow", button ->
                 button.addActionListener(_ -> {

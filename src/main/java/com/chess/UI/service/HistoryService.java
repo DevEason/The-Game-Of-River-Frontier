@@ -35,11 +35,13 @@ public class HistoryService extends AbstractService{
         HistoryWindow.getHistoryWindow().hideWindow();
     }
 
+    //删除记录
     public void deleteRecord(GameRecord gameRecord){
         UIManager.put("OptionPane.messageFont", new Font("微软雅黑", Font.PLAIN, 18));
         UIManager.put("OptionPane.buttonFont", new Font("黑体", Font.BOLD,16));
         int option = JOptionPane.showOptionDialog(HistoryWindow.getHistoryWindow(),
-                "确认删除\"" + gameRecord.gameName + "\"游戏记录吗？","提示",
+                "<html><font color = 'red'>确认删除\"" + gameRecord.gameName + "\"游戏记录吗？</font>" +
+                        "<br><font color = 'orange'>删除后可能改变棋力等级及其他数据</font></html>","提示",
                 JOptionPane.YES_NO_OPTION,JOptionPane.INFORMATION_MESSAGE, AccountService.icon,
                 new String[]{"确认删除", "取消"},"确认删除");
         if(option == JOptionPane.YES_OPTION) {

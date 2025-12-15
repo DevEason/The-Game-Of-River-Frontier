@@ -21,7 +21,7 @@ import java.util.function.Consumer;
  * - 每个窗口都有一个对应的Service来对各项功能进行具体实现。
  * - 与管理类这种底层操作相关的，只能由Service来交互。
  * 因此，我们在编写窗口的时候需要分三层来写，这样逻辑会更加清晰一些，比如：
- * - EntryWindow <-> EntryService <-> Manager、Tools
+ * - HistoryWindow <-> HistoryService <-> Manager、Tools
  * - GameWindow <-> GameService <-> Manager、Tools
  */
 public abstract class AbstractWindow <R extends AbstractService> extends JFrame {

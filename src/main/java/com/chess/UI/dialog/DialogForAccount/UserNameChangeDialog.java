@@ -41,14 +41,12 @@ public class UserNameChangeDialog extends AbstractDialog<AccountService> {
         );
         addComponent(this,"entryWindow.accountDialog.nameChangeDialog.betterTextField.enterNewName",
                 new BetterTextField(true),"cell 1 0, span 2 1, grow",
-                betterTextField -> {
-                    betterTextField.setText(Data.data.accountInfo.user.userName);
-                });
+                betterTextField -> betterTextField.setText(Data.data.accountInfo.user.userName));
         addComponent(this,"entryWindow.accountDialog.nameChangeDialog.betterPasswordField.enterPassword",
             new BetterPasswordField(true),"cell 1 1, span 2 1, grow");
         addComponent(this,"entryWindow.accountDialog.nameChangeDialog.betterButton.confirm",
-            new BetterButton("确定"),"cell 1 2, grow", button ->{
-            button.addActionListener(_ -> {
+            new BetterButton("确定"),"cell 1 2, grow", button ->
+                        button.addActionListener(_ -> {
                 String inputNewUserName = ((BetterTextField) getComponent(
                         "entryWindow.accountDialog.nameChangeDialog.betterTextField.enterNewName")).getText();
                 String inputCurrentPassword = new String(((BetterPasswordField) getComponent(
@@ -57,8 +55,7 @@ public class UserNameChangeDialog extends AbstractDialog<AccountService> {
                     closeDialog();
                     DataManager.saveData();
                 }
-            });
-        });
+            }));
 
     }
 
