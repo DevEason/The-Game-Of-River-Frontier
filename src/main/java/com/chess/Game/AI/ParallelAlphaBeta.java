@@ -14,9 +14,17 @@ import static com.chess.Game.GameRecord.State.getRestPieces;
 /**
  * <b>Discription:</b>多核优化后的α-β剪枝算法（核心）
  * <p>
- * <br> 包括最主要search方法，及search调用的对于不同情况的进行的搜索模式的方法
+ * <br> AI核心算法：Min-Max算法，采用α-β剪枝算法和多核优化以提升搜索效率
+ * <br> MIN-MAX算法：根据depth进行梯度搜索，遍历所有可能的走法，得到每种走法的估值，返回估值最高的走法
+ * <br> α-β剪枝算法：剪枝算法，在搜索过程中，如果某节点的估值比已有数据好，则剪枝，不再搜索该节点下的所有子节点
+ * <br> 多核优化：根据具体电脑的配置，进行并行搜索以提升效率（有条件）
+ * <br> warning：并行搜索的实现本质是和α-β剪枝算法相冲突的，因此创建了blackboard类以存储共享数据
  * </p>
- *
+ * <br> 组成：包括最主要search方法，及search调用的对于不同情况的进行的搜索模式的方法
+ * </p>
+ * <p>
+ * <b>Created in:</b>2025/12/7
+ * </p>
  * @author LWAN
  */
 public class ParallelAlphaBeta
@@ -25,7 +33,6 @@ public class ParallelAlphaBeta
     private static final int POS_INF = 20_000_000;
     private static final int NEG_INF = -POS_INF;
     private static final int WARMUP_MOVES = 1;
-    private static final int PARALLEL_DEPTH = 1;
     private static final int TIME_OUT = 15;
     //配置线程
     private static final int THREADS_NUM = Runtime.getRuntime().availableProcessors();
@@ -48,10 +55,12 @@ public class ParallelAlphaBeta
      * @param pieces 棋盘
      * @param currentPart 当前方
      * @param depth 搜索深度
+     * @param gameRecord 棋局记录
      * @return 最佳走法
      */
     public static Move search(Piece[][] pieces, Part currentPart, int depth, GameRecord gameRecord)
     {
+        //根据棋盘情况自动设置搜索深度
         depth = autoSetDepth(pieces, depth);
         // 构造根节点所有走法
         List<Move> rootMoves = new ArrayList<>();
@@ -71,16 +80,17 @@ public class ParallelAlphaBeta
                 }
             }
         }
+        //无路可走
         if (rootMoves.isEmpty())
         {
             return Move.NULL_MOVE;
         }
-        // 使用blackBoard和searchResultTable
+        // 将blackBoard和searchResultTable重置
         blackBoard.reset();
         searchResultTable.clearTable();
-        // 先按启发式排序
+        // 先按启发式排序：将第一步估值高的走法放在前面，提高后续剪枝的概率
         sortMoves(rootMoves, pieces, currentPart);
-        // 热身搜索
+        // 热身搜索：得到最初的nb步的最佳值以便于后续共享
         Move warmUpBest = warmUpSearch(pieces, rootMoves, depth, currentPart, gameRecord);
         // 根据走法数和配置选择顺序或并行（并行仅在根节点）
         Move bestMove = Move.NULL_MOVE;
@@ -94,7 +104,7 @@ public class ParallelAlphaBeta
             }
             return bestMove;
         }
-        // 若剩余走法很少则顺序搜索，否则根节点并行搜索
+        // 若剩余走法很少或者电脑只有一个处理器则顺序搜索，否则根节点并行搜索
         if (remaining < 4 || Runtime.getRuntime().availableProcessors() <= 1)
         {
             bestMove = sequentialSearch(pieces, rootMoves, depth, currentPart, gameRecord);
@@ -110,66 +120,6 @@ public class ParallelAlphaBeta
         return bestMove;
     }
 
-//    public static Move search(Piece[][] pieces, Part currentPart, int depth, GameRecord gameRecord)
-//    {
-//        depth = autoSetDepth(pieces,  depth);
-//        // 构造根节点所有走法
-//        List<Move> rootMoves = new ArrayList<>();
-//        for (int x = 0; x < pieces.length; x++)
-//        {
-//            for (int y = 0; y < pieces[x].length; y++)
-//            {
-//                if (pieces[x][y].part == currentPart)
-//                {
-//                    Piece selectedPiece = pieces[x][y];
-//                    List<Place> valids = selectedPiece.role.rule.findAllValidPlace(pieces, currentPart, Place.of(x, y));
-//                    for (Place to : valids)
-//                    {
-//                        rootMoves.add(new Move(pieces, Place.of(x, y), to));
-//                    }
-//                }
-//            }
-//        }
-//
-//        if (rootMoves.isEmpty())
-//        {
-//            return Move.NULL_MOVE;
-//        }
-//
-//        BlackBoard blackBoard = new BlackBoard();
-//        blackBoard.reset();
-//        SearchResultTable table = new SearchResultTable();
-//        table.clearTable();
-//
-//        int threads = Math.max(1, Runtime.getRuntime().availableProcessors());
-//        ExecutorService pool = Executors.newFixedThreadPool(threads);
-//
-//        List<Future<SearchResult>> futures = new ArrayList<>();
-//        for (Move move : rootMoves)
-//        {
-//            Searching task = new Searching(pieces, move, depth, currentPart, gameRecord, blackBoard, table);
-//            futures.add(pool.submit(task));
-//        }
-//
-//        //等待结果（不抛出错误）
-//        for (Future<SearchResult> future : futures)
-//        {
-//            try {
-//                SearchResult result = future.get();
-//                if (result.value > blackBoard.getBestValue()) {
-//                    blackBoard.updateBest(result.value, result.move);
-//                }
-//            } catch (InterruptedException | ExecutionException ignored)
-//            {
-//                //忽略错误
-//            }
-//        }
-//
-//        pool.shutdownNow();
-//        Move best = blackBoard.getBestMove();
-//        return best == null ? Move.NULL_MOVE : best;
-//    }
-
     /**
      * 热身搜索
      * @param pieces 棋盘
@@ -181,10 +131,11 @@ public class ParallelAlphaBeta
      */
     private static Move warmUpSearch(Piece[][] pieces, List<Move> moves, int depth, Part rootPart, GameRecord gameRecord)
     {
+        //初始化参数
         int bestValue = NEG_INF;
         Move bestMove = Move.NULL_MOVE;
         int searchNum = Math.min(WARMUP_MOVES, moves.size());
-
+        //对热身走法进行估值
         for (int i = 0; i < searchNum; i++)
         {
             Move move = moves.get(i);
@@ -192,13 +143,14 @@ public class ParallelAlphaBeta
             GameRecord nextRecord = gameRecord.clone();
             State nextState = State.checkState(nextPieces, rootPart, nextRecord);
             nextRecord.listOfState.add(nextState);
-            int value = alphaBeta(nextPieces, depth - 1, NEG_INF, POS_INF, Part.getOpposite(rootPart), rootPart, nextRecord, false, blackBoard, searchResultTable);
+            int value = alphaBeta(nextPieces, depth - 1, NEG_INF, POS_INF, Part.getOpposite(rootPart), rootPart, nextRecord, blackBoard, searchResultTable);
             if (value > bestValue)
             {
                 bestValue = value;
                 bestMove = move;
             }
         }
+        //上传至共享数据
         blackBoard.updateBest(bestValue, bestMove);
         return bestMove;
     }
@@ -214,9 +166,11 @@ public class ParallelAlphaBeta
      */
     private static Move sequentialSearch(Piece[][] pieces, List<Move> moves, int depth, Part rootPart, GameRecord gameRecord)
     {
+        //初始化参数
         int start = Math.min(WARMUP_MOVES, moves.size());
         int bestValue = blackBoard.getBestValue();
         Move bestMove = blackBoard.getBestMove();
+        //顺序对剩余走法估值
         for (int i = start; i < moves.size(); i++)
         {
             Move move = moves.get(i);
@@ -224,7 +178,7 @@ public class ParallelAlphaBeta
             GameRecord nextRecord = gameRecord.clone();
             State nextState = State.checkState(nextPieces, rootPart, nextRecord);
             nextRecord.listOfState.add(nextState);
-            int value = alphaBeta(nextPieces, depth - 1, bestValue, POS_INF, Part.getOpposite(rootPart), rootPart, nextRecord, false, blackBoard, searchResultTable);
+            int value = alphaBeta(nextPieces, depth - 1, bestValue, POS_INF, Part.getOpposite(rootPart), rootPart, nextRecord, blackBoard, searchResultTable);
             if (value > bestValue)
             {
                 bestValue = value;
@@ -250,6 +204,7 @@ public class ParallelAlphaBeta
      */
     private static Move parallelSearch(Piece[][] pieces, List<Move> moves, int depth, Part rootPart, GameRecord gameRecord)
     {
+        //初始化参数
         List<Searching> tasks = new ArrayList<>();
         int start = Math.min(WARMUP_MOVES, moves.size());
         int remaimingMoves = moves.size() - start;
@@ -257,10 +212,11 @@ public class ParallelAlphaBeta
         {
             return sequentialSearch(pieces, moves, depth, rootPart, gameRecord);
         }
+        //创建所有搜索任务
         for (int i = start; i < moves.size(); i++)
         {
-            Move move = moves.get(i);
-            tasks.add(new Searching(pieces, move, depth, rootPart, gameRecord, blackBoard, searchResultTable));
+            Move selectedMove = moves.get(i);
+            tasks.add(new Searching(pieces, selectedMove, depth, rootPart, gameRecord, blackBoard, searchResultTable));
         }
         //启动所有任务给不同线程
         List<Future<SearchResult>> futures = new ArrayList<>();
@@ -268,14 +224,14 @@ public class ParallelAlphaBeta
         {
             futures.add(executor.submit(task));
         }
-        //等待所有任务完成
         int bestValue = blackBoard.getBestValue();
         Move bestMove = blackBoard.getBestMove();
-
+        //等待所有任务完成
         for (Future<SearchResult> future : futures)
         {
             try
             {
+                //等待15秒获得结果（超出15秒则取消任务）
                 SearchResult result = future.get(TIME_OUT, TimeUnit.SECONDS);
                 if (result.value > bestValue)
                 {
@@ -304,11 +260,11 @@ public class ParallelAlphaBeta
      * @param currentPart 当前走棋方方
      * @param rootPart 根方
      * @param gameRecord 历史记录
-     * @param maximizing 当前是否应该计算最大值
      * @return 估值
      */
-    public static int alphaBeta(Piece[][] pieces, int depth, int alpha, int beta, Part currentPart, Part rootPart, GameRecord gameRecord, boolean maximizing, BlackBoard blackBoard, SearchResultTable searchResultTable)
+    public static int alphaBeta(Piece[][] pieces, int depth, int alpha, int beta, Part currentPart, Part rootPart, GameRecord gameRecord, BlackBoard blackBoard, SearchResultTable searchResultTable)
     {
+        boolean maximizing = (currentPart == rootPart);
         Part previousPart = Part.getOpposite(currentPart);
         State state = State.checkState(pieces, previousPart, gameRecord);
         //判断是否是搜索边界
@@ -326,7 +282,7 @@ public class ParallelAlphaBeta
         //获得所有可走棋
         List<Move> allNextMoves = getAllNextMoves(pieces, currentPart);
         // 始终以当前 currentPart 视角最大化
-        if (currentPart == rootPart && depth % 2 == 1)
+        if (currentPart == rootPart)
         {
             int globalBestValue = blackBoard.getBestValue();
             if (globalBestValue > alpha)
@@ -341,6 +297,7 @@ public class ParallelAlphaBeta
         int alpha0 = alpha;
         int beta0 = beta;
 
+        //判断是进行最大值搜索还是最小值搜索
         if (maximizing)
         {
             bestValue = NEG_INF;
@@ -350,7 +307,7 @@ public class ParallelAlphaBeta
                 GameRecord nextRecord = gameRecord.clone();
                 State nextState = State.checkState(nextPieces, currentPart, nextRecord);
                 nextRecord.listOfState.add(nextState);
-                int childValue = alphaBeta(nextPieces, depth - 1, alpha, beta, Part.getOpposite(currentPart), rootPart, nextRecord, false, blackBoard, searchResultTable);
+                int childValue = alphaBeta(nextPieces, depth - 1, alpha, beta, Part.getOpposite(currentPart), rootPart, nextRecord, blackBoard, searchResultTable);
                 if (childValue > bestValue)
                 {
                     bestValue = childValue;
@@ -371,7 +328,7 @@ public class ParallelAlphaBeta
                 GameRecord nextRecord = gameRecord.clone();
                 State nextState = State.checkState(nextPieces, currentPart, nextRecord);
                 nextRecord.listOfState.add(nextState);
-                int childValue = alphaBeta(nextPieces, depth - 1, alpha, beta, Part.getOpposite(currentPart), rootPart, nextRecord, true, blackBoard, searchResultTable);
+                int childValue = alphaBeta(nextPieces, depth - 1, alpha, beta, Part.getOpposite(currentPart), rootPart, nextRecord, blackBoard, searchResultTable);
                 if (childValue < bestValue)
                 {
                     bestValue = childValue;
@@ -384,8 +341,9 @@ public class ParallelAlphaBeta
                 if (alpha >= beta) break;
             }
         }
-
+        //确认搜索结果的类型
         int type;
+        //如果搜索结果小于alpha0则说明是上界，如果搜索结果大于beta则说明是下界
         if (bestValue <= alpha0)
         {
             type = SearchResultTableEntry.UPPER;
@@ -397,6 +355,7 @@ public class ParallelAlphaBeta
             type = SearchResultTableEntry.EXACT;
         }
 
+        blackBoard.updateBest(bestValue, bestMove);
         searchResultTable.addEntry(hash, depth, bestValue, type, bestMove);
         return bestValue;
     }

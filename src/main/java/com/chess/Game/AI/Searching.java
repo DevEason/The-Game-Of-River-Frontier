@@ -64,18 +64,18 @@ public class Searching implements Callable<SearchResult>
             GameRecord nextRecord = gameRecord.clone();
             State nextState = State.checkState(nextPieces, rootPart, nextRecord);
             nextRecord.listOfState.add(nextState);
-            int value = ParallelAlphaBeta.alphaBeta(nextPieces, depth - 1, alpha, beta, Part.getOpposite(rootPart), rootPart, nextRecord, false, blackBoard, searchResultTable);
+            int value = ParallelAlphaBeta.alphaBeta(nextPieces, depth - 1, alpha, beta, Part.getOpposite(rootPart), rootPart, nextRecord, blackBoard, searchResultTable);
             //评估结果
             if (value >= beta)
             {
                 int newAlpha = alpha;
                 int newBeta = beta + safeMargin;
-                value = ParallelAlphaBeta.alphaBeta(nextPieces, depth - 1, newAlpha, newBeta, Part.getOpposite(rootPart), rootPart, nextRecord, false, blackBoard, searchResultTable);
+                value = ParallelAlphaBeta.alphaBeta(nextPieces, depth - 1, newAlpha, newBeta, Part.getOpposite(rootPart), rootPart, nextRecord, blackBoard, searchResultTable);
             } else if (value <= alpha)
             {
                 int newAlpha = alpha - safeMargin;
                 int newBeta = beta;
-                value = ParallelAlphaBeta.alphaBeta(nextPieces, depth - 1, newAlpha, newBeta, Part.getOpposite(rootPart), rootPart, nextRecord, false, blackBoard, searchResultTable);
+                value = ParallelAlphaBeta.alphaBeta(nextPieces, depth - 1, newAlpha, newBeta, Part.getOpposite(rootPart), rootPart, nextRecord, blackBoard, searchResultTable);
             }
             if (value > currentBestValue)
             {
