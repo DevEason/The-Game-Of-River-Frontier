@@ -63,6 +63,7 @@ public class WebsiteService extends AbstractService {
 
     //创建房间
     public void createRoom(){
+        side = Side.HOST;
         if(!attemptingToCreate){
             attemptingToCreate = true;
             succeedInCreate = false;
@@ -167,6 +168,7 @@ public class WebsiteService extends AbstractService {
 
     //加入房间
     public void joinRoom(String opponentIP){
+        side = Side.CLIENT;
         if(!attemptingToJoin){
             new Thread(() -> {
                 attemptingToJoin = true;
@@ -377,7 +379,7 @@ public class WebsiteService extends AbstractService {
             }
         }else{
             System.out.println("Exception: 服务端已关闭，客户端发送对话失败");
-            choosePartTipJLabel.setText("服务端已关闭，客户端发送失败");
+            choosePartTipJLabel.setText("<html><font color='red'>服务端已关闭，客户端发送失败</font>");
         }
     }
     //发送心跳给服务端

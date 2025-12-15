@@ -32,6 +32,12 @@ public abstract class AbstractDialog<R extends AbstractService> extends JDialog 
         this.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
+                dispose();
+            }
+        });
+        this.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
                 closeAction.accept(AbstractDialog.this);
             }
         });
