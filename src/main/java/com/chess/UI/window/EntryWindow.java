@@ -7,7 +7,7 @@ import com.chess.Game.Data;
 import com.chess.Game.DataManager;
 import com.chess.Game.GameRecord.GameMode;
 import com.chess.UI.component.button.BetterButton;
-import com.chess.UI.component.otherComponents.universalContentPane;
+import com.chess.UI.component.panel.universalContentPane;
 import com.chess.UI.dialog.DialogForAccount.AccountDialog;
 import com.chess.UI.dialog.DialogForSetting.SettingDialog;
 import com.chess.UI.dialog.DialogForAI.AIConfigureDialog;

@@ -9,6 +9,7 @@ import com.chess.Game.GameRecord.GameRecord;
 import com.chess.Game.GameRecord.Move;
 import com.chess.Game.GameRecord.State;
 import com.chess.Game.Model.*;
+import com.chess.UI.component.panel.universalContentPane;
 import com.chess.UI.service.GameService;
 import com.chess.UI.service.WebsiteService;
 

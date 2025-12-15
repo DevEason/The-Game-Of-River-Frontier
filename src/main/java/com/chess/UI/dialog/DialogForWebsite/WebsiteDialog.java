@@ -4,13 +4,12 @@ import com.chess.Game.Audio.ChessSound;
 import com.chess.Game.Audio.SoundType;
 import com.chess.Game.Data;
 import com.chess.UI.component.button.BetterButton;
-import com.chess.UI.component.otherComponents.universalContentPane;
+import com.chess.UI.component.panel.universalContentPane;
 import com.chess.UI.dialog.AbstractDialog;
 import com.chess.UI.service.WebsiteService;
 import com.chess.UI.window.EntryWindow;
 import net.miginfocom.swing.MigLayout;
 
-import javax.swing.*;
 import java.awt.*;
 
 public class WebsiteDialog extends AbstractDialog<WebsiteService> {

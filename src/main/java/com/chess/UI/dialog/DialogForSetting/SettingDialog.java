@@ -1,6 +1,5 @@
 package com.chess.UI.dialog.DialogForSetting;
 
-import com.chess.Game.Audio.ChessSound;
 import com.chess.Game.Data;
 import com.chess.Game.GameRecord.GameMode;
 import com.chess.Game.GameRecord.State;
@@ -8,9 +7,9 @@ import com.chess.Game.Model.Piece;
 import com.chess.UI.component.JField.BetterTextField;
 import com.chess.UI.component.button.CheckButton;
 import com.chess.UI.component.otherComponents.BetterComboBox;
-import com.chess.UI.component.otherComponents.BetterScrollPane;
+import com.chess.UI.component.panel.BetterScrollPane;
 import com.chess.UI.component.otherComponents.BetterSlider;
-import com.chess.UI.component.otherComponents.universalContentPane;
+import com.chess.UI.component.panel.universalContentPane;
 import com.chess.UI.dialog.AbstractDialog;
 import com.chess.UI.service.GameService;
 import com.chess.UI.window.AbstractWindow;

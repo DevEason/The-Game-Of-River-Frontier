@@ -12,7 +12,7 @@ import com.chess.UI.component.button.BetterButton;
 import com.chess.UI.component.button.CheckButton;
 import com.chess.UI.component.otherComponents.BetterSlider;
 import com.chess.UI.component.otherComponents.PieceComponent;
-import com.chess.UI.component.otherComponents.universalContentPane;
+import com.chess.UI.component.panel.universalContentPane;
 import com.chess.UI.component.panel.DisplayPanel;
 import com.chess.UI.dialog.AbstractDialog;
 import com.chess.UI.dialog.DialogForSetting.SettingDialog;
@@ -83,7 +83,7 @@ public class GameWindow extends AbstractWindow<GameService> {
                 }
                 if(gameMode == GameMode.playWithAI){
                     ChessSound.stopSound(SoundType.GAME_START);
-                    Data.data.accountInfo.winAI += State.isWin(myPart, GameService.gameRecord.listOfState.getLast()) ? 1: 0;
+                    //Data.data.accountInfo.winAI += State.isWin(myPart, GameService.gameRecord.listOfState.getLast()) ? 1: 0;
                     GameService.aiPlayForMe = false;
                     if(gameRecord != null){
                         HistoryWindow.getHistoryWindow().openWindow();
@@ -102,6 +102,7 @@ public class GameWindow extends AbstractWindow<GameService> {
                     }
                 }
             }
+            Data.updateGameResult();
             Data.updateChessLevel();
         });
         initWindowContent();
@@ -115,7 +116,7 @@ public class GameWindow extends AbstractWindow<GameService> {
         ChessSound.stopStateSound();
         service.initPieces(piece -> piece.pieceComponent.refreshPiece());
         if(WebsiteService.getService().isGameComeEnd()) {
-            Data.data.accountInfo.winOnline += State.isWin(myPart, GameService.gameRecord.listOfState.getLast()) ? 1: 0;
+            //Data.data.accountInfo.winOnline += State.isWin(myPart, GameService.gameRecord.listOfState.getLast()) ? 1: 0;
             System.out.println(Data.data.listOfGameRecord.get(GameService.currentGameIndex));
         }
         else Data.data.listOfGameRecord.removeLast();
@@ -188,11 +189,12 @@ public class GameWindow extends AbstractWindow<GameService> {
                         new BetterButton("悔棋", 20, 50, "/image/regret.png", 20),
                         new Point(1100, 740), new Dimension(100,40), betterButton ->
                                 betterButton.addActionListener(_ -> {
-                                    if(GameService.aiEndPlay && PieceComponent.previousMoveHasEnd) {
+                                    if(GameService.currentStep == 1 && GameService.myPart == Part.Black) {
+                                        ((JLabel) getComponent("gameWindow.JLabel.AIPlayTip")).setText("<html>无法悔掉<br>AI第一步棋</html>");
+                                    }else if(GameService.aiEndPlay && PieceComponent.previousMoveHasEnd) {
                                         ((JLabel)getComponent("gameWindow.JLabel.AIPlayTip")).setText("");
                                         service.regret();
-                                    }
-                                    else ((JLabel)getComponent("gameWindow.JLabel.AIPlayTip")).setText("<html>AI还在落子<br>暂不能悔棋</html>");
+                                    }else ((JLabel)getComponent("gameWindow.JLabel.AIPlayTip")).setText("<html>AI还在落子<br>暂不能悔棋</html>");
                                 }));
             }
             if(gameMode == GameMode.playOnWebsite){

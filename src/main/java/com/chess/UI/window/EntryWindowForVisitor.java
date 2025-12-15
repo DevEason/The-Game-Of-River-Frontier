@@ -1,12 +1,10 @@
 package com.chess.UI.window;
 
 import com.chess.Game.Audio.AudioLoader;
-import com.chess.Game.Audio.ChessSound;
-import com.chess.Game.Audio.SoundType;
 import com.chess.Game.Data;
 import com.chess.Game.GameRecord.GameMode;
 import com.chess.UI.component.button.BetterButton;
-import com.chess.UI.component.otherComponents.universalContentPane;
+import com.chess.UI.component.panel.universalContentPane;
 import com.chess.UI.dialog.DialogForSetting.SettingDialog;
 import com.chess.UI.dialog.DialogForAI.AIConfigureDialog;
 import com.chess.UI.service.EntryService;

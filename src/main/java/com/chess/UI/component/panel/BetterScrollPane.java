@@ -1,4 +1,4 @@
-package com.chess.UI.component.otherComponents;
+package com.chess.UI.component.panel;
 
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicScrollBarUI;

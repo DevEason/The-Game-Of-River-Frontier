@@ -20,4 +20,13 @@ public enum GameMode
             case seeHistory -> "历史对战";
         };
     }
+
+    public String toSimpleString(){
+        return switch (this){
+            case playWithMyself -> "Myself";
+            case playWithAI -> "AI";
+            case playOnWebsite -> "Web";
+            case seeHistory -> "History";
+        };
+    }
 }

@@ -4,7 +4,7 @@ import com.chess.Game.Data;
 import com.chess.Game.GameRecord.GameRecord;
 import com.chess.UI.component.JField.BetterTextField;
 import com.chess.UI.component.button.BetterButton;
-import com.chess.UI.component.otherComponents.universalContentPane;
+import com.chess.UI.component.panel.universalContentPane;
 import com.chess.UI.dialog.AbstractDialog;
 import com.chess.UI.service.HistoryService;
 import com.chess.UI.window.AbstractWindow;

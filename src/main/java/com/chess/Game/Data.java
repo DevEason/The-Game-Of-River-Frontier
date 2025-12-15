@@ -3,6 +3,7 @@ package com.chess.Game;
 import com.chess.Game.GameRecord.GameMode;
 import com.chess.Game.GameRecord.GameRecord;
 import com.chess.Game.GameRecord.State;
+import com.chess.Game.Model.Part;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -66,7 +67,12 @@ public class Data implements Serializable {
         public static int historySoundIndex;
 
         public int winAI = 0;
+        public int drawAI = 0;
+        public int loseAI = 0;
+        public int notOverAI = 0;
         public int winOnline = 0;
+        public int drawOnline = 0;
+        public int loseOnline = 0;
         public double level;
 
         /**
@@ -95,7 +101,7 @@ public class Data implements Serializable {
 
             public String userName;
             public String password;
-            public int level = 0;  //棋力等级
+            public int level = 0;  //(已弃用)
         }
     }
 
@@ -118,10 +124,38 @@ public class Data implements Serializable {
                     result += gameRecord.aiDepth * 0.2;
                 } else if (gameRecord.gameMode == GameMode.playOnWebsite &&
                         State.isWin(gameRecord.myPart, gameRecord.listOfState.getLast())) {
-                    result += gameRecord.webOpponentLevel * 0.5;
+                    result += gameRecord.webOpponentLevel * 0.5 + 0.5;
                 }
             }
         }
         data.accountInfo.level = result;
+    }
+
+    public static void updateGameResult(){
+        int winOnline = 0, loseOnline = 0, drawOnline = 0;
+        int winAI = 0, loseAI = 0, drawAI = 0, notOverAI = 0;
+        for(GameRecord gameRecord : data.listOfGameRecord){
+            Part myPart = gameRecord.myPart;
+            State lastState = gameRecord.listOfState.getLast();
+            boolean isWin = false, isOver = State.isOver(lastState);
+            if(myPart != null) isWin = State.isWin(myPart, lastState);
+            if(gameRecord.gameMode == GameMode.playOnWebsite){
+                winOnline += isOver && isWin ? 1 : 0;
+                loseOnline += isOver && !isWin && lastState != State.Draw ? 1 : 0;
+                drawOnline += lastState == State.Draw ? 1 : 0;
+            }else if(gameRecord.gameMode == GameMode.playWithAI){
+                winAI += isOver && isWin ? 1 : 0;
+                loseAI += isOver && !isWin && lastState != State.Draw ? 1 : 0;
+                drawAI += lastState == State.Draw ? 1 : 0;
+                notOverAI += isOver ? 0 : 1;
+            }
+        }
+        data.accountInfo.winOnline = winOnline;
+        data.accountInfo.loseOnline = loseOnline;
+        data.accountInfo.drawOnline = drawOnline;
+        data.accountInfo.winAI = winAI;
+        data.accountInfo.loseAI = loseAI;
+        data.accountInfo.drawAI = drawAI;
+        data.accountInfo.notOverAI = notOverAI;
     }
 }
