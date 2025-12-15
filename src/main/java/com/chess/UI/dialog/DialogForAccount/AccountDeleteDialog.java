@@ -35,18 +35,17 @@ public class AccountDeleteDialog extends AbstractDialog<AccountService> {
         addComponent(this,"entryWindow.accountDialog.accountDeleteDialog.betterPasswordField.enterPassword",
             new BetterPasswordField(true),"cell 1 0, span 2 1, grow");
         addComponent(this,"entryWindow.accountDialog.accountDeleteDialog.betterButton.confirm",
-        new BetterButton("确认"),"cell 1 1, grow", button ->{
-            button.addActionListener(_ -> {
-                String inputPassword = new String(((BetterPasswordField) getComponent(
-            "entryWindow.accountDialog.accountDeleteDialog.betterPasswordField.enterPassword")).getPassword());
-                if(service.judgeAccountDelete(this,inputPassword)){
-                    closeDialog();
-                    parent.closeDialog();
-                    EntryWindow.getEntryWindow().hideWindow();
-                    LoginWindow.getLoginWindow().openWindow();
-                }
-            });
-        });
+        new BetterButton("确认"),"cell 1 1, grow", button ->
+                        button.addActionListener(_ -> {
+            String inputPassword = new String(((BetterPasswordField) getComponent(
+        "entryWindow.accountDialog.accountDeleteDialog.betterPasswordField.enterPassword")).getPassword());
+            if(service.judgeAccountDelete(this,inputPassword)){
+                closeDialog();
+                parent.closeDialog();
+                EntryWindow.getEntryWindow().hideWindow();
+                LoginWindow.getLoginWindow().openWindow();
+            }
+        }));
     }
 
 }

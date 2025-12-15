@@ -32,12 +32,6 @@ public abstract class AbstractDialog<R extends AbstractService> extends JDialog 
         this.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
-                AbstractDialog.this.closeDialog();
-            }
-        });
-        this.addWindowListener(new WindowAdapter() {
-            @Override
-            public void windowClosing(WindowEvent e) {
                 closeAction.accept(AbstractDialog.this);
             }
         });
@@ -123,14 +117,12 @@ public abstract class AbstractDialog<R extends AbstractService> extends JDialog 
      * @param consumer 组件配置在这里写
      */
     protected <T extends Container> void addComponent(T component, Consumer<T> consumer){
-        if(consumer != null)
-            consumer.accept(component);
+        if(consumer != null) consumer.accept(component);
         this.add(component);
     }
 
     protected <T extends Component> void addComponent(Container target, String name, T component, String constrains, Consumer<T> consumer){
-        if(consumer != null)
-            consumer.accept(component);
+        if(consumer != null) consumer.accept(component);
         this.componentMap.put(name, component);
         target.add(component,constrains);
     }

@@ -25,8 +25,8 @@ public class DisplayPanel extends AbstractPanel<GameService> {
             new BetterTextField(true), "cell 0 0, span 2 1, grow");
         addComponent("gameWindow.displayPanel.button.turnToTargetStep",
             new BetterButton(null, "/image/search.png", "跳转"),
-                "cell 2 0, grow", button -> {
-                button.addActionListener(_ -> {
+                "cell 2 0, grow", button ->
+                        button.addActionListener(_ -> {
                     String input = ((BetterTextField)this.getComponent(
                             "gameWindow.displayPanel.betterTextField.enterTargetStep")).getText();
                     try{
@@ -34,8 +34,7 @@ public class DisplayPanel extends AbstractPanel<GameService> {
                         service.turnToTargetStep(targetStep);
                         notifyStepChange();
                     }catch(Exception _){}
-                });
-            });
+                }));
         addComponent("gameWindow.displayPanel.button.display",
             new BetterButton(null,"/image/display.png","/image/pause.png","点击暂停","点击播放"),
             "cell 1 1, grow", button -> {
@@ -74,9 +73,7 @@ public class DisplayPanel extends AbstractPanel<GameService> {
             (new JLabel(String.valueOf(GameService.currentStep),SwingConstants.CENTER)), "cell 1 2, grow, center",
                 label -> {
             label.setFont(new Font("黑体",Font.BOLD,25));
-            addStepChangeListener(() -> {
-                label.setText(String.valueOf(GameService.currentStep));
-            });
+            addStepChangeListener(() -> label.setText(String.valueOf(GameService.currentStep)));
         });
         setOpaque(false);
     }

@@ -41,13 +41,12 @@ public class JoinRoomDialog extends AbstractDialog<WebsiteService> {
                     label.setForeground(Color.BLACK);
                 });
         addComponent(this, "joinRoomDialog.betterButton.refreshLocalIP",
-                new BetterButton("刷新"), "cell 3 0, grow", betterButton -> {
-                    betterButton.addActionListener(_ -> {
-                        ((JLabel) getComponent(
-                                "joinRoomDialog.JLabel.LocalIP")).setText(getService().getLocalIP());
-                        System.out.println("刷新本机IP: " + getService().getLocalIP());
-                    });
-                });
+                new BetterButton("刷新"), "cell 3 0, grow", betterButton ->
+                        betterButton.addActionListener(_ -> {
+                    ((JLabel) getComponent(
+                            "joinRoomDialog.JLabel.LocalIP")).setText(getService().getLocalIP());
+                    System.out.println("刷新本机IP: " + getService().getLocalIP());
+                }));
         addComponent(this, "JoinRoomDialog.JLabel.enterOpponentIP",
                 new JLabel("输入对手IP", SwingConstants.CENTER), "cell 0 1, grow", label -> {
                     label.setFont(new Font("黑体", Font.BOLD, 25));
@@ -57,19 +56,17 @@ public class JoinRoomDialog extends AbstractDialog<WebsiteService> {
                 new BetterTextField(true), "cell 1 1, span 2 1, grow",
                 betterTextField -> betterTextField.setText(Data.data.accountInfo.lan.opponentIP));
         addComponent(this, "JoinRoomDialog.betterButton.join",
-                new BetterButton("加入"), "cell 1 2, grow", betterButton -> {
-                    betterButton.addActionListener(_ -> {
-                        String opponentIP = ((BetterTextField) getComponent("JoinRoomDialog.betterTextField.enterOpponentIP")).getText();
-                        getService().joinRoom(opponentIP);
-                    });
-                });
+                new BetterButton("加入"), "cell 1 2, grow", betterButton ->
+                        betterButton.addActionListener(_ -> {
+                    String opponentIP = ((BetterTextField) getComponent("JoinRoomDialog.betterTextField.enterOpponentIP")).getText();
+                    getService().joinRoom(opponentIP);
+                }));
         addComponent(this, "JoinRoomDialog.betterButton.cancel",
-                new BetterButton("取消"), "cell 2 2, grow", betterButton -> {
-                    betterButton.addActionListener(_ -> {
-                        getService().giveUpJoinRoom();
-                        ((JLabel)getComponent("JoinRoomDialog.JLabel.stateMessage")).setText("取消");
-                    });
-                });
+                new BetterButton("取消"), "cell 2 2, grow", betterButton ->
+                        betterButton.addActionListener(_ -> {
+                    getService().giveUpJoinRoom();
+                    ((JLabel)getComponent("JoinRoomDialog.JLabel.stateMessage")).setText("取消");
+                }));
         addComponent(this, "JoinRoomDialog.JLabel.stateMessage",
                 new JLabel("", SwingConstants.LEFT), "cell 0 3, span 4 1, grow", label -> {
                     label.setFont(new Font("黑体", Font.PLAIN, 25));

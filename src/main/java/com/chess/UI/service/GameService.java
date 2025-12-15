@@ -22,16 +22,23 @@ import java.util.function.Consumer;
 
 public class GameService extends AbstractService{
     public static boolean display = false;
+    private static final int displayForward = 1;
+    private static final int displayBackward = -1;
+    private boolean isAutoDisplay;
+
     public static int currentStep = 0;
     public static int totalSteps;
     public static int currentGameIndex;
+
     public static Part myPart = null;
     public static GameRecord gameRecord;
     public static GameWindow gameWindow;
+
     public static JLabel tipLabel;
     public static JLabel aiThinkingLabel;
     public static int aiDepth = 3;
     public static boolean isVisitor;
+
     boolean aiThinking = false;
     public static boolean aiPlayForMe = false;
     public static boolean aiEndPlay = true;
@@ -294,10 +301,8 @@ public class GameService extends AbstractService{
         gameContentPaneListener.stopShowing();
         PieceComponent.notifyEmptyColor();
     }
-    //(自动)播放
-    private static final int displayForward = 1;
-    private static final int displayBackward = -1;
-    private boolean isAutoDisplay;
+    //自动(可选)播放
+
     private void display(boolean auto, int displayOrientation){
         if(auto){
             isAutoDisplay = true;

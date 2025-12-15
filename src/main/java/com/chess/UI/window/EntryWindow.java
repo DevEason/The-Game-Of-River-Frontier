@@ -12,18 +12,18 @@ import com.chess.UI.dialog.DialogForAccount.AccountDialog;
 import com.chess.UI.dialog.DialogForSetting.SettingDialog;
 import com.chess.UI.dialog.DialogForAI.AIConfigureDialog;
 import com.chess.UI.dialog.DialogForWebsite.WebsiteDialog;
-import com.chess.UI.service.EntryService;
+import com.chess.UI.service.AbstractService;
 import net.miginfocom.swing.MigLayout;
 
 import java.awt.*;
 
 import static com.chess.UI.window.HistoryWindow.getHistoryWindow;
 
-public class EntryWindow extends AbstractWindow<EntryService>{
+public class EntryWindow extends AbstractWindow<AbstractService>{
     static EntryWindow entryWindow = new EntryWindow();
 
     private EntryWindow(){
-        super("中国象棋欢迎你~", new Dimension(1000,800), false, EntryService.class);
+        super("中国象棋欢迎你~", new Dimension(1000,800), false, AbstractService.class);
         //设定窗口关闭行为: 保存数据并退出程序
         this.setCloseAction(_ -> {
             DataManager.saveData();

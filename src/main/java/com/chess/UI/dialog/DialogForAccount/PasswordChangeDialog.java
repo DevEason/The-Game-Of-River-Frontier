@@ -52,8 +52,8 @@ public class PasswordChangeDialog extends AbstractDialog<AccountService> {
         addComponent(this,"entryWindow.accountDialog.passwordChangeDialog.betterPasswordField.enterNewPasswordAgain",
                 new BetterPasswordField(true),"cell 1 2, span 2 1, grow");
         addComponent(this,"entryWindow.accountDialog.passwordChangeDialog.betterButton.confirm",
-            new BetterButton("确定"),"cell 1 3, grow", button ->{
-            button.addActionListener(_ -> {
+            new BetterButton("确定"),"cell 1 3, grow", button ->
+                        button.addActionListener(_ -> {
                 String inputCurrentPassword = new String(((BetterPasswordField) getComponent(
                         "entryWindow.accountDialog.passwordChangeDialog.betterPasswordField.enterCurrentPassword")).getPassword());
                 String inputNewPassword = new String(((BetterPasswordField) getComponent(
@@ -64,8 +64,7 @@ public class PasswordChangeDialog extends AbstractDialog<AccountService> {
                     closeDialog();
                     DataManager.saveData();
                 }
-            });
-        });
+            }));
     }
 
 }

@@ -108,18 +108,7 @@ public class universalContentPane extends JPanel {
                                 String font, int textSize, int textHeight,
                                 int width, int height,
                                 int sideLength,int stripeHeight,boolean forGame,boolean seeHistory) {
-        this.skin = skin;
-        this.text = text;
-        this.font = font;
-        this.textSize = textSize;
-        this.textHeight = textHeight;
-        this.width = width;
-        this.height = height;
-        this.sideLength = sideLength;
-        this.stripeHeight = stripeHeight;
-        if(skin == Data.AccountInfo.Skin.Wooden_Background){
-            this.colorList = generateRandomWoodenColor(stripeHeight, height);
-        }
+        this(skin, text, font, textSize, textHeight, width, height, sideLength, stripeHeight);
         this.forGame = forGame;
         this.seeHistory = seeHistory;
         if(forGame){

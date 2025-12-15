@@ -16,6 +16,7 @@ public class AccountService extends AbstractService{
                     getResource("image/sad.png")).
             getScaledInstance(50,50,Image.SCALE_SMOOTH));
 
+    //登录
     public boolean loginJudge(String userName, String password, AbstractDialog<?> parent){
         System.out.println("------对"+userName+"进行登录验证------");
         if(userName == null || userName.isEmpty()){
@@ -61,6 +62,7 @@ public class AccountService extends AbstractService{
         return true;
     }
 
+    //注册
     public boolean registerJudge(String userName, String password1, String password2, AbstractDialog<?> parent){
         System.out.println("------对"+userName+"进行注册验证------");
         if(userName == null || userName.isEmpty()){
@@ -99,6 +101,7 @@ public class AccountService extends AbstractService{
         return true;
     }
 
+    //改名字
     public boolean judgeNameChange(AbstractDialog<?> parent, String inputPassword, String inputNewUserName){
         String currentUserName = Data.data.accountInfo.user.userName;
         System.out.println("------"+ currentUserName +"尝试更改用户名为"+inputNewUserName+"，正在验证------");
@@ -152,6 +155,7 @@ public class AccountService extends AbstractService{
         return false;
     }
 
+    //更改密码
     public boolean judgePasswordChange(AbstractDialog<?> parent, String inputCurrentPassword, String inputNewPassword,String inputNewPasswordAgain){
         String currentPassword = Data.data.accountInfo.user.password;
         System.out.println("------尝试更改密码为，正在验证------");
@@ -198,6 +202,7 @@ public class AccountService extends AbstractService{
         return false;
     }
 
+    //删除账户
     public boolean judgeAccountDelete(AbstractDialog<?> parent, String inputPassword){
         String userName = Data.data.accountInfo.user.userName;
         System.out.println("----用户"+userName+"选择注销账户，正在验证密码----");
@@ -230,6 +235,7 @@ public class AccountService extends AbstractService{
         return false;
     }
 
+    //提示框
     private static void showTipDialog(String message, String[] optionList, AbstractDialog<?> parent){
         UIManager.put("OptionPane.messageFont", new Font("微软雅黑", Font.PLAIN, 18));
         UIManager.put("OptionPane.buttonFont", new Font("黑体", Font.BOLD,16));
@@ -242,6 +248,7 @@ public class AccountService extends AbstractService{
         }
     }
 
+    //提示框
     private static void showTipDialog(String message, String[] optionList, AbstractDialog<?> parent, String nameToRegisterOrLogin){
         UIManager.put("OptionPane.messageFont", new Font("微软雅黑", Font.PLAIN, 18));
         UIManager.put("OptionPane.buttonFont", new Font("黑体", Font.BOLD,16));
