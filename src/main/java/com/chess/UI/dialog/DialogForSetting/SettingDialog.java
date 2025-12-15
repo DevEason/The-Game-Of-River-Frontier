@@ -109,7 +109,7 @@ public class SettingDialog extends AbstractDialog<GameService> {
                     label.setForeground(Color.BLACK);
                 });
         addComponent(panel, "settingDialog.BetterComboBox.setSkin",
-                new BetterComboBox<>(new String[]{"经典", "图片"}) {{
+                new BetterComboBox<>(new String[]{"经典", "文雅"}) {{
                     setSelectedIndex(Data.data.accountInfo.skin == Data.AccountInfo.Skin.Classic ? 0 : 1);
                 }}, "cell 5 2, span 3 1, grow", combo -> combo.addActionListener(_ -> {
                     if (combo.getSelectedIndex() == 0) {
