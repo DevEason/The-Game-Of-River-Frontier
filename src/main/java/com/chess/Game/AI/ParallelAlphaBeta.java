@@ -355,7 +355,6 @@ public class ParallelAlphaBeta
             type = SearchResultTableEntry.EXACT;
         }
 
-        blackBoard.updateBest(bestValue, bestMove);
         searchResultTable.addEntry(hash, depth, bestValue, type, bestMove);
         return bestValue;
     }
