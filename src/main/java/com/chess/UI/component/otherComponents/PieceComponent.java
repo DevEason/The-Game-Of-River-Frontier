@@ -102,6 +102,7 @@ public class PieceComponent extends JComponent {
                                 //吃子
                                 Piece p = Piece.currentPieces[piece.currentPlace.x][piece.currentPlace.y];
                                 if(p != Piece.Null_Piece) {
+                                    p.currentPlace = Place.NULL_PLACE;
                                     p.pieceComponent.goDie(true);
                                     ChessSound.playCaptureSound();
                                 }else ChessSound.playSound(SoundType.PIECE_MOVE, false);
@@ -312,7 +313,6 @@ public class PieceComponent extends JComponent {
     //被吃以后，棋子组件死亡，进入墓碑模式
     public void goDie(boolean animation){
         isActive = false;//失活
-        piece.currentPlace = Place.NULL_PLACE;//位置记为空
         //把棋子移动到墓碑位置
         if(piece.part == Part.Red){
             if(piece.role == Role.Boss){
@@ -409,7 +409,7 @@ public class PieceComponent extends JComponent {
     public void movePieceWithAnimation(Point start, Point end, int stepLength, Runnable inProcess, Runnable onFinish, boolean notifyAISearchLock){
         if(piece.isAlive()) getParent().setComponentZOrder(PieceComponent.this, 0);
         new Thread(() -> {
-            pureMovePieceWithAnimation(start, end, stepLength, () -> {
+            pureMovePieceWithAnimation(piece, start, end, stepLength, () -> {
                 if(notifyAISearchLock && (GameService.aiPlayForMe || i % 2 == 0)){
                     previousMoveHasEnd = true;
                     synchronized (aiSearchingLock){aiSearchingLock.notifyAll();}
@@ -435,10 +435,10 @@ public class PieceComponent extends JComponent {
         movePieceWithAnimation(start, end, stepLength, null ,null, notifyAISearchLock);
     }
 
-    public void movePieceWithAnimationForRegret(Point start, Point end, int stepLength, Runnable onFinish){
+    public void movePieceWithAnimationForRegret(Piece piece, Point start, Point end, int stepLength, Runnable onFinish){
         if(piece.isAlive()) getParent().setComponentZOrder(PieceComponent.this, 0);
         new Thread(() -> {
-            pureMovePieceWithAnimation(start, end, stepLength);
+            pureMovePieceWithAnimation(piece, start, end, stepLength);
             if(GameService.gameRecord.gameMode == GameMode.playWithAI &&
                     GameService.gameRecord.listOfPart.get(GameService.currentStep) == Part.getOpposite(GameService.myPart)){
                 inActivateAllPieces();
@@ -446,18 +446,17 @@ public class PieceComponent extends JComponent {
                 changePiecesActivityByPart(Part.getOpposite(GameService.gameRecord.listOfPart.get(GameService.currentStep)));
             }
             if (onFinish != null) {
-                try{ Thread.sleep(200);
-                } catch (InterruptedException _) {}
+                try{ Thread.sleep(200);} catch (InterruptedException _) {}
                 onFinish.run();
             }
         }).start();
     }
 
-    private void pureMovePieceWithAnimation(Point start, Point end, int stepLength) {
-        pureMovePieceWithAnimation(start, end, stepLength, null);
+    private void pureMovePieceWithAnimation(Piece piece, Point start, Point end, int stepLength) {
+        pureMovePieceWithAnimation(piece, start, end, stepLength, null);
     }
 
-    private void pureMovePieceWithAnimation(Point start, Point end, int stepLength, Runnable onFinish) {
+    private void pureMovePieceWithAnimation(Piece piece, Point start, Point end, int stepLength, Runnable onFinish) {
         int steps = (int) start.distance(end) / stepLength;
         for (int i = 0; i < steps; i++) {
             double t = (double) i / steps;
@@ -468,6 +467,7 @@ public class PieceComponent extends JComponent {
             try{ Thread.sleep(1);
             } catch (InterruptedException _) {}
         }
+        if(piece.isAlive()) setLocation(PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(piece.currentPlace)));
         if(onFinish != null) onFinish.run();
     }
 

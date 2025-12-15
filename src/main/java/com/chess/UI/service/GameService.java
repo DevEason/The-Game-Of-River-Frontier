@@ -101,7 +101,7 @@ public class GameService extends AbstractService{
         } else if (state == State.Red_Be_Checked || state == State.Black_Be_Checked) {
             ChessSound.playStateSound(state, GameService.gameRecord.myPart);
         }
-        //
+        //走子动画
         movePieceAndUpdatePlace(move, displayForward, null);
         WebsiteService.getService().setGameComeEnd(State.isOver(gameRecord.listOfState.getLast()));
     }
@@ -167,7 +167,8 @@ public class GameService extends AbstractService{
                         piece.pieceComponent.setSize(new Dimension(ChessBoard.PIECE_DIAMETER, ChessBoard.PIECE_DIAMETER));
                         gameWindow.add(piece.pieceComponent);
                     }
-                    piece.pieceComponent.goDie(false);//goDie方法就已经有更新currentPlace了
+                    piece.currentPlace = Place.NULL_PLACE;
+                    piece.pieceComponent.goDie(false);
                 });
             }
         }
@@ -176,10 +177,11 @@ public class GameService extends AbstractService{
     private static void movePieceAndUpdatePlace(Move move, int moveOrientation, Runnable onFinish){
         Piece piece = Move.getMovingPiece(move);
         if(moveOrientation == displayForward){
-            Place target = move.to;
-            piece.currentPlace = target;
+            piece.currentPlace = move.to;
+            if (move.isEat) move.eatenPiece.currentPlace = Place.NULL_PLACE;
+            Piece.updateCurrentPieces();
             piece.pieceComponent.movePieceWithAnimation(piece.pieceComponent.getLocation(),
-                    PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(target)),
+                    PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(piece.currentPlace)),
                     2, () -> {
                         if ((GameService.gameRecord.listOfState.getLast() == State.Draw && !Data.data.accountInfo.canMoveWhenDraw)
                                 || (State.isOver(GameService.gameRecord.listOfState.getLast()) && GameService.gameRecord.listOfState.getLast() != State.Draw)) {
@@ -190,23 +192,21 @@ public class GameService extends AbstractService{
                     }, () -> {
                         if (move.isEat) {
                             move.eatenPiece.pieceComponent.goDie(true);
-                            Piece.updateCurrentPieces();
                         }
                     }, !move.isEat);
         }else if(moveOrientation == displayBackward){
-            Place target = move.from;
-            piece.currentPlace = target;
+            piece.currentPlace = move.from;
+            if(move.isEat) move.eatenPiece.currentPlace = move.to;
+            Piece.updateCurrentPieces();
             piece.pieceComponent.movePieceWithAnimation(
                 piece.pieceComponent.getLocation(),
-                PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(target)),
+                PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(piece.currentPlace)),
                     2, null, () -> {
                     if(move.isEat){
                         PieceComponent eatenPieceComponent = move.eatenPiece.pieceComponent;
-                        move.eatenPiece.currentPlace = move.to;
-                        Piece.updateCurrentPieces();
                         eatenPieceComponent.movePieceWithAnimation(
                                 eatenPieceComponent.getLocation(),
-                                PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(move.to)),
+                                PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(move.eatenPiece.currentPlace)),
                                 4, null, null);
                         if (move.eatenPiece.part == Part.Red) {
                             PieceComponent.deathRedIndex--;
@@ -302,7 +302,6 @@ public class GameService extends AbstractService{
         PieceComponent.notifyEmptyColor();
     }
     //自动(可选)播放
-
     private void display(boolean auto, int displayOrientation){
         if(auto){
             isAutoDisplay = true;
@@ -355,21 +354,19 @@ public class GameService extends AbstractService{
 
             Move previousMove = gameRecord.listOfMove.get(currentStep - 1);
             Piece piece = Move.getMovingPiece(previousMove);
-            Place target = previousMove.from;
-            piece.currentPlace = target;
-
+            piece.currentPlace = previousMove.from;
+            if(previousMove.isEat) previousMove.eatenPiece.currentPlace = previousMove.to;
+            Piece.updateCurrentPieces();
             ChessSound.playSound(SoundType.REGRET, false);
-            piece.pieceComponent.movePieceWithAnimationForRegret(
+            piece.pieceComponent.movePieceWithAnimationForRegret(piece,
                     piece.pieceComponent.getLocation(),
-                    PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(target)),
+                    PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(piece.currentPlace)),
                     2, () -> {
                         if(previousMove.isEat){
                             PieceComponent eatenPieceComponent = previousMove.eatenPiece.pieceComponent;
-                            previousMove.eatenPiece.currentPlace = previousMove.to;
-                            Piece.updateCurrentPieces();
-                            eatenPieceComponent.movePieceWithAnimationForRegret(
+                            eatenPieceComponent.movePieceWithAnimationForRegret(previousMove.eatenPiece,
                                     eatenPieceComponent.getLocation(),
-                                    PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(previousMove.to)),
+                                    PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(previousMove.eatenPiece.currentPlace)),
                                     4, null);
                             if (previousMove.eatenPiece.part == Part.Red) {
                                 PieceComponent.deathRedIndex--;
