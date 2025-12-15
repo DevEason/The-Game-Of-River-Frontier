@@ -170,14 +170,16 @@ public class HistoryWindow extends AbstractWindow<HistoryService> {
         //获取游戏记录列表，开始装载
         Data.data.listOfGameRecord.stream()
             .filter(gameRecord -> gameRecord.gameName != null &&
-                        (gameRecord.gameName.contains(search) || gameRecord.gameMode.name().contains(search) ||
-                                gameRecord.startTime.toString().contains(search) ||
-                                gameRecord.listOfState.getLast().toString().contains(search) ||
-                                ("AI深度: " + gameRecord.aiDepth).contains(search) ||
-                                String.valueOf(gameRecord.gameID).contains(search) ||
-                                (gameRecord.listOfMove.size() + "步").contains(search) ||
-                                gameRecord.webOpponentName.contains(search) ||
-                                (gameRecord.myPart != null && ("我方：" + gameRecord.myPart.getName()).contains(search))))
+                        (gameRecord.gameName.contains(search) ||
+                        gameRecord.gameMode.name().contains(search) ||
+                        (gameRecord.startTime.toLocalDate().toString() + "  " + gameRecord.startTime.toLocalTime().withNano(0)).contains(search) ||
+                        gameRecord.listOfState.getLast().toString().contains(search) ||
+                        (gameRecord.gameMode == GameMode.playWithAI && (("AI深度：" + gameRecord.aiDepth).contains(search))) ||
+                        String.valueOf(gameRecord.gameID).contains(search) ||
+                        (gameRecord.listOfMove.size() + "步").contains(search) ||
+                        (gameRecord.webOpponentName != null && ("对手：" + gameRecord.webOpponentName).contains(search)) ||
+                        (gameRecord.gameMode == GameMode.playOnWebsite && ("[" + gameRecord.webOpponentLevel + "级]").contains(search)) ||
+                        (gameRecord.myPart != null && ("我方：" + gameRecord.myPart.getName()).contains(search))))
             .sorted((a, b) -> Integer.compare(b.gameID, a.gameID)) // 按gameID倒序排列
             .forEach(gameRecord ->      //GameListItem是自定义列表Item组件，很好看的
                     this.addComponent(listPanel, "historyWindow.scrollPanel.item."+ gameRecord.gameID,
