@@ -62,17 +62,13 @@ public class EntryWindow extends AbstractWindow<AbstractService>{
         addComponent(this,"entryWindow.button.playWithAI",
                 new BetterButton("AI陪练", "/image/robot.png"),
                 "cell 0 1, span 2 1, grow",button ->
-            button.addActionListener(_ -> {
-                new AIConfigureDialog(this).openDialog();
-            })
+            button.addActionListener(_ -> new AIConfigureDialog(this).openDialog())
         );
         //添加联机游戏按钮
         addComponent(this,"entryWindow.button.playOnWebsite",
                 new BetterButton("联机游戏","/image/wifi.png"),
                 "cell 0 2, span 2 1, grow", button ->
-            button.addActionListener(_ -> {
-                new WebsiteDialog().openDialog();
-            })
+            button.addActionListener(_ -> new WebsiteDialog().openDialog())
         );
         //添加账户按钮
         addComponent(this,"entryWindow.button.account",

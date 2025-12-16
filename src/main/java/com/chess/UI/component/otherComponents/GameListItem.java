@@ -106,7 +106,7 @@ public class GameListItem extends JComponent {
         if(gameRecord.gameMode == GameMode.playWithAI){
             g2d.setColor(new Color(8, 10, 46));
             g2d.setFont(new Font("黑体", Font.PLAIN, 15));
-            g2d.drawString("AI深度:" + gameRecord.aiDepth, 280, 30);
+            g2d.drawString("AI深度:" + gameRecord.aiDepth, 290, 30);
         }
         //网络对战的对手和等级
         if(gameRecord.gameMode == GameMode.playOnWebsite){
@@ -119,8 +119,8 @@ public class GameListItem extends JComponent {
             if(gameRecord.myPart == Part.Red) g2d.setColor(Color.RED);
             else g2d.setColor(Color.BLACK);
             g2d.setFont(new Font("黑体", Font.BOLD, 17));
-            if(gameRecord.myPart != null) g2d.drawString("我方：" + gameRecord.myPart.getName(), 180, 32);
-            else g2d.drawString("我方:未记录", 175, 32);
+            if(gameRecord.myPart != null) g2d.drawString("我方：" + gameRecord.myPart.getName(), 190, 32);
+            else g2d.drawString("我方:未记录", 190, 32);
         }
         //状态标识
         int imageX = 230, imageY = 36;
