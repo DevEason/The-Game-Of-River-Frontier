@@ -106,13 +106,13 @@ public class GameListItem extends JComponent {
         if(gameRecord.gameMode == GameMode.playWithAI){
             g2d.setColor(new Color(8, 10, 46));
             g2d.setFont(new Font("黑体", Font.PLAIN, 15));
-            g2d.drawString("AI深度:" + gameRecord.aiDepth, 290, 30);
+            g2d.drawString("AI深度:" + gameRecord.aiDepth, 285, 30);
         }
         //网络对战的对手和等级
         if(gameRecord.gameMode == GameMode.playOnWebsite){
             g2d.setColor(new Color(8, 10, 46));
             g2d.setFont(new Font("黑体", Font.PLAIN, 15));
-            g2d.drawString("对手:" + gameRecord.webOpponentName + " [" + gameRecord.webOpponentLevel + "级]", 290, 30);
+            g2d.drawString("对手:" + gameRecord.webOpponentName + "[" + gameRecord.webOpponentLevel + "级]", 280, 30);
         }
         //我方
         if(gameRecord.gameMode == GameMode.playWithAI || gameRecord.gameMode == GameMode.playOnWebsite){

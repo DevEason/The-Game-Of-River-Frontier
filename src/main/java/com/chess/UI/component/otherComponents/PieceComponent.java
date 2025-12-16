@@ -464,8 +464,7 @@ public class PieceComponent extends JComponent {
             int newY = (int) (start.y + t * (end.y - start.y));
             setLocation(newX, newY);
             if (i == steps - 1) setLocation(end);
-            try{ Thread.sleep(1);
-            } catch (InterruptedException _) {}
+            try{ Thread.sleep(1);} catch (InterruptedException _) {}
         }
         if(piece.isAlive()) setLocation(PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(piece.currentPlace)));
         if(onFinish != null) onFinish.run();
