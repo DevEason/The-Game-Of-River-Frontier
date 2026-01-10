@@ -33,7 +33,6 @@ public class LoginWindow extends AbstractWindow<AccountService> {
             }
         });
         initWindowContent();
-        AudioLoader.preloadAudio();
         ChessSound.playSound(SoundType.LOGIN,true);
     }
 

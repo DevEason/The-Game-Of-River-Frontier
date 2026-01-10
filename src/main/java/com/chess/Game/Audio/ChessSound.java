@@ -4,7 +4,7 @@ import com.chess.Game.Data;
 import com.chess.Game.GameRecord.State;
 import com.chess.Game.Model.Part;
 
-import java.io.File;
+import java.io.InputStream;
 import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -13,7 +13,7 @@ public class ChessSound
 {
     //单例实例：全局应该只有一个音频播放实例
     private static final ChessSound instance = new ChessSound();//要改为调节的音量
-    private static final String soundDirectory = "src/main/resources/Sound/";
+    private static final String soundDirectory = "/Sound/";
     private static boolean enabled = true;
 
     private static ExecutorService soundExecutor;
@@ -22,13 +22,7 @@ public class ChessSound
     {
         //创建线程
         soundExecutor = Executors.newFixedThreadPool(1);
-        //检查音效目录是否存在
-        File soundDir = new File(soundDirectory);
-        if (!soundDir.exists() || !soundDir.isDirectory())
-        {
-            System.err.println("找不到" + soundDir + "目录");
-            enabled = false;
-        }
+        enabled = true;
     }
 
     /**

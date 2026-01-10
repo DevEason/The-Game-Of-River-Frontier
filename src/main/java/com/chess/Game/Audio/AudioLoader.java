@@ -1,7 +1,9 @@
 package com.chess.Game.Audio;
 
 import javax.sound.sampled.*;
+import java.io.BufferedInputStream;
 import java.io.File;
+import java.io.InputStream;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -9,7 +11,7 @@ import java.util.concurrent.ConcurrentMap;
 public class AudioLoader
 {
     private static final Map<String, Clip> clipMap = new ConcurrentHashMap<> ();
-    private static final String SOUND_DIRECTORY = "src/main/resources/Sound/";
+    private static final String SOUND_DIRECTORY = "/Sound/";
 
 
     /**
@@ -24,8 +26,8 @@ public class AudioLoader
             int volume = type.getVolume();
             try
             {
-                File audioFile = new File(filePath);
-                if (!audioFile.exists())
+                InputStream audioFile = AudioLoader.class.getResourceAsStream(filePath);
+                if (audioFile == null)
                 {
                     System.err.println("在" + filePath + "找不到对应音频文件");
                     continue;
@@ -38,30 +40,29 @@ public class AudioLoader
                     oldClip.close();
                     clipMap.remove(filePath);
                 }
-                //预加载
-                AudioInputStream audioStream = AudioSystem.getAudioInputStream(audioFile);
-                AudioFormat audioFormat = audioStream.getFormat();
-                AudioFormat decodedFormat = new AudioFormat
-                        (
-                                AudioFormat.Encoding.PCM_SIGNED,
-                                audioFormat.getSampleRate(),
-                                16,
-                                audioFormat.getChannels(),
-                                audioFormat.getChannels() * 2,
-                                audioFormat.getSampleRate(),
-                                false
-                        );
-                AudioInputStream decodedStream = AudioSystem.getAudioInputStream(decodedFormat, audioStream);
-                DataLine.Info info = new DataLine.Info(Clip.class, decodedFormat);
-                Clip clip = (Clip) AudioSystem.getLine(info);
-                clip.open(decodedStream);
-                //设置音量
-                setVolume(clip, volume);
-                //保存
-                decodedStream.close();
-                audioStream.close();
-                clipMap.put(filePath, clip);
-                System.out.println("预加载音频：" + filePath);
+
+                try (BufferedInputStream bis = new BufferedInputStream(audioFile);
+                     AudioInputStream audioStream = AudioSystem.getAudioInputStream(bis)) {
+
+                    AudioFormat src = audioStream.getFormat();
+                    AudioFormat decoded = new AudioFormat(
+                            AudioFormat.Encoding.PCM_SIGNED,
+                            src.getSampleRate(),
+                            16,
+                            src.getChannels(),
+                            src.getChannels() * 2,
+                            src.getSampleRate(),
+                            false
+                    );
+                    try (AudioInputStream decodedStream = AudioSystem.getAudioInputStream(decoded, audioStream)) {
+                        DataLine.Info info = new DataLine.Info(Clip.class, decoded);
+                        Clip clip = (Clip) AudioSystem.getLine(info);
+                        clip.open(decodedStream);
+                        setVolume(clip, volume);
+                        clipMap.put(filePath, clip);
+                        System.out.println("预加载音频：" + filePath);
+                    }
+                }
             }
             catch (Exception e)
             {
