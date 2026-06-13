@@ -31,7 +31,8 @@ public abstract class AbstractWindow <R extends AbstractService> extends JFrame 
     protected R service;
     //当前窗口中所有的组件表，方便业务层快速获取对应组件
     private final Map<String, Component> componentMap = new HashMap<>();
-
+    // 可选：供绝对布局使用的缩放因子
+    protected double uiScale = 1.0;
 
     /**
      * 所有继承自此类实现的窗口，都需要添加以下几个参数，用于快速设定窗口必要属性
@@ -43,15 +44,42 @@ public abstract class AbstractWindow <R extends AbstractService> extends JFrame 
         //首先设定窗口的标题、图标、默认大小、是否可修改大小
         this.setTitle(title);
         this.setIconImage(Toolkit.getDefaultToolkit().getImage(getClass().getResource("/image/AppIcon.png")));
-        Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();   //注意，设定大小不能超过屏幕尺寸
-        this.setSize((int) Math.min(screenSize.getWidth(), defaultSize.getWidth()),
-                (int) Math.min(screenSize.getHeight(), defaultSize.getHeight()));
+
+        // 关键修改：仅在超出工作区时按比例缩小，避免把小窗放大
+        GraphicsConfiguration gc = GraphicsEnvironment.getLocalGraphicsEnvironment()
+                .getDefaultScreenDevice().getDefaultConfiguration();
+        Rectangle screenBounds = gc.getBounds();
+        Insets insets = Toolkit.getDefaultToolkit().getScreenInsets(gc);
+        int workX = screenBounds.x + insets.left;
+        int workY = screenBounds.y + insets.top;
+        int workW = screenBounds.width - insets.left - insets.right;
+        int workH = screenBounds.height - insets.top - insets.bottom;
+
+        int targetW = defaultSize.width;
+        int targetH = defaultSize.height;
+        double scaleW = (double) workW / defaultSize.width;
+        double scaleH = (double) workH / defaultSize.height;
+        double scale = Math.min(scaleW, scaleH);
+
+        if (scale < 1.0) { // 仅缩小
+            targetW = (int) Math.floor(defaultSize.width * scale);
+            targetH = (int) Math.floor(defaultSize.height * scale);
+            uiScale = scale; // 缩小时提供缩放因子
+        } else {
+            uiScale = 1.0;   // 不缩放时为 1
+        }
+
+        //尺寸与是否可调整
+        this.setSize(targetW, targetH);
         this.setResizable(resizeable);
 
-        //接着计算窗口的中心位置，将窗口移动到屏幕中心
-        Point screenCenter = calculateCenter(screenSize.getWidth(), screenSize.getHeight(),
-                defaultSize.getWidth(), defaultSize.getHeight());
-        this.setLocation(screenCenter);
+        //在工作区内居中放置
+        int x = workX + (workW - targetW) / 2;
+        int y = workY + (workH - targetH) / 2;
+        this.setLocation(Math.max(x, workX), Math.max(y, workY));
+
+        //计算提供给绝对布局使用的缩放因子（与设计尺寸相比）
+        uiScale = Math.min((double) targetW / defaultSize.width, (double) targetH / defaultSize.height);
 
         //这里我们将窗口设计成点击X号不直接关闭，由子类来决定是直接关闭还是做一些其他的事情
         this.setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
@@ -70,6 +98,14 @@ public abstract class AbstractWindow <R extends AbstractService> extends JFrame 
             System.out.println(e.getMessage());
         }
         //至此，构造方法中对窗口的基本内容初始化完成
+    }
+
+    //供绝对布局时便捷缩放位置与尺寸
+    protected Point scalePoint(Point p) {
+        return new Point((int) Math.round(p.x * uiScale), (int) Math.round(p.y * uiScale));
+    }
+    protected Dimension scaleSize(Dimension d) {
+        return new Dimension((int) Math.round(d.width * uiScale), (int) Math.round(d.height * uiScale));
     }
 
     /**

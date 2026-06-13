@@ -2,7 +2,9 @@
 SUSTech-2025Fall-CS109团队合作的中国象棋小游戏
 
 作者：林宇燊，丘瑞东
----
+
+### 开发后记：https://mp.weixin.qq.com/s/w0ycqS9Q3CBO-hziSpB2JQ
+
 **以下仅为构想，所有内容以实际代码为准**
 # 0.命名规范 【important】
 ## 0.1 类

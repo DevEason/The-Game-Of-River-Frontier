@@ -137,17 +137,24 @@ public class GameWindow extends AbstractWindow<GameService> {
             GameService.gameWindow = this;
             GameService.currentGameIndex = gameRecord.gameID;
             setLayout(null);
-            setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
-                    null,null,0,0,1300,837,0,1,
-                    true,true, universalContentPane.BgPhoto.HongRi));
+            //背景自适应窗口大小
+            setContentPane(new universalContentPane(
+                    Data.AccountInfo.Skin.Wooden_Background,
+                    null,null,0,0,
+                    getWidth(), getHeight(), // 关键修改
+                    0,1, true,true, universalContentPane.BgPhoto.HongRi));
             service.reinstatePieces(gameRecord, GameService.currentStep);
             addComponent(this,"gameWindow.panel.displayPanel", DisplayPanel.getDisplayPanel(),
-                    new Point(1050, 0), new Dimension(240, 240), DisplayPanel::notifyStepChange);
+                    scalePoint(new Point(1050, 0)), scaleSize(new Dimension(240, 240)), // 可选：用缩放
+                    DisplayPanel::notifyStepChange);
         }else{
             setLayout(null);
-            setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
-                    null,null,0,0,1300,837,0,1,
-                    true,false, universalContentPane.BgPhoto.HongRi));
+            //背景自适应窗口大小
+            setContentPane(new universalContentPane(
+                    Data.AccountInfo.Skin.Wooden_Background,
+                    null,null,0,0,
+                    getWidth(), getHeight(), // 关键修改
+                    0,1, true,false, universalContentPane.BgPhoto.HongRi));
             if(gameRecord != null){
                 //gameRecord非空代表继续游戏，此时需要恢复上次的棋局
                 ChessSound.stopHistorySound();

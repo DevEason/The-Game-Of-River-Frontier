@@ -1,5 +1,7 @@
 package com.chess.UI.dialog.DialogForWebsite;
 
+import com.chess.Game.Audio.ChessSound;
+import com.chess.Game.Audio.SoundType;
 import com.chess.Game.Data;
 import com.chess.Game.GameRecord.GameMode;
 import com.chess.Game.Model.Part;
@@ -89,6 +91,7 @@ public class ChoosePartDialog extends AbstractDialog<WebsiteService> {
                         this.closeDialog();
                         parent.closeDialog();
                         EntryWindow.getEntryWindow().hideWindow();
+                        ChessSound.stopSound(SoundType.CENTRAL_HALL);
                         new GameWindow(GameMode.playOnWebsite, this, null, getService().getMyPart()).openWindow();
                     }
                 }));
