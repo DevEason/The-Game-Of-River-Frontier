@@ -42,10 +42,12 @@ public class EntryWindow extends AbstractWindow<AbstractService>{
 
     @Override
     protected void initWindowContent() {
-        //首先设置窗口的根容器（一个窗口有且仅有一个根容器）
-        setContentPane(new universalContentPane(Data.AccountInfo.Skin.Grid_Background,
-            "中国象棋","楷体",100,150,1000,800,40,1, universalContentPane.BgPhoto.MeiHua));
-        //设置布局
+        //背景自适应窗口大小
+        setContentPane(new universalContentPane(
+                Data.AccountInfo.Skin.Grid_Background,
+                "中国象棋","楷体",100,150,
+                getWidth(), getHeight(), // 关键修改
+                40,1, universalContentPane.BgPhoto.MeiHua));
         setLayout(new MigLayout("insets 0",
                 "20%[28%]4%[28%]20%",
                 "30%[8%]3%[8%]3%[8%]3%[8%]3%[8%]"));

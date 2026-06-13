@@ -37,10 +37,15 @@ public class HistoryWindow extends AbstractWindow<HistoryService> {
 
     @Override
     public void initWindowContent() {
-        setContentPane(new universalContentPane(Data.AccountInfo.Skin.Wooden_Background,
-                "历史战绩","楷体",90,100,1000,800,40,1, universalContentPane.BgPhoto.HongRi));
+        // 背景自适应窗口大小
+        setContentPane(new universalContentPane(
+                Data.AccountInfo.Skin.Wooden_Background,
+                "历史战绩","楷体",90,100,
+                getWidth(), getHeight(), // 关键修改
+                40,1, universalContentPane.BgPhoto.HongRi));
         setLayout(new MigLayout("insets 0", "15![250!]5![175!]20![500!]15!",
                 "120![60!]15![60!]15![80!]15![60!]15![80!]15![80!][120!]40!"));
+
         //棋力等级
         addComponent(this, "historyWindow.label.chessLevel",
                 new JLabel("棋力等级",SwingConstants.CENTER), "cell 0 0, grow",
