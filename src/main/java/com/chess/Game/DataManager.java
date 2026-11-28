@@ -1,7 +1,13 @@
 package com.chess.Game;
 
-import java.io.*;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 /**
  *<p> 1. {@code DataManager}是{@code Data}类的管理器
@@ -19,58 +25,135 @@ import java.nio.file.Files;
  */
 public class DataManager {
 
-    //注册账户时，成功验证是新账户之后调用initData
-    public static void initData(String userName, String password) {
-        try{
-            System.out.println("正在尝试新建"+userName+"的文件夹...");
-            Files.createDirectories(new File("user/"+userName).toPath());
-            System.out.println("成功新建"+userName+"的文件夹");
-            System.out.println("正在尝试新建"+userName+"的data文件");
-            Files.createFile(new File("user/"+userName+"/data").toPath());
-            System.out.println("成功新建"+userName+"的Data文件");
-            System.out.println("正在初始化"+userName+"数据...");
-            Data.data.accountInfo.user.userName = userName;
-            Data.data.accountInfo.user.password = password;
-            saveData();
-            System.out.println("初始化"+userName+"数据成功");
-            System.out.println(userName+"注册成功");
-        }catch(IOException e){
-            System.out.println("出错，异常信息如下：");
-            e.printStackTrace(System.err);
-        }
-    }
+    private static final Path USER_DIRECTORY = Path.of("user");
 
-    public static boolean loadData(String userName) {
-        try{
-            System.out.println("正在尝试加载账户"+userName+"的数据...");
-            ObjectInputStream objectInputStream = new ObjectInputStream(
-                    Files.newInputStream(new File("user/"+userName+"/data").toPath()));
-            Data.data = (Data) objectInputStream.readObject();
-            objectInputStream.close();
-            System.out.println("成功从user/"+userName+"/data中加载数据");
-            return true;
-        }catch(Exception e){
-            System.out.println("加载数据异常，"+userName+"的data文件已被修改或破坏。错误信息如下:");
-            e.printStackTrace(System.err);
-            System.out.println("返回false");
+    public static boolean isValidUserName(String userName) {
+        if (userName == null || userName.isBlank() || userName.endsWith(".")
+                || userName.endsWith(" ") || userName.indexOf('/') >= 0
+                || userName.indexOf('\\') >= 0 || userName.indexOf(':') >= 0) {
             return false;
         }
-
+        try {
+            return Path.of(userName).getNameCount() == 1;
+        } catch (InvalidPathException e) {
+            return false;
+        }
     }
 
-    public static void saveData(){
-        try{
-            System.out.println("正在尝试保存当前账户的数据...");
-            String userName = Data.data.accountInfo.user.userName;
-            ObjectOutputStream objectOutputStream = new ObjectOutputStream(
-            Files.newOutputStream(new File(
-                "user/"+userName+"/data").toPath()));
-            objectOutputStream.writeObject(Data.data);
-            objectOutputStream.flush();
-            System.out.println("成功保存数据，把"+userName+"的数据保存到了user/"+userName+"/data");
-        } catch (Exception e) {
-            System.out.println("保存数据异常，错误信息如下:");
-            e.printStackTrace(System.err);
+    public static boolean accountExists(String userName) {
+        return !Files.notExists(accountDirectory(userName), LinkOption.NOFOLLOW_LINKS);
+    }
+
+    private static Path accountDirectory(String userName) {
+        if (!isValidUserName(userName)) throw new IllegalArgumentException("无效的用户名");
+        return USER_DIRECTORY.resolve(userName);
+    }
+
+    private static Path accountFile(Path directory) throws IOException {
+        Path file = directory.resolve("data");
+        if (Files.isSymbolicLink(directory) || Files.isSymbolicLink(file)) {
+            throw new IOException("账户存档不能使用符号链接");
         }
+        return file;
+    }
+
+    public static synchronized boolean initData(String userName, String password) {
+        Data newData = new Data();
+        newData.accountInfo.user.userName = userName;
+        newData.accountInfo.user.password = password;
+        try {
+            Files.createDirectories(USER_DIRECTORY);
+            Path directory = Files.createDirectory(accountDirectory(userName));
+            try {
+                writeData(accountFile(directory), newData);
+            } catch (IOException | RuntimeException e) {
+                try {
+                    Files.delete(directory);
+                } catch (IOException cleanupFailure) {
+                    e.addSuppressed(cleanupFailure);
+                }
+                throw e;
+            }
+            Data.data = newData;
+            return true;
+        } catch (IOException | RuntimeException e) {
+            System.err.println("创建账户失败：" + e);
+            return false;
+        }
+    }
+
+    public static synchronized Data readData(String userName) throws IOException, ClassNotFoundException {
+        Path file = accountFile(accountDirectory(userName));
+        try (ObjectInputStream input = new ObjectInputStream(Files.newInputStream(file))) {
+            if (!(input.readObject() instanceof Data loaded) || loaded.accountInfo == null
+                    || loaded.accountInfo.user == null || loaded.listOfGameRecord == null) {
+                throw new IOException("无效的账户存档");
+            }
+            // 目录名是账户的用户名。改名后即使还未再次保存，也能从新目录登录。
+            loaded.accountInfo.user.userName = userName;
+            return loaded;
+        }
+    }
+
+    public static synchronized boolean saveData() {
+        try {
+            Path file = accountFile(accountDirectory(Data.data.accountInfo.user.userName));
+            writeData(file, Data.data);
+            return true;
+        } catch (IOException | RuntimeException e) {
+            System.err.println("保存账户数据失败：" + e);
+            return false;
+        }
+    }
+
+    private static void writeData(Path file, Data data) throws IOException {
+        Path temp = Files.createTempFile(file.getParent(), ".data-", ".tmp");
+        try {
+            try (ObjectOutputStream output = new ObjectOutputStream(Files.newOutputStream(temp))) {
+                output.writeObject(data);
+            }
+            Files.move(temp, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException | RuntimeException e) {
+            try {
+                Files.deleteIfExists(temp);
+            } catch (IOException cleanupFailure) {
+                e.addSuppressed(cleanupFailure);
+            }
+            throw e;
+        }
+    }
+
+    public static synchronized boolean renameAccount(String newUserName) {
+        try {
+            Path oldDirectory = accountDirectory(Data.data.accountInfo.user.userName);
+            Path newDirectory = accountDirectory(newUserName);
+            if (accountExists(newUserName) || !saveData()) return false;
+            Files.move(oldDirectory, newDirectory);
+            Data.data.accountInfo.user.userName = newUserName;
+            return true;
+        } catch (IOException | RuntimeException e) {
+            System.err.println("更改用户名失败：" + e);
+            return false;
+        }
+    }
+
+    public static synchronized boolean deleteAccount() {
+        Path directory;
+        try {
+            directory = accountDirectory(Data.data.accountInfo.user.userName);
+            Path file = accountFile(directory);
+            if (!Files.isRegularFile(file)) return false;
+            Files.delete(file);
+        } catch (IOException | RuntimeException e) {
+            System.err.println("删除账户存档失败：" + e);
+            return false;
+        }
+        try {
+            Files.delete(directory);
+        } catch (IOException e) {
+            System.err.println("账户存档已删除，但未能清理账户目录：" + e);
+        }
+        Data.data = new Data();
+        return true;
     }
 }

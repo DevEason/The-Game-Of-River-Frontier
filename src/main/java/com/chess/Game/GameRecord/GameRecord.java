@@ -41,8 +41,6 @@ public class GameRecord implements Serializable
     public List<Piece[][]> listOfPieces;
     public List<Part> listOfPart;
     public List<State> listOfState;
-    public int Red_Be_CheckedNumber;
-    public int Black_Be_CheckedNumber;
 
     public GameRecord()
     {
@@ -50,8 +48,6 @@ public class GameRecord implements Serializable
         this.listOfPieces = new ArrayList<>();
         this.listOfPart = new ArrayList<>();
         this.listOfMove = new ArrayList<>();
-        this.Red_Be_CheckedNumber = 0;
-        this.Black_Be_CheckedNumber = 0;
     }
 
     public GameRecord(String gameName, int gameID, LocalDateTime startTime, GameTimeOfTwoSides gameTimeOfTwoSides, GameMode gameMode, int aiDepth) {
@@ -66,8 +62,14 @@ public class GameRecord implements Serializable
         this.listOfPieces = new ArrayList<>();
         this.listOfPart = new ArrayList<>();
         this.listOfState = new ArrayList<>();
-        this.Red_Be_CheckedNumber = 0;
-        this.Black_Be_CheckedNumber = 0;
+    }
+
+    public State recordPosition(Piece[][] pieces, Part movingPart) {
+        State state = State.checkState(pieces, movingPart, this);
+        listOfPieces.add(pieces);
+        listOfState.add(state);
+        listOfPart.add(Part.getOpposite(movingPart));
+        return state;
     }
 
     //功能较小，可以弃用
@@ -151,8 +153,6 @@ public class GameRecord implements Serializable
         clone.listOfPart = new ArrayList<>(listOfPart);
         clone.listOfState = new ArrayList<>(listOfState);
         clone.listOfPieces = new ArrayList<>(listOfPieces);
-        clone.Red_Be_CheckedNumber = Red_Be_CheckedNumber;
-        clone.Black_Be_CheckedNumber = Black_Be_CheckedNumber;
         clone.displayStep = displayStep;
         return clone;
     }

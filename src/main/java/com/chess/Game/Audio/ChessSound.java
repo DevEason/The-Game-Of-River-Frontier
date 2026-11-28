@@ -114,6 +114,7 @@ public class ChessSound
                 break;
             }
             case Red_Be_Checkmate:
+            case Red_Loses_By_Perpetual_Check:
             {
                 if (part == Part.Red)
                 {
@@ -125,6 +126,7 @@ public class ChessSound
                 break;
             }
             case Black_Be_Checkmate:
+            case Black_Loses_By_Perpetual_Check:
             {
                 if (part == Part.Black)
                 {

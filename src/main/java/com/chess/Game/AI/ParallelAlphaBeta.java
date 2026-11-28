@@ -141,8 +141,7 @@ public class ParallelAlphaBeta
             Move move = moves.get(i);
             Piece[][] nextPieces = Move.getNextPieces(pieces, move);
             GameRecord nextRecord = gameRecord.clone();
-            State nextState = State.checkState(nextPieces, rootPart, nextRecord);
-            nextRecord.listOfState.add(nextState);
+            nextRecord.recordPosition(nextPieces, rootPart);
             int value = alphaBeta(nextPieces, depth - 1, NEG_INF, POS_INF, Part.getOpposite(rootPart), rootPart, nextRecord, blackBoard, searchResultTable);
             if (value > bestValue)
             {
@@ -176,8 +175,7 @@ public class ParallelAlphaBeta
             Move move = moves.get(i);
             Piece[][] nextPieces = Move.getNextPieces(pieces, move);
             GameRecord nextRecord = gameRecord.clone();
-            State nextState = State.checkState(nextPieces, rootPart, nextRecord);
-            nextRecord.listOfState.add(nextState);
+            nextRecord.recordPosition(nextPieces, rootPart);
             int value = alphaBeta(nextPieces, depth - 1, bestValue, POS_INF, Part.getOpposite(rootPart), rootPart, nextRecord, blackBoard, searchResultTable);
             if (value > bestValue)
             {
@@ -264,16 +262,20 @@ public class ParallelAlphaBeta
      */
     public static int alphaBeta(Piece[][] pieces, int depth, int alpha, int beta, Part currentPart, Part rootPart, GameRecord gameRecord, BlackBoard blackBoard, SearchResultTable searchResultTable)
     {
+        return alphaBeta(pieces, depth, alpha, beta, currentPart, rootPart, gameRecord, blackBoard, searchResultTable, 0L);
+    }
+
+    private static int alphaBeta(Piece[][] pieces, int depth, int alpha, int beta, Part currentPart, Part rootPart, GameRecord gameRecord, BlackBoard blackBoard, SearchResultTable searchResultTable, long historyHash)
+    {
         boolean maximizing = (currentPart == rootPart);
-        Part previousPart = Part.getOpposite(currentPart);
-        State state = State.checkState(pieces, previousPart, gameRecord);
+        State state = gameRecord.listOfState.getLast();
         //判断是否是搜索边界
         if (depth == 0 || State.isOver(state))
         {
             return evaluate(pieces, rootPart, state);
         }
-        //查表看是否有重复
-        long hash = getHash(pieces, currentPart);
+        // 重复局面依赖走子历史，搜索表不能仅以当前棋盘作为键。
+        long hash = Long.rotateLeft(historyHash, 17) ^ getHash(pieces, currentPart);
         SearchResultTableEntry entry = searchResultTable.getEntry(hash, depth, alpha, beta);
         if (entry != null)
         {
@@ -305,9 +307,8 @@ public class ParallelAlphaBeta
             {
                 Piece[][] nextPieces = Move.getNextPieces(pieces, move);
                 GameRecord nextRecord = gameRecord.clone();
-                State nextState = State.checkState(nextPieces, currentPart, nextRecord);
-                nextRecord.listOfState.add(nextState);
-                int childValue = alphaBeta(nextPieces, depth - 1, alpha, beta, Part.getOpposite(currentPart), rootPart, nextRecord, blackBoard, searchResultTable);
+                nextRecord.recordPosition(nextPieces, currentPart);
+                int childValue = alphaBeta(nextPieces, depth - 1, alpha, beta, Part.getOpposite(currentPart), rootPart, nextRecord, blackBoard, searchResultTable, hash);
                 if (childValue > bestValue)
                 {
                     bestValue = childValue;
@@ -326,9 +327,8 @@ public class ParallelAlphaBeta
             {
                 Piece[][] nextPieces = Move.getNextPieces(pieces, move);
                 GameRecord nextRecord = gameRecord.clone();
-                State nextState = State.checkState(nextPieces, currentPart, nextRecord);
-                nextRecord.listOfState.add(nextState);
-                int childValue = alphaBeta(nextPieces, depth - 1, alpha, beta, Part.getOpposite(currentPart), rootPart, nextRecord, blackBoard, searchResultTable);
+                nextRecord.recordPosition(nextPieces, currentPart);
+                int childValue = alphaBeta(nextPieces, depth - 1, alpha, beta, Part.getOpposite(currentPart), rootPart, nextRecord, blackBoard, searchResultTable, hash);
                 if (childValue < bestValue)
                 {
                     bestValue = childValue;
@@ -376,7 +376,7 @@ public class ParallelAlphaBeta
                 if (selectedPiece.name != null)
                 {
                     int pieceCode = selectedPiece.role.ordinal() * 2 + selectedPiece.part.ordinal();
-                    int positionCode = x*9 + y;
+                    int positionCode = x * pieces[x].length + y;
                     result = result * 31 + pieceCode * 100 + positionCode;
                 }
             }
@@ -475,6 +475,7 @@ public class ParallelAlphaBeta
         switch (state)
         {
             case Red_Be_Checkmate:
+            case Red_Loses_By_Perpetual_Check:
                 if (rootPart == Part.Red)
                 {
                     return NEG_INF + 1;
@@ -485,6 +486,7 @@ public class ParallelAlphaBeta
                 }
                 break;
             case Black_Be_Checkmate:
+            case Black_Loses_By_Perpetual_Check:
                 if (rootPart == Part.Black)
                 {
                     return NEG_INF + 1;

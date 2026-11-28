@@ -1,7 +1,6 @@
 package com.chess.UI.dialog.DialogForAccount;
 
 import com.chess.Game.Data;
-import com.chess.Game.DataManager;
 import com.chess.UI.component.JField.BetterPasswordField;
 import com.chess.UI.component.button.BetterButton;
 import com.chess.UI.component.panel.universalContentPane;
@@ -62,7 +61,6 @@ public class PasswordChangeDialog extends AbstractDialog<AccountService> {
                         "entryWindow.accountDialog.passwordChangeDialog.betterPasswordField.enterNewPasswordAgain")).getPassword());
                 if(service.judgePasswordChange(parent, inputCurrentPassword, inputNewPassword, inputNewPasswordAgain)){
                     closeDialog();
-                    DataManager.saveData();
                 }
             }));
     }

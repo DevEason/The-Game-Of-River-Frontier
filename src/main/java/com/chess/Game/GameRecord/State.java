@@ -1,6 +1,5 @@
 package com.chess.Game.GameRecord;
 
-import com.chess.Game.Data;
 import com.chess.Game.Model.Part;
 import com.chess.Game.Model.Piece;
 import com.chess.Game.Model.Place;
@@ -29,7 +28,9 @@ public enum State
     Black_To_Continue,
     Draw,               //平局
     Red_Surrender,      //投降
-    Black_Surrender;
+    Black_Surrender,
+    Red_Loses_By_Perpetual_Check,
+    Black_Loses_By_Perpetual_Check;
 
     public static boolean bothAgreeToDraw;
 
@@ -47,6 +48,8 @@ public enum State
             case Draw -> "平局";
             case Red_Surrender -> "红方投降";
             case Black_Surrender -> "黑方投降";
+            case Red_Loses_By_Perpetual_Check -> "红方长将负";
+            case Black_Loses_By_Perpetual_Check -> "黑方长将负";
         };
     }
 
@@ -179,7 +182,9 @@ public enum State
         {
             for (int y = 0; y < pieces1[x].length; y++)
             {
-                if (!pieces1[x][y].equals(pieces2[x][y]))
+                Piece first = pieces1[x][y];
+                Piece second = pieces2[x][y];
+                if (first.part != second.part || first.role != second.role)
                 {
                     return false;
                 }
@@ -189,182 +194,64 @@ public enum State
     }
 
     /**
-     * 判断是否是和棋
-     * @param currentPieces 棋盘棋子情况
-     * @param gameRecord 当前棋局记录
-     * return 是否是和棋
+     * 当前局面计入出现次数。只有棋盘和轮到的一方均相同，才算重复。
+     * 单方在两段循环中每步都将军时判该方负，其余三次重复判和。
      */
-    public static boolean isDraw(Piece[][] currentPieces, GameRecord gameRecord)
+    private static State repetitionResult(Piece[][] pieces, Part nextPart, State currentState, GameRecord history)
     {
-        GameRecord previousGameRecord = gameRecord.clone();
-        if (bothAgreeToDraw)
+        int matches = 1;
+        for (int step = history.listOfPieces.size() - 1; step >= 0; step--)
         {
-            return true;
-        }
-        List<Piece[][]> listOfPieces = previousGameRecord.listOfPieces;
-        List<Part> listOfPart = previousGameRecord.listOfPart;
-        if (listOfPart.isEmpty())
-        {
-            return false;
-        }
-        Part currentPart = Part.getOpposite(listOfPart.getLast());
-        List<State> listOfState = previousGameRecord.listOfState;
-        int samePiecesCount = 0;
-        for (int i = 0; i < listOfPieces.size() - 1; i++)
-        {
-            Piece[][] selectedPieces = listOfPieces.get(i);
-            Part selectedPart = listOfPart.get(i);
-            if (isSame(selectedPieces, currentPieces) && selectedPart.equals(currentPart))
+            if (history.listOfPart.get(step) != nextPart || !isSame(history.listOfPieces.get(step), pieces))
             {
-                samePiecesCount++;
+                continue;
             }
-            if (samePiecesCount == 3)
+            if (++matches == 3)
             {
-                return true;
-            }
-        }
-        //无进攻子
-        if (!hasAttackPiece(currentPieces))
-        {
-            return true;
-        }
-        //单马或单炮
-        if (getRestPieces(currentPieces).size() == 3)
-        {
-            List<Piece> restPieces = getRestPieces(currentPieces);
-            for (Piece piece : restPieces)
-            {
-                if (piece.role.equals(Role.Horse) || piece.role.equals(Role.Cannon))
+                boolean redAlwaysChecks = true;
+                boolean blackAlwaysChecks = true;
+                // 从第一次出现之后的走子开始，包含刚完成的这一步。
+                for (int i = step + 1; i <= history.listOfState.size(); i++)
                 {
-                    return true;
+                    boolean current = i == history.listOfState.size();
+                    Part sideToMove = current ? nextPart : history.listOfPart.get(i);
+                    State state = current ? currentState : history.listOfState.get(i);
+                    if (sideToMove == Part.Black) redAlwaysChecks &= state == Black_Be_Checked;
+                    else blackAlwaysChecks &= state == Red_Be_Checked;
                 }
+                if (redAlwaysChecks && !blackAlwaysChecks) return Red_Loses_By_Perpetual_Check;
+                if (blackAlwaysChecks && !redAlwaysChecks) return Black_Loses_By_Perpetual_Check;
+                return Draw;
             }
         }
-        return false;
+        return currentState;
     }
 
     /**
-     * 判断当前棋局状态
-     * @param currentPieces 棋盘棋子情况
-     * @param previousPart 上一次落子的方
-     * @param gameRecord 当前棋局记录
-     * @return 当前棋局状态
+     * 根据新局面判断胜负。history 中只包含这一步之前的局面。
      */
-    public static State checkState(Piece[][] currentPieces, Part previousPart, GameRecord gameRecord)
+    public static State checkState(Piece[][] currentPieces, Part previousPart, GameRecord history)
     {
-        List<Piece[][]> allPossibleNextPieces = getAllPossibleNextPieces(currentPieces, previousPart);
+        Part nextPart = Part.getOpposite(previousPart);
+        Place bossPlace = getBossPlace(currentPieces, nextPart);
+        if (bossPlace == Place.NULL_PLACE)
+        {
+            return nextPart == Part.Red ? Red_Be_Checkmate : Black_Be_Checkmate;
+        }
+        boolean checked = !isSafe(currentPieces, previousPart, bossPlace);
+        boolean hasLegalMove = getAllPossibleNextPieces(currentPieces, previousPart).stream()
+                .anyMatch(next -> isSafe(next, previousPart, getBossPlace(next, nextPart)));
+        if (!hasLegalMove)
+        {
+            if (checked) return nextPart == Part.Red ? Red_Be_Checkmate : Black_Be_Checkmate;
+            return nextPart == Part.Red ? Red_Be_Stalemate : Black_Be_Stalemate;
+        }
+        if (bothAgreeToDraw || !hasAttackPiece(currentPieces)) return Draw;
 
-//        Part currentPart = Part.getOpposite(previousPart); // 当前要走棋的一方
-//        Place bossPlace = getBossPlace(currentPieces, currentPart); //将帅位置
-//        //注意：findAllValidPlace 必须已排除送将
-//        // 检查当前是否被将军（将/帅是否被敌方攻击）
-//        boolean inCheck = !isSafe(currentPieces, Part.getOpposite(currentPart), bossPlace);
-//        boolean hasLegalMove = !allPossibleNextPieces.isEmpty();
-//
-//        if (inCheck) {
-//            if (!hasLegalMove) {
-//                // 被将军且无合法走法 → 将死
-//                return (currentPart == Part.Red) ? Red_Be_Checkmate : Black_Be_Checkmate;
-//            } else {
-//                // 被将军但有合法走法 → 被将军
-//                return (currentPart == Part.Red) ? Red_Be_Checked : Black_Be_Checked;
-//            }
-//        } else {
-//            if (!hasLegalMove) {
-//                // 未被将军但无任何合法走法 → 困毙
-//                return (currentPart == Part.Red) ? Red_Be_Stalemate : Black_Be_Stalemate;
-//            } else {
-//                // 正常对局
-//                return (currentPart == Part.Red) ? Red_To_Continue : Black_To_Continue;
-//            }
-//        }
-        //和棋
-        if (isDraw(currentPieces, gameRecord))
-        {
-            return Draw;
-        }
-        //红方走一步之后
-        if (previousPart == Part.Red)
-        {
-            //黑方是否被将军
-            Place currentblackBossPlace = getBossPlace(currentPieces, Part.Black);
-            if (!isSafe(currentPieces, Part.Red, currentblackBossPlace))
-            {
-                //黑方是否被将死
-                for (int i = 0; i < allPossibleNextPieces.size(); i++)
-                {
-                    Piece[][] nextPieces = allPossibleNextPieces.get(i);
-                    Place nextBlackBossPlace = getBossPlace(nextPieces, Part.Black);
-                    if (isSafe(nextPieces, Part.Red, nextBlackBossPlace))
-                    {
-                        if (gameRecord.Black_Be_CheckedNumber == 2)
-                        {
-                            return Draw;
-                        } else
-                        {
-                            gameRecord.Black_Be_CheckedNumber++;
-                            return Black_Be_Checked;
-                        }
-                    }
-                }
-                return Black_Be_Checkmate;
-            } else
-            {
-                gameRecord.Black_Be_CheckedNumber = 0;
-                //黑方是否被困毙
-                for (int i = 0; i < allPossibleNextPieces.size(); i++)
-                {
-                    Piece[][] nextPieces = allPossibleNextPieces.get(i);
-                    Place nextBlackBossPlace = getBossPlace(nextPieces, Part.Black);
-                    if (isSafe(nextPieces, Part.Red, nextBlackBossPlace))
-                    {
-                        return Black_To_Continue;
-                    }
-                }
-                return Black_Be_Stalemate;
-            }
-        }
-        //黑方走一步之后
-        else
-        {
-            //红方是否被将军
-            Place currentRedBossPlace = getBossPlace(currentPieces, Part.Red);
-            if (!isSafe(currentPieces, Part.Black, currentRedBossPlace))
-            {
-                //红方是否被将死
-                for (int i = 0; i < allPossibleNextPieces.size(); i++)
-                {
-                    Piece[][] nextPieces = allPossibleNextPieces.get(i);
-                    Place nextRedBossPlace = getBossPlace(nextPieces, Part.Red);
-                    if (isSafe(nextPieces, Part.Black, nextRedBossPlace))
-                    {
-                        if (gameRecord.Red_Be_CheckedNumber == 2)
-                        {
-                            return Draw;
-                        } else
-                        {
-                            gameRecord.Red_Be_CheckedNumber++;
-                            return Red_Be_Checked;
-                        }
-                    }
-                }
-                return Red_Be_Checkmate;
-            } else
-            {
-                gameRecord.Red_Be_CheckedNumber = 0;
-                //黑方是否被困毙
-                for (int i = 0; i < allPossibleNextPieces.size(); i++)
-                {
-                    Piece[][] nextPieces = allPossibleNextPieces.get(i);
-                    Place nextRedBossPlace = getBossPlace(nextPieces, Part.Red);
-                    if (isSafe(nextPieces, Part.Black, nextRedBossPlace))
-                    {
-                        return Red_To_Continue;
-                    }
-                }
-                return Red_Be_Stalemate;
-            }
-        }
+        State currentState = checked
+                ? (nextPart == Part.Red ? Red_Be_Checked : Black_Be_Checked)
+                : (nextPart == Part.Red ? Red_To_Continue : Black_To_Continue);
+        return repetitionResult(currentPieces, nextPart, currentState, history);
     }
 
     /**
@@ -375,15 +262,16 @@ public enum State
     public static boolean isOver(State state){
         return state == Red_Be_Checkmate || state == Black_Be_Checkmate ||
                state == Red_Be_Stalemate || state == Black_Be_Stalemate ||
-               state == Draw || state == Red_Surrender || state == Black_Surrender;
+               state == Draw || state == Red_Surrender || state == Black_Surrender ||
+               state == Red_Loses_By_Perpetual_Check || state == Black_Loses_By_Perpetual_Check;
     }
 
     public static boolean isWin(Part part, State state){
         return switch (part) {
             case Red -> state == Black_Be_Checkmate || state == Black_Be_Stalemate ||
-                    state == Black_Surrender;
+                    state == Black_Surrender || state == Black_Loses_By_Perpetual_Check;
             case Black -> state == Red_Be_Checkmate || state == Red_Be_Stalemate ||
-                    state == Red_Surrender;
+                    state == Red_Surrender || state == Red_Loses_By_Perpetual_Check;
         };
     }
 }

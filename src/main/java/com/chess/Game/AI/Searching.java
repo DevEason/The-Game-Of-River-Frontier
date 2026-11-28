@@ -2,7 +2,6 @@ package com.chess.Game.AI;
 
 import com.chess.Game.GameRecord.GameRecord;
 import com.chess.Game.GameRecord.Move;
-import com.chess.Game.GameRecord.State;
 import com.chess.Game.Model.Part;
 import com.chess.Game.Model.Piece;
 
@@ -62,8 +61,7 @@ public class Searching implements Callable<SearchResult>
             // 搜索
             Piece[][] nextPieces = Move.getNextPieces(pieces, move);
             GameRecord nextRecord = gameRecord.clone();
-            State nextState = State.checkState(nextPieces, rootPart, nextRecord);
-            nextRecord.listOfState.add(nextState);
+            nextRecord.recordPosition(nextPieces, rootPart);
             int value = ParallelAlphaBeta.alphaBeta(nextPieces, depth - 1, alpha, beta, Part.getOpposite(rootPart), rootPart, nextRecord, blackBoard, searchResultTable);
             //评估结果
             if (value >= beta)
