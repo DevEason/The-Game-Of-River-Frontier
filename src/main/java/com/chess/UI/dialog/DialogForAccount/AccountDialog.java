@@ -49,13 +49,14 @@ public class AccountDialog extends AbstractDialog<AccountService> {
         addComponent(this,"entryWindow.accountDialog.button.changePassword",
         new BetterButton("退出登录"),"cell 0 3, grow",button ->
                         button.addActionListener(_ -> {
+            if (!DataManager.saveData()) {
+                JOptionPane.showMessageDialog(this, "存档保存失败，请检查写入权限后重试。", "保存失败", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            Data.data = new Data();
             closeDialog();
             parent.hideWindow();
             LoginWindow.getLoginWindow().openWindow();
-            synchronized (DataManager.class){
-                DataManager.saveData();
-                Data.data = new Data();
-            }
         }));
         addComponent(this,"entryWindow.accountDialog.button.changePassword",
         new BetterButton("注销账号"),"cell 0 4, grow",button ->

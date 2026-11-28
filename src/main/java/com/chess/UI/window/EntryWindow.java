@@ -15,6 +15,7 @@ import com.chess.UI.dialog.DialogForWebsite.WebsiteDialog;
 import com.chess.UI.service.AbstractService;
 import net.miginfocom.swing.MigLayout;
 
+import javax.swing.JOptionPane;
 import java.awt.*;
 
 import static com.chess.UI.window.HistoryWindow.getHistoryWindow;
@@ -26,7 +27,12 @@ public class EntryWindow extends AbstractWindow<AbstractService>{
         super("中国象棋欢迎你~", new Dimension(1000,800), false, AbstractService.class);
         //设定窗口关闭行为: 保存数据并退出程序
         this.setCloseAction(_ -> {
-            DataManager.saveData();
+            if (!DataManager.saveData()) {
+                int option = JOptionPane.showConfirmDialog(this,
+                        "存档保存失败。退出后，本次未保存的进度将丢失。仍然退出吗？",
+                        "保存失败", JOptionPane.YES_NO_OPTION, JOptionPane.ERROR_MESSAGE);
+                if (option != JOptionPane.YES_OPTION) return;
+            }
             AudioLoader.releaseAllAudio();
             System.exit(0);
         });

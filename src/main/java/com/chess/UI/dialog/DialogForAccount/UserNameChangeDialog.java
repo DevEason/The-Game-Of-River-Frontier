@@ -1,7 +1,6 @@
 package com.chess.UI.dialog.DialogForAccount;
 
 import com.chess.Game.Data;
-import com.chess.Game.DataManager;
 import com.chess.UI.component.JField.BetterPasswordField;
 import com.chess.UI.component.JField.BetterTextField;
 import com.chess.UI.component.button.BetterButton;
@@ -53,7 +52,6 @@ public class UserNameChangeDialog extends AbstractDialog<AccountService> {
                     "entryWindow.accountDialog.nameChangeDialog.betterPasswordField.enterPassword")).getPassword());
                 if(service.judgeNameChange(parent, inputCurrentPassword, inputNewUserName)){
                     closeDialog();
-                    DataManager.saveData();
                 }
             }));
 

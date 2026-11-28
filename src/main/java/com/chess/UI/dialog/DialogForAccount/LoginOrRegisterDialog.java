@@ -167,9 +167,6 @@ public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
                         this.closeDialog();
                         parent.hideWindow();
                         getEntryWindow().openWindow();
-                        synchronized (DataManager.class){
-                            DataManager.initData(inputUserName,password1);
-                        }
                     }})
         );
 

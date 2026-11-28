@@ -115,9 +115,7 @@ public class PieceComponent extends JComponent {
                                     System.out.println("move: " + gameRecord.listOfMove.getLast());
                                     Piece.updateCurrentPieces();//当前棋盘更新时机必须在记录完Move之后
 
-                                    gameRecord.listOfPieces.add(Piece.copyCurrentPieces()); //记录当前Move之后的棋盘
-
-                                    State state = State.checkState(Piece.copyCurrentPieces(), piece.part, gameRecord);
+                                    State state = gameRecord.recordPosition(Piece.copyCurrentPieces(), piece.part);
                                     if (State.isOver(state)) {
                                         if (GameService.gameRecord.gameMode == GameMode.playWithMyself)
                                         {
@@ -131,13 +129,10 @@ public class PieceComponent extends JComponent {
                                     } else if (state == State.Red_Be_Checked || state == State.Black_Be_Checked) {
                                         ChessSound.playStateSound(state, GameService.gameRecord.myPart);
                                     }
-                                    gameRecord.listOfState.add(state); //记录当前Move之后的棋局状态
                                     System.out.println(state + "\n======");
-
-                                    gameRecord.listOfPart.add(Part.getOpposite(piece.part)); //记录下一步走子方
                                 //换方
                                 if(GameService.gameRecord.gameMode == GameMode.playWithMyself) {
-                                    if(GameService.gameRecord.listOfState.getLast() == State.Draw && !Data.data.accountInfo.canMoveWhenDraw){
+                                    if (State.isOver(state) && (state != State.Draw || !Data.data.accountInfo.canMoveWhenDraw)) {
                                         inActivateAllPieces();
                                     }else changePiecesActivityByPart(piece.part);
                                 }
@@ -225,12 +220,12 @@ public class PieceComponent extends JComponent {
     public void handleAIMove(Part part, boolean moveOnlyOnce) {
         inActivateAllPieces();
         if(!State.isOver(GameService.gameRecord.listOfState.getLast())){
+            GameService.aiEndPlay = false;
             new Thread(() -> {
                 i = 0;
                 previousMoveHasEnd = true;
                 Move[] aiMove = new Move[1];
                 Part aiPart;
-                GameService.aiEndPlay = false;
                 while (true){
                     if (State.isOver(GameService.gameRecord.listOfState.getLast())) break;
                     //加锁并等待：机机对战必须等到上一步完全做完再做下一步，否则会ArrayIndexOutOfBoundException: index -1 out of length
@@ -433,27 +428,6 @@ public class PieceComponent extends JComponent {
 
     public void movePieceWithAnimation(Point start, Point end, int stepLength, boolean notifyAISearchLock){
         movePieceWithAnimation(start, end, stepLength, null ,null, notifyAISearchLock);
-    }
-
-    public void movePieceWithAnimationForRegret(Piece piece, Point start, Point end, int stepLength, Runnable onFinish){
-        if(piece.isAlive()) getParent().setComponentZOrder(PieceComponent.this, 0);
-        new Thread(() -> {
-            pureMovePieceWithAnimation(piece, start, end, stepLength);
-            if(GameService.gameRecord.gameMode == GameMode.playWithAI &&
-                    GameService.gameRecord.listOfPart.get(GameService.currentStep) == Part.getOpposite(GameService.myPart)){
-                inActivateAllPieces();
-            }else{
-                changePiecesActivityByPart(Part.getOpposite(GameService.gameRecord.listOfPart.get(GameService.currentStep)));
-            }
-            if (onFinish != null) {
-                try{ Thread.sleep(200);} catch (InterruptedException _) {}
-                onFinish.run();
-            }
-        }).start();
-    }
-
-    private void pureMovePieceWithAnimation(Piece piece, Point start, Point end, int stepLength) {
-        pureMovePieceWithAnimation(piece, start, end, stepLength, null);
     }
 
     private void pureMovePieceWithAnimation(Piece piece, Point start, Point end, int stepLength, Runnable onFinish) {

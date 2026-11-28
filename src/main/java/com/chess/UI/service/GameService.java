@@ -41,7 +41,7 @@ public class GameService extends AbstractService{
 
     boolean aiThinking = false;
     public static boolean aiPlayForMe = false;
-    public static boolean aiEndPlay = true;
+    public static volatile boolean aiEndPlay = true;
 
     //棋子初始化方法
     public void initPieces(Consumer<Piece> consumer){
@@ -64,6 +64,7 @@ public class GameService extends AbstractService{
         gameRecord.listOfState.add(State.Red_To_Continue);
         gameRecord.listOfPart.add(Part.Red);
         gameRecord.listOfPieces.add(Piece.copyCurrentPieces());
+        gameRecord.myPart = myPart;
         if(gameMode == GameMode.playWithAI && myPart == Part.Black){
             new Thread(() -> {
                     SwingUtilities.invokeLater(this::startAIThinkingUI);
@@ -80,7 +81,6 @@ public class GameService extends AbstractService{
             gameRecord.webOpponentLevel = WebsiteService.getService().getOpponentLevel();
         }
         System.out.println("myPart: " + myPart);
-        gameRecord.myPart = myPart;
     }
     //根据一个Move对象来更新所有棋子和状态(用于联网和AI)
     public static void updatePieceAndRecord(Move move){
@@ -90,10 +90,7 @@ public class GameService extends AbstractService{
         Move.getMovingPiece(move).currentPlace = move.to;
         if(move.isEat) move.eatenPiece.currentPlace = Place.NULL_PLACE;
         Piece.updateCurrentPieces();
-        gameRecord.listOfPieces.add(Piece.copyCurrentPieces());
-        State state = State.checkState(Piece.copyCurrentPieces(), gameRecord.listOfPart.getLast(), gameRecord);
-        gameRecord.listOfState.add(state);
-        gameRecord.listOfPart.add(Part.getOpposite(gameRecord.listOfPart.getLast()));
+        State state = gameRecord.recordPosition(Piece.copyCurrentPieces(), gameRecord.listOfPart.getLast());
         //音乐
         if (State.isOver(state)) {
             ChessSound.playStateSound(state, GameService.gameRecord.myPart);
@@ -149,7 +146,7 @@ public class GameService extends AbstractService{
     private void addLivingPieceAndSetBounds(int i, int j, Piece piece) {
         Point point = ChessBoard.convertPlaceToPoint(Place.of(i, j));
         piece.pieceComponent.setLocation(point.x - ChessBoard.PIECE_RADIUS, point.y - ChessBoard.PIECE_RADIUS);
-        if (piece.pieceComponent.getParent() != gameWindow) {
+        if (piece.pieceComponent.getParent() != gameWindow.getContentPane()) {
             piece.pieceComponent.setSize(new Dimension(ChessBoard.PIECE_DIAMETER,ChessBoard.PIECE_DIAMETER));
             gameWindow.add(piece.pieceComponent);
         }
@@ -163,7 +160,7 @@ public class GameService extends AbstractService{
             if (targetStep > 0) {
                 List<Piece> listOfEatenPieces = new ArrayList<>(Move.getEatenPieces(gameRecord.listOfMove.subList(0, targetStep)));
                 listOfEatenPieces.forEach(piece -> {
-                    if (piece.pieceComponent.getParent() != gameWindow) {
+                    if (piece.pieceComponent.getParent() != gameWindow.getContentPane()) {
                         piece.pieceComponent.setSize(new Dimension(ChessBoard.PIECE_DIAMETER, ChessBoard.PIECE_DIAMETER));
                         gameWindow.add(piece.pieceComponent);
                     }
@@ -183,8 +180,8 @@ public class GameService extends AbstractService{
             piece.pieceComponent.movePieceWithAnimation(piece.pieceComponent.getLocation(),
                     PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(piece.currentPlace)),
                     2, () -> {
-                        if ((GameService.gameRecord.listOfState.getLast() == State.Draw && !Data.data.accountInfo.canMoveWhenDraw)
-                                || (State.isOver(GameService.gameRecord.listOfState.getLast()) && GameService.gameRecord.listOfState.getLast() != State.Draw)) {
+                        State state = gameRecord.listOfState.getLast();
+                        if (State.isOver(state) && (state != State.Draw || !Data.data.accountInfo.canMoveWhenDraw)) {
                             piece.pieceComponent.inActivateAllPieces();
                         } else if (piece.isAlive()) {
                             piece.pieceComponent.changePiecesActivityByPart(Part.getOpposite(GameService.gameRecord.listOfPart.get(GameService.currentStep)));
@@ -347,43 +344,28 @@ public class GameService extends AbstractService{
     }
     //悔棋
     public void regret(){
-        if(gameRecord.gameMode == GameMode.playWithAI && currentStep == 1 && myPart == Part.Black) return;
-        if(currentStep >= 1){
-            tipLabel.setText("");
-            emptyChessAndBoardColor();
+        int targetStep = currentStep - 1;
+        if (gameRecord.gameMode == GameMode.playWithAI) {
+            if (!aiEndPlay || !PieceComponent.previousMoveHasEnd) return;
+            // 撤回到玩家上次可以走棋的局面，保留 AI 执红时的开局第一步。
+            while (targetStep >= 0 && gameRecord.listOfPart.get(targetStep) != myPart) {
+                targetStep--;
+            }
+        }
+        if (targetStep < 0) return;
 
-            Move previousMove = gameRecord.listOfMove.get(currentStep - 1);
-            Piece piece = Move.getMovingPiece(previousMove);
-            piece.currentPlace = previousMove.from;
-            if(previousMove.isEat) previousMove.eatenPiece.currentPlace = previousMove.to;
-            Piece.updateCurrentPieces();
-            ChessSound.playSound(SoundType.REGRET, false);
-            piece.pieceComponent.movePieceWithAnimationForRegret(piece,
-                    piece.pieceComponent.getLocation(),
-                    PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(piece.currentPlace)),
-                    2, () -> {
-                        if(previousMove.isEat){
-                            PieceComponent eatenPieceComponent = previousMove.eatenPiece.pieceComponent;
-                            eatenPieceComponent.movePieceWithAnimationForRegret(previousMove.eatenPiece,
-                                    eatenPieceComponent.getLocation(),
-                                    PieceComponent.getDisplayPiecePoint(ChessBoard.convertPlaceToPoint(previousMove.eatenPiece.currentPlace)),
-                                    4, null);
-                            if (previousMove.eatenPiece.part == Part.Red) {
-                                PieceComponent.deathRedIndex--;
-                            } else {
-                                PieceComponent.deathBlackIndex--;
-                            }
-                        }
-                    });
-
+        tipLabel.setText("");
+        emptyChessAndBoardColor();
+        ChessSound.stopStateSound();
+        ChessSound.playSound(SoundType.REGRET, false);
+        while (currentStep > targetStep) {
             currentStep--;
-
             gameRecord.listOfMove.removeLast();
             gameRecord.listOfPart.removeLast();
             gameRecord.listOfState.removeLast();
             gameRecord.listOfPieces.removeLast();
-            Piece.currentPieces = Piece.copyPieces(gameRecord.listOfPieces.getLast());
         }
+        reinstatePieces(gameRecord, targetStep);
     }
     //走子错误提示
     public void initTipLabel(JLabel label){
