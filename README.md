@@ -1,52 +1,85 @@
-# 楚河汉界 · River Frontier
+<p align="center">
+  <img src="src/main/resources/image/AppIcon.png" alt="River Frontier app icon" width="96">
+</p>
 
-一款 Windows 中国象棋桌面游戏。可以在同一台电脑双人对战，也可以挑战内置 AI。游客可以直接开局，注册本地账号后可以保存棋谱和复盘。
+<h1 align="center">River Frontier</h1>
 
-| 下载 Windows x64 版 | 怎么打开 |
-| --- | --- |
-| [下载安装版（EXE）](https://github.com/DevEason/The-Game-Of-River-Frontier/releases/latest/download/RiverFrontier-Windows-x64-Setup.exe) | 双击安装，从开始菜单打开 **RiverFrontier** |
-| [下载便携版（ZIP）](https://github.com/DevEason/The-Game-Of-River-Frontier/releases/latest/download/RiverFrontier-Windows-x64-Portable.zip) | 完整解压后，双击文件夹里的 `RiverFrontier.exe` |
+<p align="center">
+  <strong>Chinese chess for Windows</strong><br>
+  Share a board, challenge the built-in AI, or replay a saved game.
+</p>
 
-两种版本都自带 Java。推荐 Windows 10 或 11（64 位）和 1920×1080 显示分辨率。小屏或高 DPI 缩放下棋盘可能被裁切。[查看版本记录和 SHA-256 校验值](https://github.com/DevEason/The-Game-Of-River-Frontier/releases/latest)。这是私有仓库，下载时请登录有访问权限的 GitHub 账号。
+<p align="center">
+  <a href="https://github.com/DevEason/The-Game-Of-River-Frontier/releases/latest/download/RiverFrontier-Windows-x64-Setup.exe"><img src="https://img.shields.io/badge/Download-Windows_Installer-992F22?style=for-the-badge" alt="Download the Windows x64 installer"></a>
+  <a href="https://github.com/DevEason/The-Game-Of-River-Frontier/releases/latest/download/RiverFrontier-Windows-x64-Portable.zip"><img src="https://img.shields.io/badge/Download-Portable_ZIP-835318?style=for-the-badge" alt="Download the Windows x64 portable ZIP"></a>
+</p>
 
-![楚河汉界实机画面](docs/screenshots/windows-game.png)
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#saved-games-and-migration">Saved games</a> ·
+  <a href="#build-from-source">Build from source</a> ·
+  <a href="https://github.com/DevEason/The-Game-Of-River-Frontier/releases/latest">Latest release</a>
+</p>
 
-## 开始一局
+<p align="center">
+  <img src="docs/screenshots/windows-game.png" alt="River Frontier in a local match, with the Xiangqi board, turn indicator, AI hint, and undo controls" width="900">
+</p>
 
-1. 打开 **RiverFrontier**，选择「游客模式」。
-2. 选择「自娱自乐」进入同屏双人，或选择「AI 陪练」设定执棋方和搜索深度。
-3. 左键选子，移动光标到高亮的落点，再按一次左键确认。对局中可以使用「悔棋」。
+## Download and install
 
-注册本地账号后，回到大厅可查看历史棋局、逐步回放或继续未完成的本地对局。本地双人和 AI 模式可离线游玩。游戏也包含实验性的局域网对战。
+Both packages include Java. Use **Windows 10 or 11, x64**. A 1920 × 1080 display is recommended. Smaller screens or high display scaling may crop the board. The repository is private, so sign in to GitHub with an account that has access before downloading.
 
-## 存档和旧账号
+| Package | How to open it |
+| :--- | :--- |
+| **[Windows installer (.exe)](https://github.com/DevEason/The-Game-Of-River-Frontier/releases/latest/download/RiverFrontier-Windows-x64-Setup.exe)** | Run the installer, then open **RiverFrontier** from the Start menu. |
+| **[Portable ZIP](https://github.com/DevEason/The-Game-Of-River-Frontier/releases/latest/download/RiverFrontier-Windows-x64-Portable.zip)** | Extract the entire ZIP, then double-click `RiverFrontier.exe` in the extracted folder. |
 
-Windows 的安装版和便携版共用 `%LOCALAPPDATA%\RiverFrontier\user`。更换安装目录或更新程序时，账号和棋谱仍保存在这里。
+For version notes and file checksums, see the [latest release](https://github.com/DevEason/The-Game-Of-River-Frontier/releases/latest).
 
-从旧版迁移时，在登录窗口填写用户名和旧账号密码，点「导入旧存档」，选中旧版目录下的 `user/用户名/data`。新版会复制棋谱并以加盐哈希保存密码，原文件仍可留作备份。
+## Quick start
 
-## 关于项目
+The game interface is in Chinese. The original button labels are included below so you can find them.
 
-由南方科技大学 CS109（2025 年秋季）课程项目发展而来，团队成员：林宇燊、丘瑞东。界面使用 Java Swing，内置 AI 使用并行 Alpha–Beta 搜索。棋谱记录可用于悔棋、复盘和继续对局。
+1. Open **RiverFrontier** and select **Guest Mode** (游客模式) to start without an account.
+2. Choose **Local Play** (自娱自乐) to share the board with a second player, or **Play vs. AI** (AI陪练) to choose a side and set the AI search depth.
+3. Left-click a piece, move the pointer to a highlighted destination, and click again to place it. Select **Undo** (悔棋) to take back a move.
 
-[开发后记](https://mp.weixin.qq.com/s/w0ycqS9Q3CBO-hziSpB2JQ) · [课程设计稿](docs/course-project-notes.md) · [反馈问题](https://github.com/DevEason/The-Game-Of-River-Frontier/issues)
+Local and AI matches work offline. A local account lets you view past games, replay them move by move, and resume unfinished local matches. Experimental LAN multiplayer is also available.
 
-<details>
-<summary>从源码运行和构建 Windows 发布包</summary>
+## Saved games and migration
 
-使用 JDK 25 和 Maven 3：
+The installer and portable edition share the same account and game data in `%LOCALAPPDATA%\RiverFrontier\user`. Updating the game or moving its installation folder keeps your saves in that location.
+
+To import an older account, enter the username and old password in the login window. Select **Import Legacy Save** (导入旧存档) and choose the `user/<username>/data` file from the old installation. River Frontier copies the game history and stores a salted password hash in the new save. The original file remains available as a backup.
+
+## Build from source
+
+Install **JDK 25** and **Maven 3**, then run:
 
 ```powershell
 mvn -Pdistribution clean package
 java -jar target/RiverFrontier.jar
 ```
 
-打包需要 Windows x64、PowerShell 7，以及 PATH 上的 WiX 3.14 或更新版本：
+<details>
+<summary>Build the Windows installer and portable ZIP</summary>
+
+On Windows x64, use **PowerShell 7** and put **WiX 3.14 or newer** on PATH.
 
 ```powershell
 ./scripts/package-windows.ps1 -Version 1.0.0
 ```
 
-产物位于 `target/release/`。追加 `-PortableOnly` 可以在没有 WiX 时只生成 ZIP。推送 `v主版本.次版本.修订号` 格式的标签会触发 Windows 发布工作流。
+The installer, portable ZIP, and SHA-256 checksums are written to `target/release/`. Add `-PortableOnly` to build just the ZIP without WiX. Pushing a `vMAJOR.MINOR.PATCH` tag runs the [Windows release workflow](.github/workflows/release-windows.yml).
 
 </details>
+
+## About the project
+
+River Frontier began as a Fall 2025 CS109 team project at the Southern University of Science and Technology (SUSTech), by **Lin Yushen (林宇燊)** and **Qiu Ruidong (丘瑞东)**. It uses Java Swing for the desktop interface and parallel alpha–beta search for the AI. The game history supports undo, playback, and resuming unfinished games.
+
+| Resource | What it covers |
+| :--- | :--- |
+| [Original course design notes](docs/course-project-notes.md) | The original README's naming conventions, repository layout, Xiangqi rules, assignment requirements, features, AI search, and architecture (in Chinese). |
+| [Development retrospective](https://mp.weixin.qq.com/s/w0ycqS9Q3CBO-hziSpB2JQ) | The team's design decisions and lessons from building the game. |
+| [Issue tracker](https://github.com/DevEason/The-Game-Of-River-Frontier/issues) | Report a problem or suggest an improvement. |
