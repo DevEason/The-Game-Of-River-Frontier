@@ -5,6 +5,10 @@ SUSTech-2025Fall-CS109团队合作的中国象棋小游戏
 
 ### 开发后记：https://mp.weixin.qq.com/s/w0ycqS9Q3CBO-hziSpB2JQ
 
+新版将本地账号和棋谱存放在系统用户目录。Windows 使用 `%LOCALAPPDATA%\RiverFrontier\user`，macOS 使用 `~/Library/Application Support/RiverFrontier/user`，Linux 使用 `$XDG_DATA_HOME/river-frontier/user`（默认 `~/.local/share/river-frontier/user`）。
+
+从旧版迁移时，在登录窗口填写要使用的用户名和旧账号密码，然后点「导入旧存档」，选中旧版目录里的 `user/用户名/data`。导入会保留原文件和已有的新版账号，并在新版存档中以哈希保存密码。
+
 **以下仅为构想，所有内容以实际代码为准**
 # 0.命名规范 【important】
 ## 0.1 类

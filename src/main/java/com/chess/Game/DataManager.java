@@ -1,6 +1,16 @@
 package com.chess.Game;
 
+import com.chess.Game.GameRecord.GameMode;
+import com.chess.Game.GameRecord.GameRecord;
+import com.chess.Game.GameRecord.GameTimeOfTwoSides;
+import com.chess.Game.GameRecord.Move;
+import com.chess.Game.GameRecord.State;
+import com.chess.Game.Model.Part;
+import com.chess.Game.Model.Piece;
+import com.chess.Game.Model.Place;
+
 import java.io.IOException;
+import java.io.ObjectInputFilter;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.nio.file.Files;
@@ -8,6 +18,7 @@ import java.nio.file.InvalidPathException;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Locale;
 
 /**
  *<p> 1. {@code DataManager}是{@code Data}类的管理器
@@ -25,7 +36,41 @@ import java.nio.file.StandardCopyOption;
  */
 public class DataManager {
 
-    private static final Path USER_DIRECTORY = Path.of("user");
+    private static final Path USER_DIRECTORY = userDirectory();
+
+    private static final ObjectInputFilter SAVE_FILE_FILTER = ObjectInputFilter.Config.createFilter(String.join(";",
+            "maxdepth=32", "maxarray=1000000",
+            Data.class.getName(), Data.AccountInfo.class.getName(), Data.AccountInfo.User.class.getName(),
+            Data.AccountInfo.Skin.class.getName(), Data.AccountInfo.LAN.class.getName(), PasswordHash.class.getName(),
+            GameRecord.class.getName(), GameMode.class.getName(), GameTimeOfTwoSides.class.getName(),
+            Move.class.getName(), State.class.getName(), Part.class.getName(), Piece.class.getName(), Place.class.getName(),
+            "java.util.ArrayList", "java.lang.Object", "java.lang.Enum", "java.time.Ser", "java.time.LocalDateTime",
+            "java.time.Duration", "!*"));
+
+    private static Path userDirectory() {
+        Path userHome = Path.of(System.getProperty("user.home"));
+        String osName = System.getProperty("os.name").toLowerCase(Locale.ROOT);
+        if (osName.startsWith("windows")) {
+            return dataRoot("LOCALAPPDATA", userHome.resolve("AppData/Local")).resolve("RiverFrontier/user");
+        }
+        if (osName.startsWith("mac")) {
+            return userHome.resolve("Library/Application Support/RiverFrontier/user");
+        }
+        return dataRoot("XDG_DATA_HOME", userHome.resolve(".local/share")).resolve("river-frontier/user");
+    }
+
+    private static Path dataRoot(String environmentVariable, Path fallback) {
+        String value = System.getenv(environmentVariable);
+        if (value != null && !value.isBlank()) {
+            try {
+                Path root = Path.of(value);
+                if (root.isAbsolute()) return root;
+            } catch (InvalidPathException ignored) {
+                // 无效的环境变量不能让存档回到程序的工作目录。
+            }
+        }
+        return fallback;
+    }
 
     public static boolean isValidUserName(String userName) {
         if (userName == null || userName.isBlank() || userName.endsWith(".")
@@ -58,23 +103,11 @@ public class DataManager {
     }
 
     public static synchronized boolean initData(String userName, String password) {
-        Data newData = new Data();
-        newData.accountInfo.user.userName = userName;
-        newData.accountInfo.user.password = password;
         try {
-            Files.createDirectories(USER_DIRECTORY);
-            Path directory = Files.createDirectory(accountDirectory(userName));
-            try {
-                writeData(accountFile(directory), newData);
-            } catch (IOException | RuntimeException e) {
-                try {
-                    Files.delete(directory);
-                } catch (IOException cleanupFailure) {
-                    e.addSuppressed(cleanupFailure);
-                }
-                throw e;
-            }
-            Data.data = newData;
+            Data newData = new Data();
+            newData.accountInfo.user.userName = userName;
+            newData.accountInfo.user = newData.accountInfo.user.withPassword(password);
+            createAccount(newData);
             return true;
         } catch (IOException | RuntimeException e) {
             System.err.println("创建账户失败：" + e);
@@ -82,17 +115,69 @@ public class DataManager {
         }
     }
 
-    public static synchronized Data readData(String userName) throws IOException, ClassNotFoundException {
+    private static void createAccount(Data data) throws IOException {
+        Path directory = accountDirectory(data.accountInfo.user.userName);
+        Files.createDirectories(USER_DIRECTORY);
+        Files.createDirectory(directory);
+        try {
+            writeData(accountFile(directory), data);
+        } catch (IOException | RuntimeException e) {
+            try {
+                Files.delete(directory);
+            } catch (IOException cleanupFailure) {
+                e.addSuppressed(cleanupFailure);
+            }
+            throw e;
+        }
+        Data.data = data;
+    }
+
+    public static synchronized boolean login(String userName, String password) throws IOException, ClassNotFoundException {
         Path file = accountFile(accountDirectory(userName));
+        Data loaded = readData(file);
+        if (!loaded.accountInfo.user.matchesPassword(password)) return false;
+
+        // 目录名是账户的用户名。改名后即使还未再次保存，也能从新目录登录。
+        loaded.accountInfo.user.userName = userName;
+        if (!loaded.accountInfo.user.hasHashedPassword()) {
+            loaded.accountInfo.user = loaded.accountInfo.user.withPassword(password);
+            writeData(file, loaded);
+        }
+        Data.data = loaded;
+        return true;
+    }
+
+    public static synchronized boolean importAccount(Path oldFile, String userName, String password)
+            throws IOException, ClassNotFoundException {
+        Data imported = readData(oldFile);
+        if (!imported.accountInfo.user.matchesPassword(password)) return false;
+
+        imported.accountInfo.user.userName = userName;
+        imported.accountInfo.user = imported.accountInfo.user.withPassword(password);
+        createAccount(imported);
+        return true;
+    }
+
+    private static Data readData(Path file) throws IOException, ClassNotFoundException {
+        if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("无法读取账户存档");
+        }
         try (ObjectInputStream input = new ObjectInputStream(Files.newInputStream(file))) {
+            input.setObjectInputFilter(SAVE_FILE_FILTER);
             if (!(input.readObject() instanceof Data loaded) || loaded.accountInfo == null
                     || loaded.accountInfo.user == null || loaded.listOfGameRecord == null) {
                 throw new IOException("无效的账户存档");
             }
-            // 目录名是账户的用户名。改名后即使还未再次保存，也能从新目录登录。
-            loaded.accountInfo.user.userName = userName;
             return loaded;
         }
+    }
+
+    public static synchronized boolean changePassword(String newPassword) {
+        Data.AccountInfo.User previous = Data.data.accountInfo.user;
+        Data.data.accountInfo.user = previous.withPassword(newPassword);
+        if (saveData()) return true;
+        Data.data.accountInfo.user = previous;
+        return false;
     }
 
     public static synchronized boolean saveData() {
@@ -107,6 +192,7 @@ public class DataManager {
     }
 
     private static void writeData(Path file, Data data) throws IOException {
+        if (!data.accountInfo.user.hasHashedPassword()) throw new IOException("存档没有有效的密码哈希");
         Path temp = Files.createTempFile(file.getParent(), ".data-", ".tmp");
         try {
             try (ObjectOutputStream output = new ObjectOutputStream(Files.newOutputStream(temp))) {

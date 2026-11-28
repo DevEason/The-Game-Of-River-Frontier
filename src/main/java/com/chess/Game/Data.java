@@ -100,8 +100,27 @@ public class Data implements Serializable {
             private static final long serialVersionUID = 1L;
 
             public String userName;
-            public String password;
+            // 保留字段名以读取旧存档。新版保存时此字段为空。
+            private String password;
+            private PasswordHash passwordHash;
             public int level = 0;  //(已弃用)
+
+            public boolean matchesPassword(String input) {
+                if (input == null) return false;
+                return passwordHash != null ? passwordHash.matches(input) : input.equals(password);
+            }
+
+            boolean hasHashedPassword() {
+                return passwordHash != null && password == null;
+            }
+
+            public User withPassword(String newPassword) {
+                User updated = new User();
+                updated.userName = userName;
+                updated.level = level;
+                updated.passwordHash = PasswordHash.create(newPassword);
+                return updated;
+            }
         }
     }
 

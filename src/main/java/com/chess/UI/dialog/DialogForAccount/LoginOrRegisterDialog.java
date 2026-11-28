@@ -14,6 +14,8 @@ import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
 import java.awt.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import static com.chess.UI.window.EntryWindow.getEntryWindow;
 
@@ -94,21 +96,42 @@ public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
         //按钮：登录
         addComponent(this, "loginWindow.loginOrRegisterDialog.button.login",
                 new BetterButton("登录"), "cell 1 2, grow",
-            button -> button.addActionListener(_ -> {
-                    String inputUserName = ((BetterTextField) getComponent(
-                        "loginWindow.loginOrRegisterDialog.BetterTextField.login.enterUserName")).getText();
-                    String inputPassword = new String(((BetterPasswordField) getComponent(
-                        "loginWindow.loginOrRegisterDialog.BetterPasswordField.login.enterPassword")).getPassword());
-                    synchronized (DataManager.class){
-                        if(service.loginJudge(inputUserName,inputPassword,this)){
-                            GameService.isVisitor = false;
-                            this.closeDialog();
-                            parent.hideWindow();
-                            getEntryWindow().openWindow();
-                        }
-                    }})
-            );
+                button -> button.addActionListener(_ -> login(false)));
+        addComponent(this, "loginWindow.loginOrRegisterDialog.button.import",
+                new BetterButton("导入旧存档"), "cell 2 2, grow", button -> {
+                    button.setToolTipText("填写用户名和旧账号密码，再选择旧版的存档文件");
+                    button.addActionListener(_ -> login(true));
+                });
+    }
 
+    private void login(boolean importOldSave) {
+        String inputUserName = ((BetterTextField) getComponent(
+                "loginWindow.loginOrRegisterDialog.BetterTextField.login.enterUserName")).getText();
+        String inputPassword = new String(((BetterPasswordField) getComponent(
+                "loginWindow.loginOrRegisterDialog.BetterPasswordField.login.enterPassword")).getPassword());
+        boolean success;
+        if (importOldSave) {
+            if (!DataManager.isValidUserName(inputUserName)) {
+                JOptionPane.showMessageDialog(this, "请先填写用户名和旧账号密码。", "导入旧存档", JOptionPane.INFORMATION_MESSAGE);
+                return;
+            }
+            JFileChooser chooser = new JFileChooser();
+            chooser.setDialogTitle("选择旧版的 user/用户名/data 文件");
+            Path oldFile = Path.of("user", inputUserName, "data").toAbsolutePath();
+            if (Files.isRegularFile(oldFile)) chooser.setSelectedFile(oldFile.toFile());
+            if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) return;
+            success = service.importAccount(chooser.getSelectedFile().toPath(), inputUserName, inputPassword, this);
+        } else {
+            success = service.loginJudge(inputUserName, inputPassword, this);
+        }
+        if (success) enterAccount();
+    }
+
+    private void enterAccount() {
+        GameService.isVisitor = false;
+        closeDialog();
+        parent.hideWindow();
+        getEntryWindow().openWindow();
     }
 
     //注册
@@ -162,12 +185,8 @@ public class LoginOrRegisterDialog extends AbstractDialog<AccountService> {
                         "loginWindow.loginOrRegisterDialog.BetterPasswordField.register.enterPassword")).getPassword());
                     String password2 = new String(((BetterPasswordField) getComponent(
                         "loginWindow.loginOrRegisterDialog.BetterPasswordField.register.enterPasswordAgain")).getPassword());
-                    if(service.registerJudge(inputUserName,password1,password2,this)){
-                        GameService.isVisitor = false;
-                        this.closeDialog();
-                        parent.hideWindow();
-                        getEntryWindow().openWindow();
-                    }})
+                    if(service.registerJudge(inputUserName,password1,password2,this)) enterAccount();
+                })
         );
 
     }

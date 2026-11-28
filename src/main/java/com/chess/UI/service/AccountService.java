@@ -9,7 +9,8 @@ import com.chess.UI.window.AbstractWindow;
 import javax.swing.*;
 import java.awt.*;
 import java.io.IOException;
-import java.util.Objects;
+import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.Path;
 
 public class AccountService extends AbstractService{
     public static ImageIcon icon = new ImageIcon(Toolkit.getDefaultToolkit().
@@ -24,22 +25,37 @@ public class AccountService extends AbstractService{
             return false;
         }
         if (!DataManager.accountExists(userName)) {
-            showTipDialog(userName + "不存在，请注册一个", new String[]{"注册", "取消"}, parent, userName);
+            showTipDialog("找不到账号。已有旧版账号可使用「导入旧存档」。", new String[]{"注册", "取消"}, parent, userName);
             return false;
         }
         try {
-            Data loaded = DataManager.readData(userName);
-            if (!Objects.equals(loaded.accountInfo.user.password, password)) {
+            if (!DataManager.login(userName, password)) {
                 showTipDialog("密码错误，请重新输入密码", new String[]{"知道了"}, parent);
                 return false;
             }
-            Data.data = loaded;
             return true;
         } catch (IOException | ClassNotFoundException | RuntimeException e) {
             System.err.println("读取账户存档失败：" + e);
             showTipDialog("无法读取账号存档。原有文件已保留，请检查文件或从备份恢复。", new String[]{"知道了"}, parent);
             return false;
         }
+    }
+
+    public boolean importAccount(Path oldFile, String userName, String password, AbstractDialog<?> parent) {
+        if (DataManager.accountExists(userName)) {
+            showTipDialog("此用户名已存在。请登录该账号，或填写其他用户名后再导入。", new String[]{"知道了"}, parent);
+            return false;
+        }
+        try {
+            if (DataManager.importAccount(oldFile, userName, password)) return true;
+            showTipDialog("旧账号密码错误，请填写旧版账号使用的密码。", new String[]{"知道了"}, parent);
+        } catch (FileAlreadyExistsException e) {
+            showTipDialog("此用户名已存在，现有存档已保留。", new String[]{"知道了"}, parent);
+        } catch (IOException | ClassNotFoundException | RuntimeException e) {
+            System.err.println("导入旧存档失败：" + e);
+            showTipDialog("导入失败，请检查旧存档是否有效，以及是否有写入权限。", new String[]{"知道了"}, parent);
+        }
+        return false;
     }
 
     //注册
@@ -71,7 +87,7 @@ public class AccountService extends AbstractService{
                     "密码为空，意味着任何人都能轻易登录你的账号，是否设置密码？","提示",
                     JOptionPane.YES_NO_OPTION,JOptionPane.INFORMATION_MESSAGE,
                     icon, new String[]{"设置密码","就不设置密码"},"设置密码");
-            if(option == JOptionPane.YES_OPTION) {
+            if(option != JOptionPane.NO_OPTION) {
                 System.out.println("用户选择了设置密码，本次注册取消");
                 return false;
             }
@@ -96,7 +112,7 @@ public class AccountService extends AbstractService{
             showTipDialog("新用户名已存在，请使用其他用户名", new String[]{"知道了"}, parent);
             return false;
         }
-        if (!Objects.equals(Data.data.accountInfo.user.password, inputPassword)) {
+        if (!Data.data.accountInfo.user.matchesPassword(inputPassword)) {
             showTipDialog("密码错误", new String[]{"知道了"}, parent);
             return false;
         }
@@ -112,7 +128,7 @@ public class AccountService extends AbstractService{
     //更改密码
     public boolean judgePasswordChange(AbstractDialog<?> parent, String inputCurrentPassword, String inputNewPassword, String inputNewPasswordAgain){
         Data.AccountInfo.User user = Data.data.accountInfo.user;
-        if (!Objects.equals(inputCurrentPassword, user.password)) {
+        if (!user.matchesPassword(inputCurrentPassword)) {
             showTipDialog("原密码错误，请重新输入", new String[]{"知道了"}, parent);
             return false;
         }
@@ -133,9 +149,7 @@ public class AccountService extends AbstractService{
                     icon, new String[]{"设置密码", "就不设置密码"}, "设置密码");
             if (option != JOptionPane.NO_OPTION) return false;
         }
-        user.password = inputNewPassword;
-        if (!DataManager.saveData()) {
-            user.password = inputCurrentPassword;
+        if (!DataManager.changePassword(inputNewPassword)) {
             showTipDialog("密码保存失败，原密码仍然有效。", new String[]{"知道了"}, parent);
             return false;
         }
@@ -146,7 +160,7 @@ public class AccountService extends AbstractService{
     //删除账户
     public boolean judgeAccountDelete(AbstractDialog<?> parent, String inputPassword){
         String userName = Data.data.accountInfo.user.userName;
-        if (!Objects.equals(Data.data.accountInfo.user.password, inputPassword)) {
+        if (!Data.data.accountInfo.user.matchesPassword(inputPassword)) {
             showTipDialog("密码错误，注销失败", new String[]{"知道了"}, parent);
             return false;
         }

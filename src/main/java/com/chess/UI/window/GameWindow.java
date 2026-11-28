@@ -126,6 +126,7 @@ public class GameWindow extends AbstractWindow<GameService> {
 
     @Override
     protected void initWindowContent() {
+        GameService.gameWindow = this;
         getContentPane().removeAll();
         if(gameMode == GameMode.seeHistory){
             //如果是查看历史记录，肯定要传入非空的gameRecord，直接读取并还原棋局即可
@@ -134,7 +135,6 @@ public class GameWindow extends AbstractWindow<GameService> {
             if(gameRecord.displayStep == -1) GameService.currentStep = GameService.totalSteps;
             else GameService.currentStep = gameRecord.displayStep;
             GameService.gameRecord = gameRecord;
-            GameService.gameWindow = this;
             GameService.currentGameIndex = gameRecord.gameID;
             setLayout(null);
             //背景自适应窗口大小
@@ -164,7 +164,6 @@ public class GameWindow extends AbstractWindow<GameService> {
                 GameService.gameRecord = gameRecord;
                 GameService.currentGameIndex = gameRecord.gameID;
                 GameService.currentStep = gameRecord.listOfMove.size();
-                GameService.gameWindow = this;
                 myPart = gameRecord.myPart;
                 GameService.aiDepth = gameRecord.aiDepth;
                 GameService.aiPlayForMe = false;
